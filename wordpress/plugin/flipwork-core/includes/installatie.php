@@ -1,0 +1,223 @@
+<?php
+/**
+ * Installatie: pagina's met blokken aanmaken, de homepage vullen en gegevens van versie 1 omzetten.
+ * Alles hier is veilig om vaker te draaien: bestaande pagina's en eigen teksten blijven staan.
+ */
+
+defined( 'ABSPATH' ) || exit;
+
+/** Inhoud van een pagina met één blok. */
+function flipwork_blok_inhoud( $blok, $attrs = array() ) {
+	return '<!-- wp:' . $blok . ( $attrs ? ' ' . wp_json_encode( $attrs, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES ) : '' ) . ' /-->';
+}
+
+/** De vaste pagina's (inloggen, overzicht, profiel, zoeken). Bestaande pagina's worden niet overschreven. */
+function flipwork_create_pages() {
+	$pages = (array) get_option( 'flipwork_pages', array() );
+	foreach ( flipwork_pagina_lijst() as $key => $p ) {
+		$id = isset( $pages[ $key ] ) ? (int) $pages[ $key ] : 0;
+		if ( $id && get_post_status( $id ) && 'trash' !== get_post_status( $id ) ) {
+			continue;
+		}
+		$bestaand = get_page_by_path( $p[1] );
+		if ( $bestaand && 'trash' !== $bestaand->post_status ) {
+			$pages[ $key ] = (int) $bestaand->ID;
+			continue;
+		}
+		$id = wp_insert_post(
+			array(
+				'post_type'    => 'page',
+				'post_status'  => isset( $p[3] ) ? $p[3] : 'publish',
+				'post_title'   => $p[0],
+				'post_name'    => $p[1],
+				'post_content' => 'inhoud' === $p[2] ? flipwork_pagina_inhoud( $key ) : flipwork_blok_inhoud( $p[2] ),
+			)
+		);
+		if ( $id && ! is_wp_error( $id ) ) {
+			$pages[ $key ] = (int) $id;
+			update_post_meta( $id, '_wp_page_template', 'volle-breedte' );
+		}
+	}
+	update_option( 'flipwork_pages', $pages );
+}
+
+/** De blokken van de homepage, in de volgorde van het ontwerp. */
+function flipwork_home_inhoud() {
+	$blokken = array( 'welkom', 'hero', 'grote-foto', 'band', 'kandidaten-boog', 'profielen', 'foto:kandidaat', 'zo-werkt-het', 'tijdlijn', 'snel-zoeken', 'foto:werkgever', 'cijfers', 'verschil', 'quotes', 'privacy', 'prijzen', 'vragen', 'slot' );
+	$fotos   = flipwork_home_fotoblokken();
+	$out     = array();
+	foreach ( $blokken as $b ) {
+		if ( 0 === strpos( $b, 'foto:' ) ) {
+			$out[] = flipwork_blok_inhoud( 'flipwork/tekst-beeld', $fotos[ substr( $b, 5 ) ] );
+		} elseif ( isset( flipwork_blok_defs()[ $b ] ) ) {
+			$out[] = flipwork_blok_inhoud( 'flipwork/' . $b );
+		}
+	}
+	return implode( "\n\n", $out );
+}
+
+/** De twee blokken Tekst met foto op de homepage: één voor werkzoekenden, één voor werkgevers. */
+function flipwork_home_fotoblokken() {
+	return array(
+		'kandidaat' => array(
+			'foto'      => flipwork_img( 'kandidaat-telefoon.webp', 'Een jonge man in een geruit overhemd kijkt lachend naar zijn telefoon' ),
+			'label'     => 'Voor werkzoekenden',
+			'kop'       => 'Het aanbod komt *naar jou toe.*',
+			'tekst'     => "Je maakt één keer een anoniem profiel. Daarna sturen bedrijven je een aanbod met functie en salaris, gewoon op je telefoon. Jij zegt ja, nee of ja-maar.\n\nGeen brieven en geen eindeloze vacaturelijsten. Je huidige werkgever kijkt niet mee.",
+			'knop'      => 'Maak je profiel',
+			'knop_link' => 'pagina:registreren',
+		),
+		'werkgever' => array(
+			'foto'        => flipwork_img( 'werkgever-handdruk.webp', 'Een werkgever en een nieuwe collega geven elkaar een hand in een licht kantoor' ),
+			'foto_rechts' => true,
+			'achtergrond' => 'zacht',
+			'label'       => 'Voor werkgevers',
+			'kop'         => 'Kies zelf je *nieuwe collega.*',
+			'tekst'       => "Zoek op ervaring, vaardigheden en regio en stuur een aanbod naar wie past. Zegt de kandidaat ja, dan zien jullie elkaar en plan je het eerste gesprek.\n\nGeen stapels brieven en geen bureau ertussen. Je betaalt per contact, of pas als je iemand aanneemt.",
+			'knop'        => 'Bekijk kandidaten',
+			'knop_link'   => 'pagina:zoeken',
+		),
+	);
+}
+
+/**
+ * Update 3.3: de twee fotoblokken op een bestaande homepage zetten, één keer per site.
+ * Na het blok Voorbeeldprofielen (werkzoekenden) en na Snel kandidaten zoeken (werkgevers).
+ * Staat zo'n blok er niet, dan komt de foto vóór het blok Veelgestelde vragen, of anders onderaan.
+ * Staat er al een blok Tekst met foto op de homepage, dan gebeurt er niets. De oude versie blijft als revisie bewaard.
+ */
+function flipwork_installeer_fotoblokken_33() {
+	if ( get_option( 'flipwork_fotoblokken_33' ) ) {
+		return;
+	}
+	update_option( 'flipwork_fotoblokken_33', 1, false );
+	$front = 'page' === get_option( 'show_on_front' ) ? (int) get_option( 'page_on_front' ) : 0;
+	if ( ! $front || ! get_post_status( $front ) ) {
+		return;
+	}
+	$inhoud = (string) get_post_field( 'post_content', $front );
+	// Alleen een homepage van Flipwork (met Flipwork-blokken), en niet als er al een fotoblok op staat.
+	if ( false === strpos( $inhoud, '<!-- wp:flipwork/' ) || has_block( 'flipwork/tekst-beeld', $inhoud ) ) {
+		return;
+	}
+	$blokken = parse_blocks( $inhoud );
+	$fotos   = flipwork_home_fotoblokken();
+	$plekken = array(
+		'kandidaat' => 'flipwork/profielen',
+		'werkgever' => 'flipwork/snel-zoeken',
+	);
+	foreach ( $plekken as $wie => $na ) {
+		$nieuw = array(
+			'blockName'    => 'flipwork/tekst-beeld',
+			'attrs'        => $fotos[ $wie ],
+			'innerBlocks'  => array(),
+			'innerHTML'    => '',
+			'innerContent' => array(),
+		);
+		$plek = null;
+		foreach ( $blokken as $i => $blok ) {
+			if ( $na === $blok['blockName'] ) {
+				$plek = $i + 1;
+				break;
+			}
+		}
+		if ( null === $plek ) {
+			foreach ( $blokken as $i => $blok ) {
+				if ( 'flipwork/vragen' === $blok['blockName'] ) {
+					$plek = $i;
+					break;
+				}
+			}
+		}
+		if ( null === $plek ) {
+			$plek = count( $blokken );
+		}
+		array_splice( $blokken, $plek, 0, array( $nieuw ) );
+	}
+	wp_update_post( array( 'ID' => $front, 'post_content' => serialize_blocks( $blokken ) ) );
+}
+
+/**
+ * Homepage vullen. Alleen als er nog geen homepage is, of als de huidige homepage geen blokken heeft
+ * (zoals bij versie 1, waar de homepage uit ACF-velden kwam). Eerdere inhoud blijft bewaard als revisie.
+ */
+function flipwork_installeer_homepage( $forceer = false ) {
+	if ( ! $forceer && 'flipwork' !== get_stylesheet() && 'flipwork' !== get_template() ) {
+		return;
+	}
+	$front = 'page' === get_option( 'show_on_front' ) ? (int) get_option( 'page_on_front' ) : 0;
+	if ( $front && get_post_status( $front ) ) {
+		$inhoud = (string) get_post_field( 'post_content', $front );
+		if ( ! $forceer && has_blocks( $inhoud ) ) {
+			return;
+		}
+		wp_update_post( array( 'ID' => $front, 'post_content' => flipwork_home_inhoud() ) );
+		update_post_meta( $front, '_wp_page_template', 'volle-breedte' );
+		return;
+	}
+	$id = wp_insert_post(
+		array(
+			'post_type'    => 'page',
+			'post_status'  => 'publish',
+			'post_title'   => 'Home',
+			'post_name'    => 'home',
+			'post_content' => flipwork_home_inhoud(),
+		)
+	);
+	if ( $id && ! is_wp_error( $id ) ) {
+		update_post_meta( $id, '_wp_page_template', 'volle-breedte' );
+		update_option( 'show_on_front', 'page' );
+		update_option( 'page_on_front', $id );
+	}
+}
+
+/** Na het activeren van het thema: menu's en homepage klaarzetten. */
+add_action(
+	'after_switch_theme',
+	function () {
+		if ( flipwork_overstap_bezig() ) {
+			return;
+		}
+		flipwork_installeer_menus();
+		flipwork_installeer_homepage();
+	}
+);
+
+/**
+ * Van versie 1 naar 2:
+ * - pagina's die alleen een oude shortcode bevatten krijgen het nieuwe blok (andere pagina's blijven zoals ze zijn);
+ * - "werkvorm" (één keuze) wordt "werkplekken" (meerdere keuzes).
+ */
+function flipwork_migreer_v1() {
+	$map = array(
+		'flipwork_inloggen'    => 'flipwork/inloggen',
+		'flipwork_registreren' => 'flipwork/inloggen',
+		'flipwork_dashboard'   => 'flipwork/overzicht',
+		'flipwork_profiel'     => 'flipwork/mijn-profiel',
+		'flipwork_zoeken'      => 'flipwork/zoeken',
+	);
+	foreach ( (array) get_option( 'flipwork_pages', array() ) as $id ) {
+		$inhoud = trim( (string) get_post_field( 'post_content', (int) $id ) );
+		$kaal   = trim( preg_replace( '#<!-- /?wp:(shortcode|paragraph)[^>]*-->|</?p>#', '', $inhoud ) );
+		if ( preg_match( '/^\[(flipwork_[a-z]+)\]$/', $kaal, $m ) && isset( $map[ $m[1] ] ) ) {
+			wp_update_post( array( 'ID' => (int) $id, 'post_content' => flipwork_blok_inhoud( $map[ $m[1] ] ) ) );
+			update_post_meta( (int) $id, '_wp_page_template', 'volle-breedte' );
+		}
+	}
+
+	$ids = get_posts(
+		array(
+			'post_type'   => 'kandidaat',
+			'post_status' => 'any',
+			'numberposts' => -1,
+			'fields'      => 'ids',
+			'meta_query'  => array( array( 'key' => 'werkvorm', 'compare' => 'EXISTS' ) ), // phpcs:ignore WordPress.DB.SlowDBQuery
+		)
+	);
+	foreach ( $ids as $id ) {
+		$oud = (string) get_post_meta( $id, 'werkvorm', true );
+		if ( ! get_post_meta( $id, 'werkplekken', true ) && $oud ) {
+			update_post_meta( $id, 'werkplekken', array( $oud ) );
+		}
+	}
+}

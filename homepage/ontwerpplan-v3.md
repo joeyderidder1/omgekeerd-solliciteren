@@ -1,10 +1,10 @@
-# deedni homepage, versie 3: ontwerpplan
+# Flipwork homepage, versie 3: ontwerpplan
 
-Dit plan hoort bij [index.html](/mnt/project-files/deedni/homepage/index.html). De vorige versie staat nog in [index-v2.html](/mnt/project-files/deedni/homepage/index-v2.html).
+Dit plan hoort bij [index.html](/mnt/project-files/flipwork/homepage/index.html). De vorige versie staat nog in [index-v2.html](/mnt/project-files/flipwork/homepage/index-v2.html).
 
 ## Wat de pagina moet doen
 
-Eén taak: een online marketeer zet zich op de lijst voor de start van deedni. Werkgevers zijn de tweede doelgroep. Het product is nog niet live, dus de pagina is eerlijk dat het om een wachtlijst gaat.
+Eén taak: een online marketeer zet zich op de lijst voor de start van Flipwork. Werkgevers zijn de tweede doelgroep. Het product is nog niet live, dus de pagina is eerlijk dat het om een wachtlijst gaat.
 
 ## Behoeften
 
@@ -42,7 +42,7 @@ Idee: de zwarte balk van een geredigeerd document. De balk staat voor "hier ben 
 Wireframe van de hero
 
 ```
-deedni▬            Zo werkt het  Privacy  Prijzen  Vragen     [Zet me op de lijst]
+Flipwork▬            Zo werkt het  Privacy  Prijzen  Vragen     [Zet me op de lijst]
 
 (Ik zoek werk | Ik zoek personeel)
 Bedrijven komen            +-------------------------------------+

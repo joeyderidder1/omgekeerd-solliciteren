@@ -1,6 +1,6 @@
 # Formulieren en mail beheren in wp-admin
 
-Vanaf plugin **deedni Core 3.2.0** staat er in wp-admin een nieuw menu **Formulieren & mail** met drie pagina's. Alleen beheerders zien het.
+Vanaf plugin **Flipwork Core 3.2.0** staat er in wp-admin een nieuw menu **Formulieren & mail** met drie pagina's. Alleen beheerders zien het.
 
 ## E-maillog
 
@@ -69,7 +69,7 @@ Bij het kandidaatprofiel betekent *verplicht*: nodig om het profiel te **publice
 
 ## Waarom geen formulierplugin?
 
-De formulieren van deedni maken accounts, sturen aanbiedingen met beveiliging tegen dubbel versturen, rekenen matches uit en hebben limieten tegen misbruik. Een formulierplugin (Gravity Forms, WPForms) zou al die logica opnieuw moeten krijgen, vaak betaald en met minder grip op de beveiliging. Daarom blijven de formulieren zelf staan en ligt er een instelbare laag overheen.
+De formulieren van Flipwork maken accounts, sturen aanbiedingen met beveiliging tegen dubbel versturen, rekenen matches uit en hebben limieten tegen misbruik. Een formulierplugin (Gravity Forms, WPForms) zou al die logica opnieuw moeten krijgen, vaak betaald en met minder grip op de beveiliging. Daarom blijven de formulieren zelf staan en ligt er een instelbare laag overheen.
 
 ## Wat je zelf moet doen
 

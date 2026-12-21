@@ -1,9 +1,9 @@
-# deedni in WordPress: installatie en aanpassen
+# Flipwork in WordPress: installatie en aanpassen
 
 Je krijgt twee zip-bestanden:
 
-- **deedni-core.zip** is de plugin. Die regelt alles wat "doet": rollen, inloggen en account maken, profielen, zoeken, het matchpercentage, aanbiedingen, "Ja, maar", projecten en e-mails. Ook alle blokken waarmee je de pagina's opbouwt zitten hierin.
-- **deedni-thema.zip** is het thema. Het zorgt voor de vormgeving: kleuren, lettertype, de kop met menu en de voet.
+- **flipwork-core.zip** is de plugin. Die regelt alles wat "doet": rollen, inloggen en account maken, profielen, zoeken, het matchpercentage, aanbiedingen, "Ja, maar", projecten en e-mails. Ook alle blokken waarmee je de pagina's opbouwt zitten hierin.
+- **flipwork-thema.zip** is het thema. Het zorgt voor de vormgeving: kleuren, lettertype, de kop met menu en de voet.
 
 Je hebt **geen betaalde plugins** nodig. ACF is ook niet meer nodig.
 
@@ -15,23 +15,23 @@ Je hebt **geen betaalde plugins** nodig. ACF is ook niet meer nodig.
 
 ## Installeren (nieuwe site)
 
-1. Ga naar **Plugins > Nieuwe plugin > Plugin uploaden**. Kies `deedni-core.zip` en klik op *Activeren*.
+1. Ga naar **Plugins > Nieuwe plugin > Plugin uploaden**. Kies `flipwork-core.zip` en klik op *Activeren*.
    De plugin maakt dan deze pagina's aan: Inloggen, Account maken, Overzicht, Mijn profiel en Kandidaten zoeken.
-2. Ga naar **Weergave > Thema's > Nieuw thema > Thema uploaden**. Kies `deedni-thema.zip` en klik op *Activeren*.
+2. Ga naar **Weergave > Thema's > Nieuw thema > Thema uploaden**. Kies `flipwork-thema.zip` en klik op *Activeren*.
    Het thema zet dan de menu's klaar en vult de homepage met alle secties uit het ontwerp.
    Het thema zet de pagina *Home* ook meteen als homepage (dat zie je bij **Instellingen > Lezen**).
 3. Ga naar **Instellingen > Permalinks**, kies *Berichtnaam* en klik op *Opslaan*.
-4. Ga naar **Instellingen > deedni** en kijk de instellingen na (zie hieronder).
+4. Ga naar **Instellingen > Flipwork** en kijk de instellingen na (zie hieronder).
 
-**Via FTP?** Pak de zips uit. Zet de map `deedni-core` in `wp-content/plugins/` en de map `deedni` in `wp-content/themes/`. Activeer ze daarna in wp-admin.
+**Via FTP?** Pak de zips uit. Zet de map `flipwork-core` in `wp-content/plugins/` en de map `Flipwork` in `wp-content/themes/`. Activeer ze daarna in wp-admin.
 
 ## Overstappen vanaf de oude versie (v1 met ACF)
 
 Doe dit eerst op een testkopie van de site, of maak een volledige back-up.
 
-1. Upload de nieuwe `deedni-core.zip` en kies *Vervangen door geüploade versie*.
-2. Upload de nieuwe `deedni-thema.zip` en kies ook *Vervangen*.
-3. Ga naar **Instellingen > deedni** en klik op *Ontbrekende pagina's aanmaken* en *Ontbrekende menu's aanmaken*. Bestaande pagina's die alleen een oude shortcode hadden, worden automatisch omgezet naar de nieuwe blokken.
+1. Upload de nieuwe `flipwork-core.zip` en kies *Vervangen door geüploade versie*.
+2. Upload de nieuwe `flipwork-thema.zip` en kies ook *Vervangen*.
+3. Ga naar **Instellingen > Flipwork** en klik op *Ontbrekende pagina's aanmaken* en *Ontbrekende menu's aanmaken*. Bestaande pagina's die alleen een oude shortcode hadden, worden automatisch omgezet naar de nieuwe blokken.
 4. Klik daar ook op *Homepage opnieuw vullen*. Je oude homepage wordt dan vervangen door de nieuwe homepage met alle secties. De oude versie blijft bewaard als revisie.
 5. Werkt alles, dan kun je ACF uitzetten.
 
@@ -54,7 +54,7 @@ Handig om te weten:
 - **Achtergrond** kies je per blok (standaard, zacht, accentkleur of donker).
 - **Ruimte boven dit blok** en **Ruimte onder dit blok** (onder *Opmaak*): kies *Geen*, *Klein*, *Middel*, *Groot* of *Extra groot* voor meer of minder witruimte tussen blokken. *Standaard* houdt de ruimte uit het ontwerp.
 - **Voorbeeld in de editor bekijken als**: veel blokken tonen iets anders voor een bezoeker, een kandidaat of een werkgever. Met dit veld zie je in de editor hoe het blok eruitziet voor elke rol. Op de site zelf ziet iedereen gewoon zijn eigen versie.
-- Je kunt ook gewone WordPress-blokken (tekst, afbeelding, knoppen) tussen de deedni-blokken zetten.
+- Je kunt ook gewone WordPress-blokken (tekst, afbeelding, knoppen) tussen de Flipwork-blokken zetten.
 - Kandidaatprofielen gebruiken het blok *Kandidaatprofiel*. Dat pas je aan via **Weergave > Editor > Templates**, bij het template voor één kandidaat.
 
 ## Menu's aanpassen
@@ -74,7 +74,7 @@ De knoppen in de kop (zoals "Inloggen" en "Account maken") en de teksten in de v
 
 ## Kleuren en lettertype
 
-Ga naar **Weergave > Editor > Stijlen** (het halve-maan-icoon). Onder *Kleuren* staan alle kleuren van deedni, zoals Achtergrond, Inkt (tekst), Accent (oranje) en Nacht (de donkere vlakken). Verander je een kleur, dan verandert die op de hele site.
+Ga naar **Weergave > Editor > Stijlen** (het halve-maan-icoon). Onder *Kleuren* staan alle kleuren van Flipwork, zoals Achtergrond, Inkt (tekst), Accent (oranje) en Nacht (de donkere vlakken). Verander je een kleur, dan verandert die op de hele site.
 
 ### Achtergronden en nieuwe blokken (versie 2.1)
 
@@ -82,7 +82,7 @@ Ga naar **Weergave > Editor > Stijlen** (het halve-maan-icoon). Onder *Kleuren* 
 - De hero is nu een donker vlak met gloed. Bovenaan staat een klein label (veld *Label boven de kop*), en de kleine tekst onder de knop verschijnt als losse labels: scheid ze met een punt (·).
 - **Kandidaten in een boog**: anonieme kandidaatkaarten in een boog die meedraait als je scrolt, met kop, tekst en knop in het midden. De kaarten hebben dezelfde stijl als de voorbeeldkaart in de hero, zonder afbeelding. Per kaart vul je code, functie, ervaring, regio, salaris en tools in. Met *Kaarten draaien mee als je scrolt* zet je de beweging aan of uit. Handig op de homepage en op een pagina om kandidaten te ontdekken.
 - **Quotes met foto's**: ervaringen met naam, functie en een foto. De foto's liggen als een stapel naast de quote en schuiven mee als je bladert.
-- Heb je de homepage al? Dan voeg je deze blokken toe met de **+** in de editor (categorie *deedni*). Of gebruik *Homepage opnieuw vullen* hieronder; dan staan ze er meteen in, maar gaan eigen teksten terug naar de standaard.
+- Heb je de homepage al? Dan voeg je deze blokken toe met de **+** in de editor (categorie *Flipwork*). Of gebruik *Homepage opnieuw vullen* hieronder; dan staan ze er meteen in, maar gaan eigen teksten terug naar de standaard.
 
 ## Een kandidaatprofiel aanpassen of verbergen (versie 2.2)
 
@@ -102,7 +102,7 @@ Elke wijziging komt rechts in het **Logboek**: wanneer, door wie, welke velden e
 
 Wil je eerst zien wie mee wil doen, zonder dat mensen al een account maken? Gebruik dan de vooraanmelding.
 
-1. Na het bijwerken van de plugin staat er een nieuwe pagina **Doe mee met de test** (adres `/vooraanmelden/`). Staat die er niet, klik dan bij **Instellingen > deedni** op *Ontbrekende pagina's aanmaken*.
+1. Na het bijwerken van de plugin staat er een nieuwe pagina **Doe mee met de test** (adres `/vooraanmelden/`). Staat die er niet, klik dan bij **Instellingen > Flipwork** op *Ontbrekende pagina's aanmaken*.
 2. Deel de link. Met `/vooraanmelden/?voor=werkgever` staat de keuze *Ik zoek personeel* al aan, met `?voor=kandidaat` de keuze *Ik zoek werk*.
 3. Wil je het formulier ergens anders, bijvoorbeeld op de homepage? Voeg dan het blok **Vooraanmelding (zonder account)** toe. Alle teksten, de knop, de punten ernaast en de tekst bij het toestemmingsvakje pas je rechts aan.
 
@@ -124,10 +124,10 @@ Iemand die zich twee keer aanmeldt met hetzelfde e-mailadres, staat er één kee
 
 Versie 2.4 dicht een paar lekken en maakt de site lastiger aan te vallen. Het volledige overzicht staat in `BEVEILIGING.md`. Wat je merkt:
 
-- **Nieuwe accounts bevestigen hun e-mailadres.** Na *Account maken* krijgt iemand een mail met een link. Pas daarna kan die persoon inloggen. Daardoor verraadt het formulier niet meer welke adressen al een account hebben, en kan niemand een account maken op het adres van een ander. Dit werkt alleen als de site mail kan versturen. **Regel eerst WP Mail SMTP** (zie `TESTKLAAR.md`), of zet dit tijdelijk uit bij **Instellingen > deedni > Accounts**.
+- **Nieuwe accounts bevestigen hun e-mailadres.** Na *Account maken* krijgt iemand een mail met een link. Pas daarna kan die persoon inloggen. Daardoor verraadt het formulier niet meer welke adressen al een account hebben, en kan niemand een account maken op het adres van een ander. Dit werkt alleen als de site mail kan versturen. **Regel eerst WP Mail SMTP** (zie `TESTKLAAR.md`), of zet dit tijdelijk uit bij **Instellingen > Flipwork > Accounts**.
 - **Te veel pogingen worden afgeremd.** Na 10 foute wachtwoorden voor hetzelfde adres, of 20 vanaf hetzelfde IP-adres, kan er een kwartier niet worden ingelogd. Ook registreren (10 per uur per IP), *Wachtwoord vergeten* (maximaal 3 mails per uur per adres) en nieuwe aanbiedingen (25 per dag per werkgever) hebben een grens. Een plugin als *Limit Login Attempts* is daardoor niet meer nodig.
 - **Overal dezelfde foutmelding** bij een onbekend adres of een fout wachtwoord, ook op wp-login.php en bij *Wachtwoord vergeten*.
-- **Cv's staan in een eigen map** (`wp-content/uploads/deedni-cv/`) met een willekeurige bestandsnaam. Ze zijn alleen te downloaden via de beveiligde link op de site.
+- **Cv's staan in een eigen map** (`wp-content/uploads/flipwork-cv/`) met een willekeurige bestandsnaam. Ze zijn alleen te downloaden via de beveiligde link op de site.
 - **Auteurspagina's, /?author=1, de gebruikerslijst in de REST API en XML-RPC staan uit.**
 - **Beveiligingsheaders**: de site kan niet meer in een iframe op een andere site worden geladen (clickjacking), en browsers krijgen HSTS en nosniff mee.
 
@@ -135,13 +135,13 @@ Wat je zelf op de server regelt (vraag het je hoster als je er niet zelf bij kun
 
 1. **De cv-map afschermen.** Bij Apache doet de plugin dat zelf met een `.htaccess`. joey-ridder.nl draait op nginx, en daar moet deze regel in de serverconfiguratie:
    ```
-   location ^~ /wp-content/uploads/deedni-cv/ { deny all; }
+   location ^~ /wp-content/uploads/flipwork-cv/ { deny all; }
    ```
    Test het daarna: een cv-bestand openen via het directe adres moet *403 Forbidden* geven. Downloaden via de site blijft werken.
 2. **Cv's van voor versie 2.4** staan nog in de gewone uploadmap. Vraag kandidaten hun cv opnieuw te uploaden, of verwijder de oude testbestanden bij **Media**.
 3. **Je beheerdersaccount heet `admin`.** Maak een nieuwe beheerder met een andere gebruikersnaam en een sterk wachtwoord, log daarmee in en verwijder `admin` (geef de inhoud aan de nieuwe beheerder). Zet er tweestapsverificatie op met de gratis plugin **Two Factor**.
 4. **`readme.html` en `license.txt`** in de hoofdmap verraden de WordPress-versie. Verwijder ze of laat de hoster ze blokkeren. Ze komen terug bij een WordPress-update.
-5. **Komt er later een CDN of proxy (zoals Cloudflare) voor de site?** Dan ziet de plugin voor iedereen hetzelfde IP-adres. Gebruik dan het filter `deedni_ip` om het echte adres door te geven, anders delen alle bezoekers één teller.
+5. **Komt er later een CDN of proxy (zoals Cloudflare) voor de site?** Dan ziet de plugin voor iedereen hetzelfde IP-adres. Gebruik dan het filter `flipwork_ip` om het echte adres door te geven, anders delen alle bezoekers één teller.
 
 ## UI-details en typografie (versie 2.5)
 
@@ -153,7 +153,7 @@ Versie 2.5 (plugin) en 2.2 (thema) voegen veel kleine details toe, zoals skeleto
 
 ## Voor elk vak: vakgebieden, functies en vaardigheden (versie 3.0)
 
-deedni is niet meer alleen voor marketeers. Versie 3.0 (plugin) en 2.4 (thema) maken alle teksten, voorbeeldprofielen en filters algemeen, zodat een hovenier, accountant of webdesigner er net zo goed terecht kan.
+Flipwork is niet meer alleen voor marketeers. Versie 3.0 (plugin) en 2.4 (thema) maken alle teksten, voorbeeldprofielen en filters algemeen, zodat een hovenier, accountant of webdesigner er net zo goed terecht kan.
 
 **Vakgebieden en functies.** In wp-admin heet de lijst nu **Kandidaten > Vakgebieden en functies**. Bovenaan staan vakgebieden (zoals *Groen en buitenruimte* of *Financiën en administratie*). Functies hang je eronder door bij *Hoofdterm* het vakgebied te kiezen. Je kunt zelf vakgebieden en functies toevoegen, hernoemen of verwijderen. De plugin zet bij het bijwerken 13 vakgebieden met functies klaar. Bestaande termen blijven staan; de oude marketingfuncties worden onder *Marketing en communicatie* gehangen.
 
@@ -170,7 +170,7 @@ De rest blijft gelijk: vaardigheden 25, salaris 20, regio 15 en werkplek 10.
 
 **Zoeken.** Werkgevers filteren op *Vakgebied*, *Functie*, *Vaardigheden en tools* en *Regio*. In de link staat het vakgebied als `vak[]`, naast het bestaande `spec[]` voor de functie.
 
-**Voor ontwikkelaars.** De standaardlijsten pas je aan met de filters `deedni_standaard_vakgebieden` en `deedni_standaard_vaardigheden`. Ze worden alleen gebruikt om ontbrekende termen aan te maken.
+**Voor ontwikkelaars.** De standaardlijsten pas je aan met de filters `flipwork_standaard_vakgebieden` en `flipwork_standaard_vaardigheden`. Ze worden alleen gebruikt om ontbrekende termen aan te maken.
 
 ## Nieuwe pagina's, footer en openbaar kandidatenoverzicht (versie 3.1)
 
@@ -181,8 +181,8 @@ Na de update (plugin 3.1.0, thema 2.5.0) gebeurt dit vanzelf:
 - **Categorie Nieuws**: berichten in die categorie staan op *Nieuws*, alle andere op *Blog*. Je schrijft ze bij **Berichten > Nieuw**. Een uitgelichte afbeelding wordt de foto op de kaart en boven het artikel.
 - **Blogartikel**: het sjabloon *Enkel bericht* van het thema toont nu het ontwerp (terug-link, categorie, leestijd, foto, tekst, oproep en *Meer lezen*). De teksten van de oproep pas je aan via **Weergave > Editor > Sjablonen > Enkel bericht**.
 - **Bezoekersmenu**: *Nieuws*, *Blog*, *Over ons* en *Contact* worden één keer toegevoegd, vóór *Inloggen*. Te veel in de balk? Haal er iets uit bij **Weergave > Menu's**.
-- **Nieuwe footer**: een donker blok met oproep en knop (alleen voor bezoekers), logo, kolommen *Platform*, *Over deedni* en *Juridisch*, en een regel met het jaartal. De kolommen maak je zelf in **Weergave > Menu's > Links onderaan (footer)**: een link met links eronder wordt een kolom met kop. Is dat menu leeg, dan staan er standaardkolommen. *Juridisch* toont alleen pagina's die bestaan (privacyverklaring, `/algemene-voorwaarden/`, `/cookies/`).
-- **Contactformulier**: stuurt een mail naar het adres bij **Instellingen > deedni > Contact** (leeg = het beheerdersadres). Er wordt niets in de database bewaard. Maximaal 5 berichten per uur per adres, met een onzichtbaar veld tegen spam.
+- **Nieuwe footer**: een donker blok met oproep en knop (alleen voor bezoekers), logo, kolommen *Platform*, *Over Flipwork* en *Juridisch*, en een regel met het jaartal. De kolommen maak je zelf in **Weergave > Menu's > Links onderaan (footer)**: een link met links eronder wordt een kolom met kop. Is dat menu leeg, dan staan er standaardkolommen. *Juridisch* toont alleen pagina's die bestaan (privacyverklaring, `/algemene-voorwaarden/`, `/cookies/`).
+- **Contactformulier**: stuurt een mail naar het adres bij **Instellingen > Flipwork > Contact** (leeg = het beheerdersadres). Er wordt niets in de database bewaard. Maximaal 5 berichten per uur per adres, met een onzichtbaar veld tegen spam.
 
 ### Openbaar kandidatenoverzicht
 
@@ -192,11 +192,11 @@ Bezoekers zonder account zien op *Kandidaten zoeken* een greep uit de kandidaten
 - **Op een kaart**: vakgebied, functie (uit de vaste lijst), provincie of landsdeel, ervaring in een band (tot 2, 2 tot 5, 5 tot 10, meer dan 10 jaar), hooguit drie vaardigheden die veel kandidaten hebben, en beschikbaarheid. Nooit naam, initialen, profielcode, werkgever, salaris of eigen tekst.
 - **Geen detailpagina**: een klik op een kaart opent een venster met *Account maken als werkgever* en *Inloggen*.
 - **Zeldzame combinaties**: een kaart verschijnt alleen als minstens 3 kandidaten precies dezelfde kaart zouden krijgen. Anders tonen we hem globaler (landsdeel in plaats van provincie, vakgebied in plaats van functie) of niet.
-- **Instellingen > deedni > Openbaar overzicht**: aan of uit, de minimale groep (standaard 3) en het aantal pagina's (standaard 3 pagina's van 12).
+- **Instellingen > Flipwork > Openbaar overzicht**: aan of uit, de minimale groep (standaard 3) en het aantal pagina's (standaard 3 pagina's van 12).
 
 Zolang er weinig kandidaten zijn, staan er dus maar een paar kaarten (of geen). Dat is de bedoeling.
 
-## Instellingen > deedni
+## Instellingen > Flipwork
 
 - **Pagina's**: welke pagina het inloggen, het overzicht, het profiel, het zoeken en de vooraanmelding toont.
 - **Werkgevers eerst goedkeuren**: staat aan. Een nieuwe werkgever kan pas zoeken als jij het account goedkeurt. Dat doe je bij **Gebruikers**, met de link *Goedkeuren*.

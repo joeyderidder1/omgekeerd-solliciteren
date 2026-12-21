@@ -2,14 +2,14 @@
 
 ## Blok Tekst met foto
 
-In de editor staat onder **deedni** het blok *Tekst met foto*, in twee varianten:
+In de editor staat onder **Flipwork** het blok *Tekst met foto*, in twee varianten:
 
 - **Foto en tekst**: foto links, tekst rechts.
 - **Tekst en foto**: tekst links, foto rechts.
 
 Je wisselt later met de schakelaar *Foto rechts* in de zijbalk, of via *Transformeren* in de blokwerkbalk. Op mobiel staat de foto altijd boven de tekst.
 
-Velden in de zijbalk: foto (met beschrijving voor schermlezers), vorm van de foto (liggend, breed, vierkant, staand), label boven de kop, kop (woorden tussen `*sterretjes*` worden grijs), tekst (een lege regel is een nieuwe alinea), en een knop met link. Laat de knop leeg voor geen knop. Onder *Opmaak* staan, zoals bij elk deedni-blok, de achtergrond, wie de sectie ziet, het anker en de ruimte boven en onder.
+Velden in de zijbalk: foto (met beschrijving voor schermlezers), vorm van de foto (liggend, breed, vierkant, staand), label boven de kop, kop (woorden tussen `*sterretjes*` worden grijs), tekst (een lege regel is een nieuwe alinea), en een knop met link. Laat de knop leeg voor geen knop. Onder *Opmaak* staan, zoals bij elk Flipwork-blok, de achtergrond, wie de sectie ziet, het anker en de ruimte boven en onder.
 
 ## Nieuwe foto's
 

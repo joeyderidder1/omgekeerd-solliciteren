@@ -1,5 +1,5 @@
 /*
-  deedni: één vast menu per rol.
+  Flipwork: één vast menu per rol.
 
   Gebruik op een pagina:
     <div data-menu data-rol="kandidaat" data-pagina="overzicht"></div>
@@ -73,7 +73,7 @@
     h += '<a class="skip" href="#inhoud">Naar de inhoud</a>';
     h += '<header class="site-header" id="site-header" data-rol="' + esc(rol) + '">';
     h += '<div class="wrap header-row">';
-    h += '<a class="logo" href="' + m.thuis + '" aria-label="deedni, naar de homepage">deedni<i aria-hidden="true"></i></a>';
+    h += '<a class="logo" href="' + m.thuis + '" aria-label="Flipwork, naar de homepage">Flipwork<i aria-hidden="true"></i></a>';
     h += '<button class="menu-toggle" id="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">';
     h += '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"></path></svg>Menu</button>';
     h += '<nav class="site-nav" id="site-nav" aria-label="Hoofdmenu">';
@@ -106,8 +106,8 @@
   function voet(rol) {
     var m = MENUS[rol];
     var h = '<footer class="site-footer"><div class="wrap footer-row">';
-    h += '<a class="logo" href="' + m.thuis + '">deedni<i aria-hidden="true"></i></a>';
-    h += '<span>&copy; 2026 deedni. Ontwerp met fictieve gegevens.</span>';
+    h += '<a class="logo" href="' + m.thuis + '">Flipwork<i aria-hidden="true"></i></a>';
+    h += '<span>&copy; 2026 Flipwork. Ontwerp met fictieve gegevens.</span>';
     h += '<nav class="rolwissel" aria-label="Bekijk het ontwerp als"><span>Bekijk als:</span>';
     [['bezoeker', 'Bezoeker', 'index.html'], ['kandidaat', 'Kandidaat', 'index.html?rol=kandidaat'], ['werkgever', 'Werkgever', 'index.html?rol=werkgever']].forEach(function (r) {
       h += '<a href="' + r[2] + '"' + (r[0] === rol ? ' aria-current="true"' : '') + '>' + r[1] + '</a>';
@@ -171,8 +171,8 @@
     if (v) vervang(v, voet(echteRol(v.getAttribute('data-rol'))));
   }
 
-  window.deedniMenus = MENUS;
-  window.deedniRol = rolUitAdres;
+  window.flipworkMenus = MENUS;
+  window.flipworkRol = rolUitAdres;
   // Het script staat direct onder de plaatshouder, dus het menu staat er meteen.
   bouw();
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bouwVoet);

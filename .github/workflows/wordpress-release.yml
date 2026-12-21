@@ -1,9 +1,10 @@
-# Maakt een GitHub Release met de zips van plugin deedni Core en het deedni-thema.
+# Maakt een GitHub Release met de zips van plugin Flipwork Core en het Flipwork-thema.
 # WordPress haalt die zips daarna zelf op (Dashboard > Updates), zie wordpress/UPDATES.md.
 #
 # Draait bij elke wijziging op main in wordpress/plugin of wordpress/thema, of handmatig via Actions.
 # Er komt alleen een nieuwe release als het versienummer van de plugin of het thema hoger is
 # dan in een eerdere release. Zonder hoger versienummer gebeurt er niets.
+# Naast de twee zips komt er een overstap-zip bij voor sites die nog op een versie van vóór Flipwork staan.
 name: WordPress release
 
 on:
@@ -30,14 +31,14 @@ jobs:
       - name: Versies lezen
         id: versie
         run: |
-          plugin=$(grep -m1 -E '^\s*\*\s*Version:' wordpress/plugin/deedni-core/deedni-core.php | grep -oE '[0-9]+\.[0-9]+\.[0-9]+')
-          constante=$(grep -m1 "define( 'DEEDNI_VERSION'" wordpress/plugin/deedni-core/deedni-core.php | grep -oE '[0-9]+\.[0-9]+\.[0-9]+')
-          thema=$(grep -m1 -E '^Version:' wordpress/thema/deedni/style.css | grep -oE '[0-9]+\.[0-9]+\.[0-9]+')
+          plugin=$(grep -m1 -E '^\s*\*\s*Version:' wordpress/plugin/flipwork-core/flipwork-core.php | grep -oE '[0-9]+\.[0-9]+\.[0-9]+')
+          constante=$(grep -m1 "define( 'FLIPWORK_VERSION'" wordpress/plugin/flipwork-core/flipwork-core.php | grep -oE '[0-9]+\.[0-9]+\.[0-9]+')
+          thema=$(grep -m1 -E '^Version:' wordpress/thema/flipwork/style.css | grep -oE '[0-9]+\.[0-9]+\.[0-9]+')
           if [ -z "$plugin" ] || [ -z "$thema" ]; then
             echo "::error::Versienummer niet gevonden in de plugin of het thema."; exit 1
           fi
           if [ "$plugin" != "$constante" ]; then
-            echo "::error::Version ($plugin) en DEEDNI_VERSION ($constante) in deedni-core.php verschillen."; exit 1
+            echo "::error::Version ($plugin) en FLIPWORK_VERSION ($constante) in flipwork-core.php verschillen."; exit 1
           fi
           echo "plugin=$plugin" >> "$GITHUB_OUTPUT"
           echo "thema=$thema" >> "$GITHUB_OUTPUT"
@@ -57,7 +58,7 @@ jobs:
       - name: PHP controleren
         if: steps.bestaat.outputs.ja != '1'
         run: |
-          find wordpress/plugin/deedni-core wordpress/thema/deedni -name '*.php' -print0 | xargs -0 -n1 php -l
+          find wordpress/plugin/flipwork-core wordpress/thema/flipwork wordpress/overstap -name '*.php' -print0 | xargs -0 -n1 php -l
 
       - name: Zips bouwen
         if: steps.bestaat.outputs.ja != '1'
@@ -66,8 +67,11 @@ jobs:
           THEMA: ${{ steps.versie.outputs.thema }}
         run: |
           mkdir -p dist
-          (cd wordpress/plugin && zip -qr "../../dist/deedni-core-$PLUGIN.zip" deedni-core -x '*.DS_Store' '*/.git*')
-          (cd wordpress/thema && zip -qr "../../dist/deedni-thema-$THEMA.zip" deedni -x '*.DS_Store' '*/.git*')
+          (cd wordpress/plugin && zip -qr "../../dist/flipwork-core-$PLUGIN.zip" flipwork-core -x '*.DS_Store' '*/.git*')
+          (cd wordpress/thema && zip -qr "../../dist/flipwork-thema-$THEMA.zip" flipwork -x '*.DS_Store' '*/.git*')
+          # Overstap voor sites op plugin 3.5 of ouder: die zoeken nog naar een zip met de oude naam (zie wordpress/overstap/).
+          # Mag weg (samen met wordpress/overstap/ en includes/overstap.php) als elke site op 4.0.0 of hoger staat.
+          wordpress/overstap/bouw.sh dist "$PLUGIN"
           ls -l dist
 
       - name: Release maken
@@ -80,7 +84,7 @@ jobs:
         run: |
           gh release create "$TAG" dist/*.zip \
             --target "$GITHUB_SHA" \
-            --title "deedni Core $PLUGIN en thema $THEMA" \
+            --title "Flipwork Core $PLUGIN en thema $THEMA" \
             --generate-notes \
             --latest
           echo "Release $TAG gemaakt. WordPress ziet de update binnen 6 uur, of direct via Dashboard > Updates > Opnieuw controleren." >> "$GITHUB_STEP_SUMMARY"
