@@ -1,6 +1,6 @@
-# Is deedni klaar om te testen met echte mensen?
+# Is Flipwork klaar om te testen met echte mensen?
 
-Gecheckt op 20 november 2026, met plugin 2.3.0 en het thema deedni. Ook de live site joey-ridder.nl is bekeken (alleen gelezen, niets aangepast).
+Gecheckt op 20 november 2026, met plugin 2.3.0 en het thema Flipwork. Ook de live site joey-ridder.nl is bekeken (alleen gelezen, niets aangepast).
 
 **Kort antwoord:** ja, functioneel is alles er. Account maken, profiel invullen, zoeken, matchen, een aanbod sturen, "Ja, maar...", ja en aangenomen werken allemaal en zijn eerder getest. Voordat je echte testers uitnodigt, moeten er wel vier dingen geregeld zijn. Die staan hieronder als *Blokkeert*.
 
@@ -20,7 +20,7 @@ Gecheckt op 20 november 2026, met plugin 2.3.0 en het thema deedni. Ook de live 
 - **Testaccounts.** Maak voor jezelf een kandidaat- en een werkgeveraccount (met een ander e-mailadres dan je beheerdersaccount). Dan kun je zien wat testers zien en ze helpen als ze vastlopen.
 - **Uitnodigen en toegang.** Met de vooraanmelding zie je wie mee wil doen (zie hieronder). Je mailt hen daarna zelf de link naar *Account maken*, of voor werkgevers `/aanmelden/?rol=werkgever`. Werkgevers keur je nog steeds zelf goed bij **Gebruikers**, dus een onbekend bedrijf kan niet zomaar zoeken. Uitnodigingscodes zijn voor een kleine test niet nodig.
 - **Nepdata en echte data.** De homepage toont nu voorbeeldcijfers en voorbeeldprofielen. Die staan als *Voorbeeld* gemarkeerd, dus dat is eerlijk. Zet het blok *Snel zoeken* op *echte aantallen* zodra er genoeg profielen zijn.
-- **Test met verschillende beroepen.** Sinds versie 3.0 is deedni voor elk vak. Nodig niet alleen marketeers uit, maar ook bijvoorbeeld een hovenier, een accountant en een webdesigner. Kijk of zij hun vakgebied, functie en vaardigheden kunnen vinden, en of de lijsten in **Kandidaten > Vakgebieden en functies** en **Vaardigheden en tools** compleet genoeg zijn.
+- **Test met verschillende beroepen.** Sinds versie 3.0 is Flipwork voor elk vak. Nodig niet alleen marketeers uit, maar ook bijvoorbeeld een hovenier, een accountant en een webdesigner. Kijk of zij hun vakgebied, functie en vaardigheden kunnen vinden, en of de lijsten in **Kandidaten > Vakgebieden en functies** en **Vaardigheden en tools** compleet genoeg zijn.
 - **Beveiliging.** Bijgewerkt in versie 2.4 (zie `BEVEILIGING.md`): inlogpogingen worden afgeremd, nieuwe accounts bevestigen hun e-mailadres en een lek via de REST API is gedicht. Regel zelf nog: de nginx-regel voor de cv-map, een beheerder met een andere naam dan `admin` plus tweestapsverificatie, en automatische back-ups (bijvoorbeeld de gratis versie van **UpdraftPlus**). Let op: met e-mailbevestiging aan kan niemand een account maken zolang de mail niet werkt. Dat maakt punt 1 hierboven nog belangrijker.
 - **Account verwijderen.** Testers kunnen hun account niet zelf verwijderen. Vraagt iemand erom, verwijder dan de gebruiker bij **Gebruikers**. Kies dan *Alle inhoud verwijderen*, dan gaan het profiel en het cv ook weg.
 - **Mobiel.** De pagina's zijn eerder getest op telefoonbreedte. Het nieuwe formulier is getest op 390 pixels breed. Vraag testers wel welk toestel ze gebruikten.

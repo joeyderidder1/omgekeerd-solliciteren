@@ -1,0 +1,324 @@
+/* Flipwork: pagina's voor ingelogde gebruikers. Per pagina afgeschermd met een eigen klasse. */
+
+/* inloggen.html */
+.flipwork-inloggen .auth { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; align-items: start; }
+@media (max-width: 860px) {
+  .flipwork-inloggen .auth { grid-template-columns: 1fr; }
+}
+.flipwork-inloggen .auth h1 { font-size: clamp(2.5rem, 1.6rem + 3vw, 3.5rem); }
+.flipwork-inloggen .auth .card { display: flex; flex-direction: column; gap: 18px; }
+.flipwork-inloggen .rolkeuze { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.flipwork-inloggen .rolkeuze label { display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 0 16px; border: 2px solid var(--line-strong); border-radius: 12px; font-weight: 650; cursor: pointer; }
+.flipwork-inloggen .rolkeuze label:has(input:checked) { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+.flipwork-inloggen .rolkeuze input { width: 20px; height: 20px; accent-color: var(--accent); }
+.flipwork-inloggen .check { display: flex; gap: 10px; align-items: flex-start; }
+.flipwork-inloggen .check input { width: 22px; height: 22px; margin-top: 2px; accent-color: var(--accent); flex: none; }
+
+
+/* kandidaat-overzicht.html */
+.flipwork-overzicht .hello { display: flex; flex-direction: column; gap: 14px; }
+.flipwork-overzicht .hello h1 { font-size: clamp(2.75rem, 1.6rem + 4.4vw, 4.5rem); }
+.flipwork-overzicht .offer { display: flex; flex-direction: column; gap: 16px; border-radius: 18px; }
+.flipwork-overzicht .offer.is-new { border: 2px solid var(--accent); }
+.flipwork-overzicht .offer-top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 16px; align-items: center; }
+.flipwork-overzicht .offer-co { display: flex; align-items: center; gap: 12px; font-weight: 700; font-size: 1.125rem; }
+.flipwork-overzicht .co-logo { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; background: var(--ink); color: var(--bg); font-size: .875rem; font-weight: 700; flex: none; }
+.flipwork-overzicht .offer h3 { font-size: clamp(1.4rem, 1.1rem + 1vw, 1.75rem); letter-spacing: -0.02em; }
+.flipwork-overzicht .offer .salaris { font-size: 1.25rem; }
+.flipwork-overzicht .quote { padding-left: 14px; border-left: 3px solid var(--accent); max-width: 40em; }
+.flipwork-overzicht .sees { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 12px 14px; background: var(--bg-alt); border-radius: 12px; font-size: .9375rem; }
+.flipwork-overzicht .answer { display: flex; flex-wrap: wrap; gap: 10px; }
+.flipwork-overzicht .answer .btn { flex: 1 1 170px; }
+.flipwork-overzicht .offer-state { padding: 14px 16px; border-radius: 12px; font-weight: 600; }
+.flipwork-overzicht .offer-state.ok { background: var(--ok-soft); color: var(--ok); }
+.flipwork-overzicht .offer-state.nee { background: var(--bg-alt); color: var(--ink); }
+.flipwork-overzicht .offer-state.maar { background: var(--accent-soft); color: var(--ink); }
+.flipwork-overzicht .deadline { display: inline-flex; align-items: center; gap: 6px; font-size: .9375rem; color: var(--muted); }
+.flipwork-overzicht .done-list li { padding: 0; border-bottom: 1px solid var(--line); }
+.flipwork-overzicht .done-list li:last-child { border-bottom: 0; }
+.flipwork-overzicht .bar { height: 10px; border-radius: 999px; background: var(--bg-alt); overflow: hidden; }
+.flipwork-overzicht .bar i { display: block; height: 100%; width: 85%; background: var(--ok); border-radius: inherit; transform-origin: left; animation: grow 1.2s cubic-bezier(.2, .8, .2, 1); }
+@keyframes grow { from { transform: scaleX(0); } }
+.flipwork-overzicht .todo li { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.flipwork-overzicht .todo li:last-child { border-bottom: 0; }
+.flipwork-overzicht .watch li { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); font-size: .9375rem; }
+.flipwork-overzicht .watch li span:last-child { color: var(--muted); white-space: nowrap; }
+.flipwork-overzicht .side { display: flex; flex-direction: column; gap: 20px; }
+.flipwork-overzicht .side .stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.flipwork-overzicht .side .stats dd { font-size: 2.25rem; }
+
+.saved li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 16px; border-bottom: 1px solid var(--line); }
+.saved li:last-child { border-bottom: 0; }
+
+/* werkgever-overzicht.html */
+.flipwork-overzicht .hello { display: flex; flex-direction: column; gap: 18px; align-items: flex-start; }
+.flipwork-overzicht .hello h1 { font-size: clamp(2.75rem, 1.6rem + 4.4vw, 4.5rem); }
+.flipwork-overzicht .counter { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); }
+@media (max-width: 760px) {
+  .flipwork-overzicht .counter { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.flipwork-overzicht .reply { padding: 4px 16px 20px; background: var(--accent-soft); border-bottom: 1px solid var(--line); }
+.flipwork-overzicht .reply .inner { display: flex; flex-direction: column; gap: 12px; padding-top: 16px; }
+.flipwork-overzicht .reply blockquote { padding-left: 14px; border-left: 3px solid var(--accent); max-width: 44em; }
+.flipwork-overzicht .contact { margin-top: 8px; padding: 8px 10px; background: var(--ok-soft); border-radius: 10px; }
+.flipwork-overzicht .bedrijf { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; }
+@media (max-width: 760px) {
+  .flipwork-overzicht .bedrijf { grid-template-columns: 1fr; }
+}
+.flipwork-overzicht .kv { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 10px 18px; }
+.flipwork-overzicht .kv dt { color: var(--muted); }
+.flipwork-overzicht .kv dd { font-weight: 600; }
+.flipwork-overzicht .logo-blok { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 16px; background: var(--ink); color: var(--bg); font-weight: 700; font-size: 1.25rem; }
+
+
+/* werkgever-overzicht.html */
+.flipwork-bedrijfsprofiel .hello { display: flex; flex-direction: column; gap: 18px; align-items: flex-start; }
+.flipwork-bedrijfsprofiel .hello h1 { font-size: clamp(2.75rem, 1.6rem + 4.4vw, 4.5rem); }
+.flipwork-bedrijfsprofiel .counter { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); }
+@media (max-width: 760px) {
+  .flipwork-bedrijfsprofiel .counter { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.flipwork-bedrijfsprofiel .reply { padding: 4px 16px 20px; background: var(--accent-soft); border-bottom: 1px solid var(--line); }
+.flipwork-bedrijfsprofiel .reply .inner { display: flex; flex-direction: column; gap: 12px; padding-top: 16px; }
+.flipwork-bedrijfsprofiel .reply blockquote { padding-left: 14px; border-left: 3px solid var(--accent); max-width: 44em; }
+.flipwork-bedrijfsprofiel .contact { margin-top: 8px; padding: 8px 10px; background: var(--ok-soft); border-radius: 10px; }
+.flipwork-bedrijfsprofiel .bedrijf { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; }
+@media (max-width: 760px) {
+  .flipwork-bedrijfsprofiel .bedrijf { grid-template-columns: 1fr; }
+}
+.flipwork-bedrijfsprofiel .kv { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 10px 18px; }
+.flipwork-bedrijfsprofiel .kv dt { color: var(--muted); }
+.flipwork-bedrijfsprofiel .kv dd { font-weight: 600; }
+.flipwork-bedrijfsprofiel .logo-blok { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 16px; background: var(--ink); color: var(--bg); font-weight: 700; font-size: 1.25rem; }
+
+
+/* mijn-profiel.html */
+.flipwork-profiel .steps { display: flex; border-bottom: 1px solid var(--line); overflow-x: auto; scrollbar-width: none; }
+.flipwork-profiel .steps::-webkit-scrollbar { display: none; }
+.flipwork-profiel .steps a { flex: 1 0 auto; display: flex; align-items: center; gap: 10px; min-height: 60px; padding: 0 12px 0 4px; border-bottom: 3px solid transparent; margin-bottom: -1px; font-weight: 600; color: var(--muted); text-decoration: none; white-space: nowrap; }
+.flipwork-profiel .steps a:hover { color: var(--ink); }
+.flipwork-profiel .steps .n { display: inline-grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; border: 2px solid var(--line-strong); color: var(--ink); font-size: .9375rem; font-weight: 700; flex: none; }
+.flipwork-profiel .steps a.is-done .n { background: var(--ok); border-color: var(--ok); color: #fff; }
+.flipwork-profiel .steps a[aria-current="step"] { color: var(--ink); border-bottom-color: var(--accent); }
+.flipwork-profiel .steps a[aria-current="step"] .n { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+@media (max-width: 640px) {
+  .flipwork-profiel .steps a:not([aria-current="step"]) .t { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+}
+.flipwork-profiel .stap { display: flex; flex-direction: column; gap: 24px; }
+.flipwork-profiel .stap h2 { font-size: clamp(2rem, 1.4rem + 2vw, 2.5rem); }
+.flipwork-profiel .item-list { border-top: 2px solid var(--ink); }
+.flipwork-profiel .item-list li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; padding: 18px 0; border-bottom: 1px solid var(--line); }
+.flipwork-profiel .item-list strong { font-size: 1.1875rem; }
+.flipwork-profiel .item-list .acts { display: flex; gap: 4px; align-items: flex-start; }
+.flipwork-profiel .result-row { display: grid; grid-template-columns: 150px minmax(0, 1fr) 44px; align-items: end; gap: 12px; padding: 14px; background: var(--bg-alt); border-radius: 12px; }
+@media (max-width: 560px) {
+  .flipwork-profiel .result-row { grid-template-columns: minmax(0, 1fr) 44px; }
+  .flipwork-profiel .result-row .field:nth-child(2) { grid-column: 1 / -1; grid-row: 2; }
+}
+.flipwork-profiel .result-row .weg { width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line-strong); background: var(--surface); color: var(--ink); font-size: 1.25rem; margin-bottom: 4px; }
+.flipwork-profiel .nav-steps { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; }
+.flipwork-profiel .preview { display: flex; flex-direction: column; gap: 16px; }
+.flipwork-profiel .preview .seg { background: var(--night-2); border-color: var(--night-line); align-self: flex-start; }
+.flipwork-profiel .preview .seg button { color: var(--night-muted); }
+.flipwork-profiel .preview .seg [aria-pressed="true"] { background: var(--night-ink); color: var(--night); }
+.flipwork-profiel .pcard { background: #fff; color: var(--wp--preset--color--inkt, #0F1A3D); border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 14px; --redact: var(--wp--preset--color--inkt, #0F1A3D); --bg-alt: var(--wp--preset--color--achtergrond-2, #EBEFFA); --ink: var(--wp--preset--color--inkt, #0F1A3D); --muted: var(--wp--preset--color--gedempt, #4A5578); }
+.flipwork-profiel .pcard .t { font-weight: 700; font-size: 1.5rem; line-height: 1.15; letter-spacing: -0.015em; }
+.flipwork-profiel .kv { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 8px 14px; font-size: .9375rem; align-items: center; }
+.flipwork-profiel .kv dt { color: var(--wp--preset--color--gedempt, #4A5578); }
+.flipwork-profiel .kv dd { font-weight: 650; }
+.flipwork-profiel .res { padding: 10px 12px; background: var(--wp--preset--color--achtergrond-2, #EBEFFA); border-radius: 10px; font-size: .9375rem; }
+.flipwork-profiel .res strong { font-size: 1.25rem; margin-right: 6px; }
+.flipwork-profiel .locked { padding: 12px; border: 1px dashed var(--wp--preset--color--lijn-sterk, #AEB8DB); border-radius: 10px; color: var(--wp--preset--color--gedempt, #4A5578); font-size: .9375rem; }
+.flipwork-profiel .block-list { display: flex; flex-wrap: wrap; gap: 8px; }
+.flipwork-profiel .block-list span { display: inline-flex; align-items: center; gap: 8px; padding: 6px 8px 6px 14px; border-radius: 999px; background: var(--ink); color: var(--bg); font-weight: 600; font-size: .9375rem; }
+.flipwork-profiel .block-list button { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; border: 0; background: rgba(255,255,255,.14); color: inherit; }
+.flipwork-profiel .check { display: flex; gap: 12px; align-items: flex-start; padding: 14px 0; border-bottom: 1px solid var(--line); }
+.flipwork-profiel .check svg { flex: none; color: var(--ok); margin-top: 2px; }
+
+.save { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; border: 2px solid var(--line-strong); background: var(--surface); color: var(--ink); }
+.save[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.save[aria-pressed="true"] svg path { fill: currentColor; }
+.match-tag { display: inline-flex; align-items: center; gap: 6px; padding: 3px 11px 3px 8px; border-radius: 999px; background: var(--ok-soft); color: var(--ok); font-size: .8125rem; font-weight: 700; }
+.match-tag::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+
+/* kandidaten-zoeken.html */
+.flipwork-zoeken .search { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px; background: var(--surface); border: 2px solid var(--line-strong); border-radius: 16px; }
+.flipwork-zoeken .search:focus-within { border-color: var(--focus); }
+.flipwork-zoeken .search label { display: flex; align-items: center; gap: 10px; flex: 1 1 260px; padding-left: 10px; color: var(--muted); }
+.flipwork-zoeken .search input { flex: 1; min-height: 48px; border: 0; background: transparent; font-size: 1.0625rem; outline: none; min-width: 0; }
+.flipwork-zoeken .active-filters { display: flex; flex-wrap: wrap; gap: 6px; }
+.flipwork-zoeken .active-filters button { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 8px 0 14px; border-radius: 999px; border: 0; background: var(--accent-soft); color: var(--accent); font-weight: 650; font-size: .9375rem; }
+.flipwork-zoeken .active-filters button::after { content: "×"; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--surface); font-size: 1.1rem; }
+.flipwork-zoeken .filters { display: flex; flex-direction: column; gap: 4px; }
+.flipwork-zoeken .filters details { border-bottom: 1px solid var(--line); }
+.flipwork-zoeken .filters summary { display: flex; justify-content: space-between; align-items: center; min-height: 52px; font-weight: 700; cursor: pointer; list-style: none; }
+.flipwork-zoeken .filters summary::-webkit-details-marker { display: none; }
+.flipwork-zoeken .filters summary::after { content: "+"; font-size: 1.4rem; font-weight: 500; color: var(--muted); }
+.flipwork-zoeken .filters details[open] summary::after { content: "−"; }
+.flipwork-zoeken .filters .opts { display: flex; flex-direction: column; padding-bottom: 12px; }
+.flipwork-zoeken .filters label { display: flex; align-items: center; gap: 12px; min-height: 44px; cursor: pointer; }
+.flipwork-zoeken .filters input[type="checkbox"], .flipwork-zoeken .filters input[type="radio"] { width: 22px; height: 22px; accent-color: var(--accent); flex: none; }
+.flipwork-zoeken .filters .n { margin-left: auto; color: var(--muted); font-size: .875rem; }
+.flipwork-zoeken .filter-toggle { display: none; }
+@media (max-width: 900px) {
+  .flipwork-zoeken .filter-toggle { display: inline-flex; }
+  .flipwork-zoeken .filters-box:not(.is-open) { display: none; }
+}
+.flipwork-zoeken .result-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
+.flipwork-zoeken .cands { display: flex; flex-direction: column; gap: 16px; }
+.flipwork-zoeken .cand { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 18px 24px; transition: border-color .2s, transform .2s, box-shadow .2s; }
+.flipwork-zoeken .cand:hover { border-color: var(--line-strong); box-shadow: var(--shadow); }
+@media (prefers-reduced-motion: no-preference) {
+  .flipwork-zoeken .cand:hover { transform: translateY(-2px); }
+}
+.flipwork-zoeken .cand h2 { font-size: 1.5rem; letter-spacing: -0.02em; }
+.flipwork-zoeken .cand h2 a { color: var(--ink); text-decoration: none; }
+.flipwork-zoeken .cand h2 a:hover { text-decoration: underline; }
+.flipwork-zoeken .meta { display: flex; flex-wrap: wrap; gap: 4px 16px; color: var(--muted); font-size: .9375rem; }
+.flipwork-zoeken .hidden-row { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: .9375rem; color: var(--muted); align-items: center; }
+.flipwork-zoeken .cand .right { display: flex; flex-direction: column; justify-content: space-between; align-items: flex-end; gap: 12px; text-align: right; }
+.flipwork-zoeken .cand .right .salaris { font-size: 1.25rem; }
+.flipwork-zoeken .cand .acts { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
+@media (max-width: 640px) {
+  .flipwork-zoeken .cand { grid-template-columns: 1fr; }
+  .flipwork-zoeken .cand .right { align-items: flex-start; text-align: left; }
+  .flipwork-zoeken .cand .acts { justify-content: flex-start; }
+}
+.flipwork-zoeken .empty { text-align: center; padding: 48px 24px; }
+
+
+/* kandidaat.html */
+.flipwork-kandidaat .topbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
+.flipwork-kandidaat .view-note { padding: 12px 16px; border-radius: 12px; background: var(--bg-alt); font-size: .9375rem; }
+.flipwork-kandidaat.is-shared .view-note { background: var(--accent-soft); }
+.flipwork-kandidaat .hero-k { display: flex; flex-direction: column; gap: 16px; padding-bottom: 28px; border-bottom: 2px solid var(--ink); }
+.flipwork-kandidaat .hero-k h1 { font-size: clamp(2.5rem, 1.4rem + 4vw, 4rem); }
+.flipwork-kandidaat .facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+@media (max-width: 640px) {
+  .flipwork-kandidaat .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.flipwork-kandidaat .facts dt { color: var(--muted); font-size: .9375rem; }
+.flipwork-kandidaat .facts dd { font-weight: 700; font-size: 1.125rem; }
+.flipwork-kandidaat .blok { display: flex; flex-direction: column; gap: 16px; padding-block: 28px; border-bottom: 1px solid var(--line); }
+.flipwork-kandidaat .job { display: grid; grid-template-columns: 140px minmax(0, 1fr); gap: 8px 24px; padding-block: 14px; }
+@media (max-width: 640px) {
+  .flipwork-kandidaat .job { grid-template-columns: 1fr; }
+}
+.flipwork-kandidaat .job .when { color: var(--muted); font-weight: 600; }
+.flipwork-kandidaat .cases { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+.flipwork-kandidaat .case .big { font-size: 2.25rem; font-weight: 700; letter-spacing: -0.03em; line-height: 1; }
+.flipwork-kandidaat .case .kv { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 6px 12px; font-size: .9375rem; }
+.flipwork-kandidaat .case .kv dt { color: var(--muted); }
+.flipwork-kandidaat .v-shared { display: none; }
+.flipwork-kandidaat.is-shared .v-shared { display: revert; }
+.flipwork-kandidaat.is-shared .v-pub { display: none; }
+.flipwork-kandidaat .v-shared { color: var(--accent); font-weight: 650; }
+.flipwork-kandidaat a.v-shared { display: none; }
+.flipwork-kandidaat.is-shared a.v-shared { display: inline-flex; }
+.flipwork-kandidaat .side-card { display: flex; flex-direction: column; gap: 16px; }
+.flipwork-kandidaat .side-card .salaris { font-size: 1.5rem; }
+.flipwork-kandidaat .share-list h3 { font-size: 1rem; margin-top: 4px; }
+.flipwork-kandidaat .share-list li { display: flex; gap: 10px; align-items: flex-start; padding: 6px 0; font-size: .9375rem; }
+.flipwork-kandidaat .share-list svg { flex: none; margin-top: 3px; }
+.flipwork-kandidaat .why li { display: flex; gap: 8px; padding: 4px 0; font-size: .9375rem; }
+.flipwork-kandidaat .why li::before { content: "✓"; color: var(--ok); font-weight: 800; }
+.flipwork-kandidaat .why li.mis::before { content: "•"; color: var(--muted); }
+.flipwork-kandidaat .contact-kv { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 10px 18px; }
+.flipwork-kandidaat .contact-kv dt { color: var(--muted); }
+
+
+/* ---------- Aanvullingen ---------- */
+.flipwork-overzicht .status-cel { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
+.flipwork-zoeken .search .btn { flex: none; }
+.flipwork-zoeken .active-filters { display: flex; flex-wrap: wrap; gap: 6px; }
+.flipwork-zoeken .active-filters a { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 8px 0 14px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-weight: 650; font-size: .9375rem; text-decoration: none; }
+.flipwork-zoeken .active-filters a::after { content: "×"; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--surface); font-size: 1.1rem; }
+.flipwork-zoeken .zoek-form { display: flex; flex-direction: column; gap: clamp(32px, 4vw, 48px); }
+.flipwork-zoeken .zoeken-dicht { max-width: 44em; }
+.flipwork-zoeken .cand-main { gap: 12px; }
+.pager { display: flex; flex-wrap: wrap; gap: 6px; }
+.pager a { display: grid; place-items: center; min-width: 44px; height: 44px; border-radius: 10px; border: 1px solid var(--line-strong); text-decoration: none; font-weight: 650; color: var(--ink); }
+.pager a[aria-current="page"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.flipwork-zoeken.is-laden [data-zoek-resultaten] { opacity: .55; transition: opacity .2s; }
+
+/* Mijn profiel */
+.flipwork-profiel .profiel-form { gap: 28px; }
+.js .flipwork-profiel .stap:not(.is-actief) { display: none; }
+.flipwork-profiel .stap + .stap { padding-top: 28px; }
+.js .flipwork-profiel .stap + .stap { padding-top: 0; }
+.flipwork-profiel .item-list details > summary { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; list-style: none; cursor: pointer; }
+.flipwork-profiel .item-list details > summary::-webkit-details-marker { display: none; }
+.flipwork-profiel .item-list li.item { display: block; }
+.flipwork-profiel .item-list details[open] > summary .btn { display: none; }
+.flipwork-profiel .item-body { padding-top: 16px; }
+.flipwork-profiel .preview .h3 { color: var(--night-ink); }
+.flipwork-profiel .pcard strong { color: var(--wp--preset--color--inkt, #0F1A3D); }
+.flipwork-profiel .pcard .salaris { font-size: 1.25rem; }
+.flipwork-profiel .todo-lijst li { padding: 6px 0; }
+.flipwork-profiel .check svg { color: var(--ok); }
+.flipwork-profiel .nav-steps .btn { flex: 0 1 auto; }
+
+/* Kandidaatprofiel */
+.flipwork-kandidaat { gap: 24px; }
+.flipwork-kandidaat .v-plain { color: inherit; font-weight: 400; }
+.flipwork-kandidaat .lees { max-width: 40em; }
+.flipwork-kandidaat .blok--laatst { border-bottom: 0; }
+.flipwork-kandidaat .case { gap: 12px; }
+.flipwork-kandidaat .share-list .ok-ico { color: var(--ok); flex: none; }
+.flipwork-kandidaat .share-list > .fine { margin: 12px 0 4px; }
+.flipwork-kandidaat .why-kop { font-size: 1rem; }
+
+/* Bedrijfsprofiel */
+.flipwork-bedrijfsprofiel .page-head { gap: 12px; }
+.flipwork-bedrijfsprofiel fieldset legend { font-weight: 600; }
+
+/* ---------- Skeleton loaders bij zoeken ---------- */
+.skelet { pointer-events: none; }
+.skelet .stack-s { gap: 12px; }
+.sk { display: block; height: 14px; border-radius: 7px; background: linear-gradient(90deg, var(--bg-alt) 0 40%, color-mix(in srgb, var(--bg-alt) 40%, var(--surface)) 50%, var(--bg-alt) 60% 100%) 0 0 / 300% 100%; animation: sk-glans 1.4s ease-in-out infinite; }
+.sk--s { width: 90px; }
+.sk--m { width: min(320px, 70%); }
+.sk--l { width: min(420px, 90%); height: 24px; border-radius: 8px; }
+.sk--chip { width: 72px; height: 28px; border-radius: 999px; }
+.sk--knop { width: 130px; height: 44px; border-radius: 12px; }
+.sk-rij { display: flex; gap: 8px; }
+.skelet .right { align-items: flex-end; }
+@keyframes sk-glans { from { background-position: 100% 0; } to { background-position: 0 0; } }
+@media (prefers-reduced-motion: reduce) { .sk { animation: none; } }
+.flipwork-zoeken [aria-busy="true"] .result-head h2 { opacity: .55; }
+
+/* Wie je zoekt: vakgebieden als in- en uitklapbare groepen. */
+.vak-groep { border-bottom: 1px solid var(--line); }
+.vak-groep > summary { display: flex; justify-content: space-between; align-items: center; min-height: 48px; font-weight: 700; cursor: pointer; list-style: none; }
+.vak-groep > summary::-webkit-details-marker { display: none; }
+.vak-groep > summary::after { content: "+"; font-size: 1.4rem; font-weight: 500; color: var(--muted); }
+.vak-groep[open] > summary::after { content: "−"; }
+.vak-groep > .chips { padding-bottom: 14px; }
+
+/* 3.5: stap 5 waarschuwt als er contactgegevens in een openbaar veld staan. */
+.flipwork-profiel .check.check--nee { background: #FFF4CC; color: #3D3000; border-radius: 10px; padding: 14px; border-bottom: 0; margin-bottom: 4px; }
+.flipwork-profiel .check.check--nee svg { color: #8A6A00; }
+
+/* 3.5: een beantwoord aanbod openklappen (kandidaat) en een verstuurd aanbod teruglezen (werkgever). */
+.flipwork-overzicht .done-item > summary { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 16px; padding: 14px 16px; cursor: pointer; list-style: none; min-height: 48px; }
+.flipwork-overzicht .done-item > summary::-webkit-details-marker { display: none; }
+.flipwork-overzicht .done-item > summary:hover { background: var(--bg); }
+.flipwork-overzicht .done-rechts { display: inline-flex; align-items: center; gap: 10px; }
+.flipwork-overzicht .done-open svg { transition: transform .15s; color: var(--muted); }
+.flipwork-overzicht .done-item[open] .done-open svg { transform: rotate(180deg); }
+.flipwork-overzicht .done-body { padding: 4px 16px 18px; }
+.flipwork-overzicht .done-body .lbl, .flipwork-overzicht .aanbod-details .lbl { display: block; font-size: .8125rem; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
+.flipwork-overzicht .aanbod-details { border-bottom: 1px solid var(--line); }
+.flipwork-overzicht .aanbod-details > summary { padding: 8px 16px 12px; cursor: pointer; font-weight: 600; color: var(--accent); font-size: .9375rem; }
+.flipwork-overzicht .aanbod-details .inner { padding: 0 16px 16px; }
+.flipwork-overzicht .historie { list-style: none; padding: 0; margin: 0; display: grid; gap: 4px; font-size: .9375rem; }
+.flipwork-overzicht .na-aanname { border: 2px solid var(--ok); margin-top: 12px; }
+.flipwork-overzicht .rows .r:has(+ .aanbod-details) { border-bottom: 0; padding-bottom: 6px; }
+.flipwork-zoeken .match-uitleg { font-size: .9375rem; }
+.flipwork-zoeken .match-uitleg > summary { cursor: pointer; font-weight: 600; color: var(--accent); width: fit-content; min-height: 32px; display: flex; align-items: center; }
+.flipwork-zoeken .match-uitleg .why { list-style: none; padding: 4px 0 0; margin: 0; }
+.flipwork-zoeken .match-uitleg .why li { display: flex; gap: 8px; padding: 2px 0; }
+.flipwork-zoeken .match-uitleg .why li::before { content: "✓"; color: var(--ok); font-weight: 800; }
+.flipwork-zoeken .match-uitleg .why li.mis { color: var(--muted); }
+.flipwork-zoeken .match-uitleg .why li.mis::before { content: "–"; color: var(--muted); }
+.tag--warn { background: #FFF4CC; color: #3D3000; }

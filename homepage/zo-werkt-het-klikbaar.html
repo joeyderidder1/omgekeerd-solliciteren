@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="Klik zelf door de vijf stappen van deedni, als werkzoekende of als bedrijf.">
-<title>deedni, zo werkt het (klikbaar)</title>
+<meta name="description" content="Klik zelf door de vijf stappen van Flipwork, als werkzoekende of als bedrijf.">
+<title>Flipwork, zo werkt het (klikbaar)</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400..700&display=swap">
@@ -369,7 +369,7 @@ textarea.m-input { resize: none; font-weight: 500; line-height: 1.35; }
     ]
   };
 
-  // Drie voorbeeldvakken: deedni is voor elk beroep. Per vak eigen vaardigheden, salarissen en bedrijf.
+  // Drie voorbeeldvakken: Flipwork is voor elk beroep. Per vak eigen vaardigheden, salarissen en bedrijf.
   var SPECS = { groen: 'Hovenier', web: 'Webdesigner', fin: 'Accountant' };
   var TITLES = { groen: 'Allround hovenier', web: 'Webdesigner', fin: 'Accountant' };
   var TOOLSET = { groen: ['Bestrating', 'Snoeien', 'Rijbewijs BE', 'VCA'], web: ['Figma', 'WordPress', 'HTML en CSS', 'Adobe Photoshop'], fin: ['Exact Online', 'Jaarrekeningen', 'AFAS', 'Btw-aangiftes'] };
@@ -607,8 +607,8 @@ textarea.m-input { resize: none; font-weight: 500; line-height: 1.35; }
   function finishHint() {
     var other = state.role === 'kandidaat' ? 'Bekijk het als bedrijf' : 'Bekijk het als werkzoekende';
     setHint(state.role === 'kandidaat'
-      ? 'Zo werkt deedni voor werkzoekenden: jij maakt een anoniem profiel, bedrijven komen naar jou en jij beslist wie je naam ziet.'
-      : 'Zo werkt deedni voor bedrijven: je zoekt zelf, stuurt een aanbod met salaris en ziet de naam pas na een ja.',
+      ? 'Zo werkt Flipwork voor werkzoekenden: jij maakt een anoniem profiel, bedrijven komen naar jou en jij beslist wie je naam ziet.'
+      : 'Zo werkt Flipwork voor bedrijven: je zoekt zelf, stuurt een aanbod met salaris en ziet de naam pas na een ja.',
       [{ id: 'switch', label: other, primary: true }, { id: 'restart', label: 'Opnieuw' }], true);
   }
   function setRole(role) {

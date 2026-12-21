@@ -1,6 +1,6 @@
-# Beveiliging van deedni
+# Beveiliging van Flipwork
 
-Gecheckt op 20 november 2026: de code van plugin deedni Core (2.3.0) en thema deedni, en de live site joey-ridder.nl (alleen gelezen, niets aangevallen of aangepast). Aanleiding: de lijst "20 ways someone hacks your vibecoded app". Fixes zitten in plugin **2.4.0**. Alles is getest op een lokale WordPress met testaccounts.
+Gecheckt op 20 november 2026: de code van plugin Flipwork Core (2.3.0) en thema Flipwork, en de live site joey-ridder.nl (alleen gelezen, niets aangevallen of aangepast). Aanleiding: de lijst "20 ways someone hacks your vibecoded app". Fixes zitten in plugin **2.4.0**. Alles is getest op een lokale WordPress met testaccounts.
 
 **Kort:** de meeste punten uit de lijst gaan over Next.js, Supabase of AI-apps en gelden niet voor WordPress. Wat wel gold, is gerepareerd. De belangrijkste vondsten stonden niet eens op de lijst: twee datalekken waarbij iedereen zonder account online profielen kon zien. Die staan bovenaan.
 
@@ -13,7 +13,7 @@ Gecheckt op 20 november 2026: de code van plugin deedni Core (2.3.0) en thema de
 
 ## De 20 punten uit de lijst
 
-| # | Risico | Geldt voor deedni? | Hoe het was | Wat er nu is |
+| # | Risico | Geldt voor Flipwork? | Hoe het was | Wat er nu is |
 |---|---|---|---|---|
 | 1 | Next.js-header | Nee, dit is WordPress. Wel vergelijkbaar: de site verraadt zijn versie. | `<meta name="generator" content="WordPress 7.1.5">` in elke pagina, plus `readme.html` en `license.txt`. | Generator-tag weg. `readme.html` en `license.txt` moet je zelf verwijderen of laten blokkeren. |
 | 2 | `.git`-map bereikbaar | Ja | `/.git/`, `/.env`, `debug.log` geven 403 op de live site. Geen zips of back-ups in de webroot gevonden. | In orde (de hoster blokkeert het). Zet zips nooit in de webroot. |
@@ -46,9 +46,9 @@ Gecheckt op 20 november 2026: de code van plugin deedni Core (2.3.0) en thema de
 
 ## Wat je zelf moet doen
 
-1. **Update de plugin naar 2.4.0**, zo snel mogelijk vanwege de twee lekken hierboven. Upload `deedni-core.zip` via **Plugins > Nieuwe plugin > Plugin uploaden** en kies *Vervangen*.
-2. **Zorg dat de site mail kan versturen** (WP Mail SMTP). Zonder mail kan niemand een account bevestigen. Lukt dat nog niet, zet dan tijdelijk **Instellingen > deedni > E-mailadres bevestigen** uit.
-3. **Nginx-regel voor de cv-map** (vraag je hoster): `location ^~ /wp-content/uploads/deedni-cv/ { deny all; }`
+1. **Update de plugin naar 2.4.0**, zo snel mogelijk vanwege de twee lekken hierboven. Upload `flipwork-core.zip` via **Plugins > Nieuwe plugin > Plugin uploaden** en kies *Vervangen*.
+2. **Zorg dat de site mail kan versturen** (WP Mail SMTP). Zonder mail kan niemand een account bevestigen. Lukt dat nog niet, zet dan tijdelijk **Instellingen > Flipwork > E-mailadres bevestigen** uit.
+3. **Nginx-regel voor de cv-map** (vraag je hoster): `location ^~ /wp-content/uploads/flipwork-cv/ { deny all; }`
 4. **Beheerder `admin` vervangen** door een account met een andere naam, sterk wachtwoord en tweestapsverificatie (plugin **Two Factor**).
 5. **`readme.html` en `license.txt` verwijderen** uit de hoofdmap.
 6. **Even checken bij de hoster**: database niet open naar internet, unieke sleutels in `wp-config.php`, automatische back-ups.
@@ -70,7 +70,7 @@ Sinds 3.1 zien bezoekers zonder account anonieme kaarten van kandidaten. Omdat e
 | Scrapen | 12 per pagina, maximaal 3 pagina's, volgorde wisselt per dag (niet op aanmelddatum). Meer dan 40 keer in 10 minuten vanaf hetzelfde adres: een kwartier geen kaarten. De pagina staat op `noindex`. | Ja, de 41e keer krijgt geen kaarten |
 | Huidige werkgever ziet de kaart | Een ingelogde werkgever op de blokkeerlijst ziet de kaart niet, maar uitgelogd kan iedereen hem zien. Dat staat bij het vinkje uitgelegd. | – |
 
-Let op: achter Cloudflare of een andere proxy delen alle bezoekers één IP-teller. Zet dan het echte IP-adres via het filter `deedni_ip` (zie boven).
+Let op: achter Cloudflare of een andere proxy delen alle bezoekers één IP-teller. Zet dan het echte IP-adres via het filter `flipwork_ip` (zie boven).
 
 ## Formulieren & mail (plugin 3.2.0)
 

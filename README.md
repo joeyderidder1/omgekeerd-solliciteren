@@ -1,6 +1,6 @@
-# deedni
+# Flipwork
 
-deedni is een platform waar bedrijven zelf hun nieuwe medewerkers kiezen. Kandidaten maken een anoniem profiel en werkgevers zoeken daarin en sturen een aanbod.
+Flipwork is een platform waar bedrijven zelf hun nieuwe medewerkers kiezen. Kandidaten maken een anoniem profiel en werkgevers zoeken daarin en sturen een aanbod.
 
 ## Wat staat waar
 
@@ -13,12 +13,12 @@ deedni is een platform waar bedrijven zelf hun nieuwe medewerkers kiezen. Kandid
   - `prototype.html`: een klikbaar prototype van de hele site (oudere opzet).
   - `index-v2.html` t/m `index-v9.html`: eerdere versies van de homepage, ter vergelijking.
   - `assets/menu.js` en `assets/menu.css`: het vaste menu per rol (bezoeker, kandidaat, werkgever). Pas je hier een menu aan, dan verandert het op alle pagina's van die rol.
-  - `assets/deedni.css` en `assets/deedni.js`: de gedeelde huisstijl, knoppen en pop-ups.
+  - `assets/flipwork.css` en `assets/flipwork.js`: de gedeelde huisstijl, knoppen en pop-ups.
   - `images/`: de foto's die de pagina's gebruiken.
 - **wordpress/**: de echte website, gebouwd voor WordPress.
-  - `thema/deedni/`: het WordPress-thema (de vormgeving).
-  - `plugin/deedni-core/`: de WordPress-plugin (rollen, inloggen, profielen, zoeken, matchpercentage, aanbiedingen, e-mails en alle bewerkbare blokken).
-  - `deedni-core.zip` en `deedni-thema.zip`: dezelfde twee onderdelen, klaar om te uploaden in WordPress.
+  - `thema/flipwork/`: het WordPress-thema (de vormgeving).
+  - `plugin/flipwork-core/`: de WordPress-plugin (rollen, inloggen, profielen, zoeken, matchpercentage, aanbiedingen, e-mails en alle bewerkbare blokken).
+  - `flipwork-core.zip` en `flipwork-thema.zip`: dezelfde twee onderdelen, klaar om te uploaden in WordPress.
   - `INSTALLATIE.md`: stap voor stap uitleg om het thema en de plugin te installeren.
   - `UPDATES.md`: nieuwe versies installeren via wp-admin, zonder zips te uploaden.
   - `FORMULIEREN-EN-MAIL.md`: formulieren, mailteksten en de e-maillog aanpassen in wp-admin.
@@ -34,4 +34,4 @@ Elke wijziging die op de branch `main` komt, staat daar binnen een paar minuten.
 
 ## Installeren in WordPress
 
-Upload `wordpress/deedni-core.zip` bij Plugins en `wordpress/deedni-thema.zip` bij Thema's. Je hebt geen betaalde plugins nodig. De stappen en uitleg over het aanpassen van pagina's staan in `wordpress/INSTALLATIE.md`.
+Upload `wordpress/flipwork-core.zip` bij Plugins en `wordpress/flipwork-thema.zip` bij Thema's. Je hebt geen betaalde plugins nodig. De stappen en uitleg over het aanpassen van pagina's staan in `wordpress/INSTALLATIE.md`.
