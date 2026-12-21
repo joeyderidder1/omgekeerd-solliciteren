@@ -159,6 +159,7 @@ function deedni_settings_page() {
 					<p class="description">Het contactformulier stuurt berichten naar dit adres. Leeg = het e-mailadres van de beheerder (Instellingen > Algemeen).</p></td>
 				</tr>
 			</table>
+			<?php deedni_settings_juridisch(); ?>
 			<?php submit_button(); ?>
 		</form>
 

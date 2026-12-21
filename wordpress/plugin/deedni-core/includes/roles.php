@@ -33,6 +33,8 @@ add_action(
 		deedni_installeer_menus();
 		deedni_installeer_homepage();
 		deedni_installeer_fotoblokken_33();
+		deedni_installeer_juridisch_35();
+		deedni_installeer_menus_35();
 		update_option( 'deedni_db_version', DEEDNI_VERSION );
 		flush_rewrite_rules( false );
 	},

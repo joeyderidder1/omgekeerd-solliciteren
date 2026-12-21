@@ -429,3 +429,5 @@ html:not(.js) .bigphoto .frame, html:not(.js) .bigphoto img, html:not(.js) .bigp
 .deedni-vooraanmelding .va-klaar { align-items: flex-start; }
 .deedni-vooraanmelding .va-klaar h3 { font-size: clamp(1.5rem, 1.2rem + 1vw, 2rem); letter-spacing: -0.02em; }
 .deedni-vooraanmelding .va-vink { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; background: var(--ok-soft, #E6F4EA); color: var(--ok, #1E6B34); }
+.why li.mis::before { content: "–"; color: var(--muted, #4A5578); }
+.why li.mis { color: var(--muted, #4A5578); }

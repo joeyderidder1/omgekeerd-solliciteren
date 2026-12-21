@@ -302,7 +302,7 @@ $geblokkeerd = array_values( array_filter( array_map( 'trim', preg_split( '/\r\n
 				<p class="lead"><?php echo wp_kses_post( deedni_tekst( $a['stap4_lead'] ) ); ?></p>
 				<div class="card stack">
 					<div class="fields">
-						<?php echo $veld( 'salaris_min', 'Salaris vanaf, per maand', $k['salaris_min'] ? deedni_number( $k['salaris_min'] ) : '', 'jij', array( 'euro' => true, 'live' => 'salaris', 'hint' => 'Bedrijven zien dit afgerond naar beneden op honderdtallen.' ) ); // phpcs:ignore ?>
+						<?php echo $veld( 'salaris_min', 'Salaris vanaf, per maand', $k['salaris_min'] ? deedni_number( $k['salaris_min'] ) : '', 'jij', array( 'euro' => true, 'live' => 'salaris', 'hint' => 'Bedrijven zien een bandbreedte rond je wens, nooit het exacte bedrag.' ) ); // phpcs:ignore ?>
 						<?php echo $veld( 'uren', 'Uren per week', $k['uren'], 'iedereen', array( 'live' => 'uren', 'ph' => '32 tot 40' ) ); // phpcs:ignore ?>
 					</div>
 					<div class="fields">
@@ -368,7 +368,12 @@ $geblokkeerd = array_values( array_filter( array_map( 'trim', preg_split( '/\r\n
 				<h2 id="h-check" tabindex="-1"><?php echo esc_html( $a['stap5_kop'] ); ?></h2>
 				<p class="lead"><?php echo wp_kses_post( deedni_tekst( $a['stap5_lead'] ) ); ?></p>
 				<ul class="card">
-					<li class="check"><?php echo deedni_icon( 'check', 22 ); // phpcs:ignore ?><span>Je naam, werkgevers en contactgegevens zijn verborgen.</span></li>
+					<?php $contact_in = deedni_contact_in_profiel( $k ); ?>
+					<?php if ( $contact_in ) : ?>
+						<li class="check check--nee"><?php echo deedni_icon( 'let-op', 22 ); // phpcs:ignore ?><span><strong>Er staan contactgegevens in je profiel</strong>, bij: <?php echo esc_html( implode( ', ', $contact_in ) ); ?>. Bedrijven zien die niet: we verbergen ze, en bij opslaan halen we ze weg. Haal ze zelf weg en zet ze bij Persoonlijk, dan ziet een bedrijf ze na jouw ja.</span></li>
+					<?php else : ?>
+						<li class="check"><?php echo deedni_icon( 'check', 22 ); // phpcs:ignore ?><span>Je naam, werkgevers en contactgegevens zijn verborgen. In de teksten die bedrijven zien staat geen e-mailadres, telefoonnummer of LinkedIn-link.</span></li>
+					<?php endif; ?>
 					<li class="check"><?php echo deedni_icon( 'check', 22 ); // phpcs:ignore ?><span>
 						<?php
 						$aantal = count( $geblokkeerd );
@@ -413,7 +418,7 @@ $geblokkeerd = array_values( array_filter( array_map( 'trim', preg_split( '/\r\n
 			<div class="pcard" aria-live="polite">
 				<div class="between fine"><strong><?php echo esc_html( $k['code'] ); ?></strong><span data-pv-label>Bedrijf kijkt mee</span></div>
 				<div class="t" data-pv="titel"><?php echo esc_html( $k['functietitel'] ? $k['functietitel'] : 'Je functietitel' ); ?></div>
-				<p><span class="salaris">vanaf €<span data-pv="salaris"><?php echo esc_html( $k['salaris_min'] ? deedni_number( deedni_salaris_afgerond( $k['salaris_min'] ) ) : '…' ); ?></span></span> <span class="fine">per maand</span></p>
+				<p><span class="salaris"><span data-pv="salaris"><?php echo esc_html( $k['salaris_min'] ? deedni_salaris_band_tekst( $k['salaris_min'] ) : '…' ); ?></span></span> <span class="fine">per maand</span></p>
 				<dl class="kv">
 					<dt>Ervaring</dt><dd><span data-pv="ervaring"><?php echo esc_html( $k['ervaring_jaren'] ? $k['ervaring_jaren'] : '…' ); ?></span> jaar</dd>
 					<dt>Regio</dt><dd data-pv="regio"><?php echo esc_html( deedni_regio_tekst( $k ) ? deedni_regio_tekst( $k ) : '…' ); ?></dd>

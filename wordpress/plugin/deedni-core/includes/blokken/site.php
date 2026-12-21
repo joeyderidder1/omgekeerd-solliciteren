@@ -6,7 +6,7 @@
 defined( 'ABSPATH' ) || exit;
 
 function deedni_site_logo( $a, $class = 'logo' ) {
-	$tekst = '' !== trim( (string) $a['logo_tekst'] ) ? $a['logo_tekst'] : get_bloginfo( 'name' );
+	$tekst = '' !== trim( (string) $a['logo_tekst'] ) ? $a['logo_tekst'] : deedni_site_naam();
 	$inner = ! empty( $a['logo']['url'] ) ? deedni_beeld( $a['logo'], array( 'class' => 'logo-img', 'alt' => $tekst ) ) : esc_html( $tekst ) . '<i aria-hidden="true"></i>';
 	return '<a class="' . esc_attr( $class ) . '" href="' . esc_url( home_url( '/' ) ) . '" aria-label="' . esc_attr( $tekst . ', naar de homepage' ) . '">' . $inner . '</a>';
 }
@@ -118,7 +118,7 @@ deedni_blok(
 				'groep'     => 'Oproep',
 			),
 			'cta_kop'    => array( 'type' => 'text', 'label' => 'Kop', 'standaard' => 'Laat je vinden door bedrijven die bij je passen.', 'groep' => 'Oproep' ),
-			'cta_tekst'  => array( 'type' => 'text', 'label' => 'Tekst', 'standaard' => 'Gratis voor werkzoekenden. Bedrijven zoeken anoniem en betalen pas bij een aanname.', 'groep' => 'Oproep' ),
+			'cta_tekst'  => array( 'type' => 'text', 'label' => 'Tekst', 'standaard' => 'Gratis voor werkzoekenden. Bedrijven zoeken gratis en betalen pas bij resultaat: per contact of per aanname.', 'groep' => 'Oproep' ),
 			'cta_knop'   => array( 'type' => 'text', 'label' => 'Knop', 'standaard' => 'Maak gratis je profiel', 'groep' => 'Oproep' ),
 			'cta_link'   => array( 'type' => 'link', 'label' => 'Link van de knop', 'standaard' => 'pagina:registreren', 'groep' => 'Oproep' ),
 			'cta2_tekst' => array( 'type' => 'text', 'label' => 'Tweede link', 'standaard' => 'Ik zoek personeel', 'groep' => 'Oproep' ),
@@ -156,13 +156,14 @@ function deedni_voet_standaard_kolommen() {
 	if ( ! is_user_logged_in() ) {
 		$platform[] = $pagina( 'inloggen', 'Inloggen' );
 	}
-	$privacy = get_privacy_policy_url();
+	$privacy = deedni_privacy_url();
 	return array(
 		array( 'tekst' => 'Platform', 'kinderen' => array_values( array_filter( $platform ) ) ),
-		array( 'tekst' => 'Over deedni', 'kinderen' => array_values( array_filter( array( $pagina( 'over-ons', 'Over ons' ), $pagina( 'blog', 'Blog' ), $pagina( 'nieuws', 'Nieuws' ), $pagina( 'contact', 'Contact' ) ) ) ) ),
+		array( 'tekst' => 'Over deedni', 'kinderen' => array_values( array_filter( array_filter( array( $pagina( 'over-ons', 'Over ons' ), $pagina( 'blog', 'Blog' ), $pagina( 'nieuws', 'Nieuws' ), $pagina( 'contact', 'Contact' ) ) ), 'deedni_menu_item_heeft_inhoud' ) ) ),
 		array( 'tekst' => 'Juridisch', 'kinderen' => array_values( array_filter( array(
 			$privacy ? array( 'tekst' => 'Privacy', 'url' => $privacy, 'huidig' => false ) : null,
 			$slug( array( 'algemene-voorwaarden', 'voorwaarden' ), 'Algemene voorwaarden' ),
+			$pagina( 'bedrijfsgegevens', 'Bedrijfsgegevens' ),
 			$slug( array( 'cookies', 'cookiebeleid', 'cookieverklaring' ), 'Cookies' ),
 		) ) ) ),
 	);
@@ -200,8 +201,26 @@ function deedni_render_voet( $a ) {
 		$kolommen = deedni_voet_standaard_kolommen();
 		// Staat de privacyverklaring al in een kolom, dan niet nog eens onderaan.
 		$los = array_values( array_filter( $los, function ( $l ) {
-			return untrailingslashit( $l['url'] ) !== untrailingslashit( (string) get_privacy_policy_url() );
+			return untrailingslashit( $l['url'] ) !== untrailingslashit( (string) deedni_privacy_url() );
 		} ) );
+	} else {
+		// Eigen footermenu: de privacyverklaring en de bedrijfsgegevens horen er altijd bij.
+		$al = array();
+		foreach ( $menu as $l ) {
+			$al[] = untrailingslashit( strtok( (string) $l['url'], '?#' ) );
+			foreach ( $l['kinderen'] as $kind ) {
+				$al[] = untrailingslashit( strtok( (string) $kind['url'], '?#' ) );
+			}
+		}
+		$bg = deedni_page_id( 'bedrijfsgegevens' );
+		foreach ( array(
+			'Privacy'          => deedni_privacy_url(),
+			'Bedrijfsgegevens' => $bg && 'publish' === get_post_status( $bg ) ? get_permalink( $bg ) : '',
+		) as $tekst => $url ) {
+			if ( $url && ! in_array( untrailingslashit( $url ), $al, true ) ) {
+				$los[] = array( 'tekst' => $tekst, 'url' => $url, 'huidig' => untrailingslashit( $url ) === untrailingslashit( strtok( home_url( add_query_arg( array() ) ), '?#' ) ) );
+			}
+		}
 	}
 	$h .= '<div class="footer-midden"><div class="footer-merk">' . deedni_site_logo( $a );
 	if ( $a['slogan'] ) {
@@ -219,7 +238,8 @@ function deedni_render_voet( $a ) {
 		}
 		$h .= '</ul></nav>';
 	}
-	$h .= '</div></div><div class="footer-onder"><span>' . esc_html( str_replace( '{jaar}', gmdate( 'Y' ), $a['tekst'] ) ) . '</span>';
+	$regel = deedni_bedrijfsgegevens_regel();
+	$h    .= '</div></div><div class="footer-onder"><span>' . esc_html( str_replace( '{jaar}', gmdate( 'Y' ), $a['tekst'] ) ) . ( $regel ? ' <span class="footer-bedrijf">' . esc_html( $regel ) . '</span>' : '' ) . '</span>';
 	if ( $los ) {
 		$h .= '<nav aria-label="Links onderaan"><ul>';
 		foreach ( $los as $l ) {

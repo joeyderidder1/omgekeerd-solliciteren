@@ -38,6 +38,7 @@ function deedni_standaard_menus() {
 		'deedni-kandidaat'         => array(
 			array( 'Home', 'pagina:home' ),
 			array( 'Aanbiedingen', 'pagina:dashboard' ),
+			array( 'Mijn profiel', 'pagina:profiel' ),
 			array( 'Vragen', '#vragen' ),
 		),
 		'deedni-werkgever'         => array(
@@ -56,6 +57,90 @@ function deedni_standaard_menus() {
 		),
 		'deedni-voet'              => array(),
 	);
+}
+
+/** Heeft de pagina Blog of Nieuws berichten? Andere pagina's: altijd ja. */
+function deedni_menu_item_heeft_inhoud( $item ) {
+	static $leeg = null;
+	if ( null === $leeg ) {
+		$leeg = array();
+		foreach ( array( 'blog', 'nieuws' ) as $bron ) {
+			$pid = deedni_page_id( $bron );
+			if ( ! $pid || ! function_exists( 'deedni_berichten_args' ) ) {
+				continue;
+			}
+			$q = get_posts( deedni_berichten_args( $bron, array( 'posts_per_page' => 1, 'fields' => 'ids', 'no_found_rows' => true ) ) );
+			if ( ! $q ) {
+				$leeg[] = $pid;
+				$leeg[] = untrailingslashit( (string) get_permalink( $pid ) );
+			}
+		}
+	}
+	if ( ! $leeg ) {
+		return true;
+	}
+	if ( ! empty( $item['object'] ) && in_array( (int) $item['object'], $leeg, true ) ) {
+		return false;
+	}
+	return ! in_array( untrailingslashit( strtok( (string) $item['url'], '?#' ) ), $leeg, true );
+}
+
+/**
+ * Update 3.5: "Mijn profiel" in het menu van kandidaten, na Aanbiedingen. Eén keer per site; staat de
+ * link er al (of heb je hem weggehaald na deze update), dan gebeurt er niets.
+ */
+function deedni_installeer_menus_35() {
+	if ( get_option( 'deedni_menus_35' ) ) {
+		return;
+	}
+	update_option( 'deedni_menus_35', 1, false );
+	$locaties = get_nav_menu_locations();
+	$pid      = deedni_page_id( 'profiel' );
+	if ( empty( $locaties['deedni-kandidaat'] ) || ! $pid ) {
+		return;
+	}
+	$menu  = (int) $locaties['deedni-kandidaat'];
+	$items = (array) wp_get_nav_menu_items( $menu );
+	$na    = 0;
+	foreach ( $items as $mi ) {
+		if ( (int) $mi->object_id === $pid || untrailingslashit( (string) $mi->url ) === untrailingslashit( (string) get_permalink( $pid ) ) ) {
+			return;
+		}
+		if ( (int) $mi->object_id === deedni_page_id( 'dashboard' ) && ! (int) $mi->menu_item_parent ) {
+			$na = (int) $mi->menu_order;
+		}
+	}
+	$nieuw = wp_update_nav_menu_item(
+		$menu,
+		0,
+		array(
+			'menu-item-title'     => 'Mijn profiel',
+			'menu-item-status'    => 'publish',
+			'menu-item-type'      => 'post_type',
+			'menu-item-object'    => 'page',
+			'menu-item-object-id' => $pid,
+		)
+	);
+	if ( ! is_int( $nieuw ) ) {
+		return;
+	}
+	// Volgorde: direct na Aanbiedingen (of achteraan).
+	$volgorde = array();
+	foreach ( $items as $mi ) {
+		if ( (int) $mi->menu_item_parent ) {
+			continue;
+		}
+		$volgorde[] = (int) $mi->ID;
+		if ( $na && (int) $mi->menu_order === $na ) {
+			$volgorde[] = $nieuw;
+		}
+	}
+	if ( ! in_array( $nieuw, $volgorde, true ) ) {
+		$volgorde[] = $nieuw;
+	}
+	foreach ( $volgorde as $i => $mid ) {
+		wp_update_post( array( 'ID' => $mid, 'menu_order' => $i + 1 ) );
+	}
 }
 
 /** Maakt de menu's aan en koppelt ze aan de locaties, alleen als die locatie nog leeg is. */
@@ -146,6 +231,13 @@ function deedni_menu_items( $locatie ) {
 			$items[] = array( 'tekst' => $item[0], 'url' => deedni_link( $item[1] ), 'object' => 0, 'kinderen' => array() );
 		}
 	}
+
+	// Blog en Nieuws staan pas in het menu als er een bericht op staat.
+	$items = array_values( array_filter( $items, 'deedni_menu_item_heeft_inhoud' ) );
+	foreach ( $items as &$met_kinderen ) {
+		$met_kinderen['kinderen'] = array_values( array_filter( $met_kinderen['kinderen'], 'deedni_menu_item_heeft_inhoud' ) );
+	}
+	unset( $met_kinderen );
 
 	$huidig_id  = is_singular() ? get_queried_object_id() : 0;
 	$huidig_url = untrailingslashit( strtok( home_url( add_query_arg( array() ) ), '?#' ) );

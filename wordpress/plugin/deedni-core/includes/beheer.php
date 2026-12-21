@@ -21,7 +21,7 @@ function deedni_beheer_verborgen( $kandidaat_id ) {
 
 /** Melding voor de kandidaat op Mijn profiel en het overzicht. */
 function deedni_beheer_melding_tekst( $k ) {
-	$tekst = '<p>Je profiel is tijdelijk verborgen door ' . esc_html( get_bloginfo( 'name' ) ) . '. Bedrijven kunnen je nu niet vinden en je geen nieuw aanbod sturen.</p>';
+	$tekst = '<p>Je profiel is tijdelijk verborgen door ' . esc_html( deedni_site_naam() ) . '. Bedrijven kunnen je nu niet vinden en je geen nieuw aanbod sturen.</p>';
 	if ( ! empty( $k['beheer_reden'] ) ) {
 		$tekst .= '<p>' . nl2br( esc_html( $k['beheer_reden'] ) ) . '</p>';
 	}

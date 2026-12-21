@@ -187,6 +187,12 @@
     Object.keys(data || {}).forEach(function (k) {
       d.querySelectorAll('[data-tekst="' + k + '"]').forEach(function (el) { el.textContent = data[k]; });
     });
+    // Een tekst die alleen soms nodig is (data-tekst-verberg): verborgen als hij leeg is.
+    d.querySelectorAll('[data-tekst-verberg]').forEach(function (el) {
+      var k = el.getAttribute('data-tekst');
+      el.textContent = (data && data[k]) || '';
+      el.hidden = !el.textContent;
+    });
   }
   function json(el, attr) {
     try { return JSON.parse(el.getAttribute(attr) || '{}'); } catch (e) { return {}; }

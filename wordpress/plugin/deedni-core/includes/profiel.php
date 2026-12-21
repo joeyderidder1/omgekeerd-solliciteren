@@ -30,7 +30,7 @@ function deedni_kandidaat( $id ) {
 	$owner = (int) get_post_field( 'post_author', $id );
 	$user  = $owner ? get_userdata( $owner ) : null;
 
-	return array(
+	$k = array(
 		'id'                => $id,
 		'code'              => deedni_code( $id ),
 		'url'               => get_permalink( $id ),
@@ -68,6 +68,19 @@ function deedni_kandidaat( $id ) {
 		'bevestigd_op'      => (int) $f( 'bevestigd_op' ),
 		'gewijzigd'         => get_post_modified_time( 'U', true, $id ),
 	);
+
+	// Contactgegevens in vrije tekst ziet alleen de kandidaat zelf (zie contactcheck.php).
+	if ( $owner !== get_current_user_id() || ! $owner ) {
+		foreach ( array( 'functietitel', 'samenvatting', 'regio', 'opleiding', 'uren' ) as $veld ) {
+			$k[ $veld ] = deedni_zonder_contact( $k[ $veld ] );
+		}
+		$k['werkervaring'] = deedni_zonder_contact_lijst( $k['werkervaring'] );
+		$k['projecten']    = deedni_zonder_contact_lijst( $k['projecten'] );
+		$k['tools']        = array_values( array_filter( $k['tools'], function ( $t ) {
+			return ! deedni_heeft_contact( $t );
+		} ) );
+	}
+	return $k;
 }
 
 function deedni_naam( $k ) {

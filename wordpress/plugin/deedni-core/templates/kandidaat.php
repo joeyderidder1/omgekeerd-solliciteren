@@ -163,12 +163,16 @@ $aanbod   = $bestaand ? deedni_aanbod( $bestaand[0] ) : null;
 		<aside class="sticky-side stack">
 			<div class="card side-card">
 				<?php if ( $k['salaris_min'] ) : ?>
-					<div><div class="fine">Salarisindicatie van de kandidaat</div><span class="salaris">vanaf <?php echo esc_html( deedni_euro( deedni_salaris_afgerond( $k['salaris_min'] ) ) ); ?></span> <span class="fine">per maand, bruto</span></div>
+					<div><div class="fine">Salarisindicatie van de kandidaat</div><span class="salaris"><?php echo esc_html( deedni_salaris_band_tekst( $k['salaris_min'] ) ); ?></span> <span class="fine">per maand, bruto</span></div>
 				<?php endif; ?>
 				<?php if ( $eigen ) : ?>
 					<p class="fine">Dit is je eigen profiel. Bedrijven zien het zonder de zwarte balken pas na jouw ja.</p>
 					<a class="btn btn--primary" href="<?php echo esc_url( deedni_page_url( 'profiel' ) ); ?>">Profiel bewerken</a>
 				<?php elseif ( deedni_can_search() ) : ?>
+					<?php $waarschuwing = deedni_aangenomen_waarschuwing( $k['id'] ); ?>
+					<?php if ( $waarschuwing ) : ?>
+						<p class="note note--waarschuwing"><?php echo esc_html( $waarschuwing ); ?></p>
+					<?php endif; ?>
 					<?php if ( $aanbod ) : ?>
 						<p class="fine">Je stuurde <?php echo esc_html( deedni_geleden( $aanbod['datum'] ) ); ?> een aanbod: <?php echo deedni_status_tag( $aanbod['status'], $aanbod['akkoord'] ); // phpcs:ignore ?></p>
 						<?php if ( 'tegenvoorstel' === $aanbod['status'] ) : ?>
@@ -199,7 +203,7 @@ $aanbod   = $bestaand ? deedni_aanbod( $bestaand[0] ) : null;
 				<h3>Wat deelt de kandidaat na een ja</h3>
 				<p class="fine">Nu al zichtbaar</p>
 				<ul>
-					<?php foreach ( array( 'Functie, ervaring, regio en werkplek', 'Vaardigheden, opleiding en certificaten', 'Projecten en eventuele resultaten', 'Werkervaring zonder werkgever', 'Salarisindicatie, afgerond' ) as $t ) : ?>
+					<?php foreach ( array( 'Functie, ervaring, regio en werkplek', 'Vaardigheden, opleiding en certificaten', 'Projecten en eventuele resultaten', 'Werkervaring zonder werkgever', 'Salarisindicatie, als bandbreedte' ) as $t ) : ?>
 						<li><span class="ok-ico"><?php echo deedni_icon( 'check', 16 ); // phpcs:ignore ?></span><?php echo esc_html( $t ); ?></li>
 					<?php endforeach; ?>
 				</ul>

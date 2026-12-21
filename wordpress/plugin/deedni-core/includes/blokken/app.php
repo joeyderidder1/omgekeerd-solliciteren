@@ -46,6 +46,7 @@ function deedni_popup_aanbod_sturen() {
 	$h .= '<input type="hidden" name="aanbod_id" value="">';
 	$h .= '<div class="modal-head"><div class="stack-s"><h2 id="as-kop"><span data-tekst="kop">Aanbod sturen aan</span> <span data-tekst="code"></span></h2><p class="fine" data-tekst="sub"></p></div><button type="button" class="modal-close" data-close aria-label="Sluiten">×</button></div>';
 	$h .= '<div class="modal-body">' . deedni_fouten_html( 'aanbod' );
+	$h .= '<p class="note note--waarschuwing" data-tekst="waarschuwing" data-tekst-verberg hidden></p>';
 	$h .= '<div class="field"><label for="as-functie">Functie</label><input id="as-functie" name="functie" required></div>';
 	$h .= '<fieldset><legend>Salaris per maand <span class="tag tag--ink who-sees">Verplicht</span></legend><div class="fields mt-s">';
 	$h .= '<div class="field"><label for="as-van">Van</label><div class="euro"><input id="as-van" name="salaris_min" inputmode="numeric" required></div></div>';
@@ -56,6 +57,7 @@ function deedni_popup_aanbod_sturen() {
 	$h .= '<div class="fields"><div class="field"><label for="as-plaats">Standplaats</label><input id="as-plaats" name="standplaats" value="' . esc_attr( $plaats ) . '"></div></div>';
 	$h .= '<fieldset class="stack-s"><legend>Werkplek</legend><div class="chips">' . $werkplek . '</div></fieldset>';
 	$h .= '<div class="field"><label for="as-bericht">Persoonlijk bericht</label><textarea id="as-bericht" name="bericht" required aria-describedby="as-tip"></textarea><span class="hint" id="as-tip">Schrijf waarom dit profiel past. Dat wordt vaker beantwoord dan een standaardtekst.</span></div>';
+	$h .= '<div class="note note--kosten"><strong>Kosten</strong> ' . esc_html( deedni_kosten_tekst( 'aanbod' ) ) . '</div>';
 	$h .= '<p class="note">De kandidaat ziet je bedrijfsnaam, het salaris en je bericht. Jij ziet de naam pas als de kandidaat ja zegt.</p></div>';
 	$h .= '<div class="modal-foot"><button type="submit" class="link-btn" name="alleen_bewaren" value="1" data-bewaar-knop formnovalidate>Bewaar voor later</button><div class="push"><button type="button" class="btn btn--ghost" data-close>Annuleren</button><button type="submit" class="btn btn--primary">Verstuur aanbod</button></div></div>';
 	$h .= '</form>';
@@ -100,8 +102,8 @@ function deedni_aanbod_knop( $k, $tekst = 'Aanbod sturen', $class = 'btn btn--pr
 		'kandidaat_id' => $k['id'],
 		'aanbod_id'    => $aanbod ? $aanbod['id'] : '',
 		'functie'      => $aanbod ? $aanbod['functie'] : $k['functietitel'],
-		'salaris_min'  => $aanbod ? deedni_number( $aanbod['tegen']['min'] ? $aanbod['tegen']['min'] : $aanbod['salaris_min'] ) : ( $k['salaris_min'] ? deedni_number( deedni_salaris_afgerond( $k['salaris_min'] ) ) : '' ),
-		'salaris_max'  => $aanbod ? deedni_number( $aanbod['tegen']['max'] ? $aanbod['tegen']['max'] : $aanbod['salaris_max'] ) : ( $k['salaris_min'] ? deedni_number( deedni_salaris_afgerond( $k['salaris_min'] ) + 600 ) : '' ),
+		'salaris_min'  => $aanbod ? deedni_number( $aanbod['tegen']['min'] ? $aanbod['tegen']['min'] : $aanbod['salaris_min'] ) : ( $k['salaris_min'] ? deedni_number( deedni_salaris_band( $k['salaris_min'] )[0] ) : '' ),
+		'salaris_max'  => $aanbod ? deedni_number( $aanbod['tegen']['max'] ? $aanbod['tegen']['max'] : $aanbod['salaris_max'] ) : ( $k['salaris_min'] ? deedni_number( deedni_salaris_band( $k['salaris_min'] )[1] ) : '' ),
 	);
 	if ( $aanbod ) {
 		$vul['uren']        = $aanbod['uren'];
@@ -112,9 +114,10 @@ function deedni_aanbod_knop( $k, $tekst = 'Aanbod sturen', $class = 'btn btn--pr
 	}
 	$sub   = implode( ' · ', array_filter( array( $k['functietitel'], $k['ervaring_jaren'] ? $k['ervaring_jaren'] . ' jaar' : '', deedni_regio_tekst( $k ) ) ) );
 	$tekst_data = array(
-		'kop'  => $aanbod ? 'Aanbod aanpassen voor' : 'Aanbod sturen aan',
-		'code' => $k['code'],
-		'sub'  => $sub,
+		'kop'          => $aanbod ? 'Aanbod aanpassen voor' : 'Aanbod sturen aan',
+		'code'         => $k['code'],
+		'sub'          => $sub,
+		'waarschuwing' => deedni_aangenomen_waarschuwing( $k['id'] ),
 	);
 	return '<button type="button" class="' . esc_attr( $class ) . '" data-open="aanbod-sturen" data-vul="' . esc_attr( wp_json_encode( $vul ) ) . '" data-tekst-vul="' . esc_attr( wp_json_encode( $tekst_data ) ) . '">' . esc_html( $tekst ) . '</button>';
 }
@@ -222,7 +225,8 @@ function deedni_match_kaart_data( $k ) {
 	}
 	$meta = array_filter(
 		array(
-			$k['salaris_min'] ? 'vanaf ' . deedni_euro( deedni_salaris_afgerond( $k['salaris_min'] ) ) : '',
+			deedni_kandidaat_aangenomen( $k['id'] ) ? 'Aangenomen via deedni' : '',
+			deedni_salaris_band_tekst( $k['salaris_min'] ),
 			$k['uren'] ? $k['uren'] . ' uur' : '',
 			deedni_label( 'beschikbaarheid', $k['beschikbaarheid'] ),
 			deedni_regio_tekst( $k ),
@@ -239,15 +243,18 @@ function deedni_match_kaart_data( $k ) {
 		'w'     => array_slice( wp_list_pluck( array_filter( $k['match']['redenen'], function ( $r ) {
 			return $r[1];
 		} ), 0 ), 0, 3 ),
+		'n'     => array_slice( wp_list_pluck( array_filter( $k['match']['redenen'], function ( $r ) {
+			return ! $r[1];
+		} ), 0 ), 0, 2 ),
 		'url'   => $k['url'],
 		'vul'   => array(
 			'kandidaat_id' => $k['id'],
 			'aanbod_id'    => '',
 			'functie'      => $k['functietitel'],
-			'salaris_min'  => $k['salaris_min'] ? deedni_number( deedni_salaris_afgerond( $k['salaris_min'] ) ) : '',
-			'salaris_max'  => $k['salaris_min'] ? deedni_number( deedni_salaris_afgerond( $k['salaris_min'] ) + 600 ) : '',
+			'salaris_min'  => $k['salaris_min'] ? deedni_number( deedni_salaris_band( $k['salaris_min'] )[0] ) : '',
+			'salaris_max'  => $k['salaris_min'] ? deedni_number( deedni_salaris_band( $k['salaris_min'] )[1] ) : '',
 		),
-		'tekst' => array( 'kop' => 'Aanbod sturen aan', 'code' => $k['code'], 'sub' => $sub ),
+		'tekst' => array( 'kop' => 'Aanbod sturen aan', 'code' => $k['code'], 'sub' => $sub, 'waarschuwing' => deedni_aangenomen_waarschuwing( $k['id'] ) ),
 	);
 }
 
@@ -324,7 +331,7 @@ deedni_blok(
 			'kop_account'  => array( 'type' => 'text', 'label' => 'Kop account maken', 'standaard' => 'Account maken' ),
 			'hint_k'       => array( 'type' => 'text', 'label' => 'Uitleg bij kandidaat', 'standaard' => 'Bedrijven zien je naam pas als jij ja zegt.' ),
 			'hint_w'       => array( 'type' => 'text', 'label' => 'Uitleg bij werkgever', 'standaard' => 'Gebruik je zakelijke e-mailadres. We controleren elk bedrijf.' ),
-			'onder'        => array( 'type' => 'text', 'label' => 'Tekst onder het formulier', 'standaard' => 'Gratis voor werkzoekenden. Bedrijven betalen alleen bij een aanname.' ),
+			'onder'        => array( 'type' => 'text', 'label' => 'Tekst onder het formulier', 'standaard' => 'Gratis voor werkzoekenden. Bedrijven betalen pas bij resultaat: per contact of per aanname.' ),
 			'label_k'      => array( 'type' => 'text', 'label' => 'Naam rol 1', 'standaard' => 'Werkzoekende' ),
 			'label_w'      => array( 'type' => 'text', 'label' => 'Naam rol 2', 'standaard' => 'Werkgever' ),
 		),
@@ -369,6 +376,9 @@ function deedni_render_inloggen( $a ) {
 	$h .= '<form class="card" id="aanmelden" method="post" novalidate' . $focus_reg . ' data-hints="' . esc_attr( wp_json_encode( array( 'kandidaat' => array( 'Je voornaam', $a['hint_k'] ), 'werkgever' => array( 'Bedrijfsnaam', $a['hint_w'] ) ) ) ) . '">';
 	$h .= '<input type="hidden" name="deedni_action" value="registreren">' . deedni_nonce_field( 'deedni_registreren' );
 	$h .= '<h2>' . esc_html( $a['kop_account'] ) . '</h2>';
+	if ( deedni_testfase() ) {
+		$h .= deedni_notice( '<strong>Testfase.</strong> ' . esc_html( deedni_testfase_tekst() ), 'warn' );
+	}
 	if ( isset( $err['form'] ) ) {
 		$h .= deedni_notice( esc_html( $err['form'] ), 'error' );
 	}
@@ -378,7 +388,7 @@ function deedni_render_inloggen( $a ) {
 	$h .= '<div class="field"><label for="a-naam" data-naam-label>' . ( $wg ? 'Bedrijfsnaam' : 'Je voornaam' ) . '</label><input id="a-naam" name="naam" autocomplete="' . ( $wg ? 'organization' : 'given-name' ) . '" required value="' . esc_attr( $data['naam'] ) . '"' . ( isset( $err['naam'] ) ? ' aria-invalid="true" aria-describedby="fout-naam"' : '' ) . '><span class="hint" data-naam-hint>' . esc_html( $wg ? $a['hint_w'] : $a['hint_k'] ) . '</span>' . $fout( 'naam' ) . '</div>';
 	$h .= '<div class="field"><label for="a-mail">E-mailadres</label><input id="a-mail" name="email" type="email" autocomplete="email" required value="' . esc_attr( $data['email'] ) . '"' . ( isset( $err['email'] ) ? ' aria-invalid="true" aria-describedby="fout-email"' : '' ) . '>' . $fout( 'email' ) . '</div>';
 	$h .= '<div class="field"><label for="a-ww">Wachtwoord</label><input id="a-ww" name="wachtwoord" type="password" autocomplete="new-password" minlength="8" required' . ( isset( $err['wachtwoord'] ) ? ' aria-invalid="true" aria-describedby="fout-wachtwoord"' : '' ) . '><span class="hint">Minstens 8 tekens.</span>' . $fout( 'wachtwoord' ) . '</div>';
-	$privacy = get_privacy_policy_url();
+	$privacy = deedni_privacy_url();
 	$h .= '<label class="check"><input type="checkbox" name="akkoord" value="1" required>' . ( $privacy ? 'Ik ga akkoord met de <a href="' . esc_url( $privacy ) . '" target="_blank" rel="noopener">privacyverklaring</a>.' : 'Ik ga akkoord met de privacyverklaring.' ) . '</label>' . $fout( 'akkoord' );
 	$h .= '<p class="hp" aria-hidden="true"><label>Website <input type="text" name="website_url" tabindex="-1" autocomplete="off"></label></p>';
 	$h .= '<div><button class="btn btn--primary" type="submit">' . esc_html( $a['kop_account'] ) . '</button></div>';
@@ -407,7 +417,7 @@ deedni_blok(
 			'k_uitleg'    => array( 'type' => 'textarea', 'label' => 'Uitleg onder elk aanbod', 'groep' => 'Kandidaat', 'standaard' => 'Met “Ja, maar...” reageer je met een voorwaarde, bijvoorbeeld een hoger salaris. Je naam blijft verborgen tot je ja zegt.' ),
 			'wie_keek'    => array( 'type' => 'toggle', 'label' => 'Toon "Wie keek mee"', 'groep' => 'Kandidaat', 'standaard' => true, 'help' => 'Laat zien wat voor bedrijven het profiel bekeken, zonder hun naam.' ),
 			'w_kop'       => array( 'type' => 'text', 'label' => 'Kop', 'groep' => 'Werkgever', 'standaard' => 'Hoi {bedrijf}' ),
-			'w_tekst'     => array( 'type' => 'text', 'label' => 'Tekst', 'groep' => 'Werkgever', 'standaard' => 'Zoek anonieme profielen en stuur een aanbod met salaris. Je betaalt pas bij een aanname.' ),
+			'w_tekst'     => array( 'type' => 'text', 'label' => 'Tekst', 'groep' => 'Werkgever', 'standaard' => 'Zoek anonieme profielen en stuur een aanbod met salaris. Je betaalt pas bij resultaat.' ),
 			'w_knop'      => array( 'type' => 'text', 'label' => 'Knop', 'groep' => 'Werkgever', 'standaard' => 'Kandidaten zoeken' ),
 		),
 		'render'       => 'deedni_render_overzicht',
@@ -473,6 +483,66 @@ function deedni_aanbod_kaart_kandidaat( $o, $a ) {
 	return $h . '</article>';
 }
 
+/** Een beantwoord aanbod, opengeklapt: bericht, data, contactpersoon (na een ja) en de volgende stap. */
+function deedni_aanbod_details_kandidaat( $o ) {
+	$b  = deedni_bedrijf( $o['bedrijf_id'] );
+	$h  = '<div class="done-body stack-s">';
+	$h .= '<dl class="kv"><dt>Functie</dt><dd>' . esc_html( $o['functie'] ) . '</dd><dt>Salaris</dt><dd>' . esc_html( deedni_range( $o['salaris_min'], $o['salaris_max'] ) ) . ' per maand</dd>';
+	if ( deedni_aanbod_meta( $o ) ) {
+		$h .= '<dt>Details</dt><dd>' . esc_html( deedni_aanbod_meta( $o ) ) . '</dd>';
+	}
+	$h .= '<dt>Ontvangen</dt><dd>' . esc_html( date_i18n( 'j F Y', $o['datum'] ) ) . '</dd>';
+	if ( $o['reactie_op'] ) {
+		$h .= '<dt>Jij reageerde</dt><dd>' . esc_html( date_i18n( 'j F Y', strtotime( $o['reactie_op'] ) ) ) . '</dd>';
+	}
+	$h .= '</dl>';
+	if ( $o['bericht'] ) {
+		$h .= '<div><span class="lbl">Bericht van ' . esc_html( $b['naam'] ) . '</span><blockquote class="quote">' . nl2br( esc_html( deedni_krul( $o['bericht'] ) ) ) . '</blockquote></div>';
+	}
+	if ( 'tegenvoorstel' === $o['status'] && $o['tegen']['bericht'] ) {
+		$h .= '<div><span class="lbl">Jouw reactie</span><blockquote class="quote">' . nl2br( esc_html( deedni_krul( $o['tegen']['bericht'] ) ) ) . '</blockquote></div>';
+	}
+	if ( in_array( $o['status'], array( 'geaccepteerd', 'aangenomen' ), true ) ) {
+		$werkgever = get_userdata( $o['werkgever_id'] );
+		$regels    = array_filter(
+			array(
+				$b['contactpersoon'] ? esc_html( $b['contactpersoon'] ) : '',
+				$werkgever ? '<a href="mailto:' . esc_attr( $werkgever->user_email ) . '">' . esc_html( $werkgever->user_email ) . '</a>' : '',
+				$b['telefoon'] ? '<a href="tel:' . esc_attr( preg_replace( '/[^\d+]/', '', $b['telefoon'] ) ) . '">' . esc_html( $b['telefoon'] ) . '</a>' : '',
+				$b['website'] ? '<a href="' . esc_url( $b['website'] ) . '" target="_blank" rel="noopener">' . esc_html( preg_replace( '#^https?://(www\.)?#', '', untrailingslashit( $b['website'] ) ) ) . '</a>' : '',
+			)
+		);
+		if ( $regels ) {
+			$h .= '<div><span class="lbl">Contactpersoon bij ' . esc_html( $b['naam'] ) . '</span><p>' . implode( '<br>', $regels ) . '</p></div>';
+		}
+	}
+	$stap = array(
+		'tegenvoorstel' => $b['naam'] . ' kijkt naar je voorwaarde. Je krijgt een mail als ze het aanbod aanpassen, akkoord gaan of het laten vallen.',
+		'geaccepteerd'  => $b['naam'] . ' heeft je naam en contactgegevens en neemt contact met je op om een eerste gesprek te plannen. Hoor je na een week niets, neem dan zelf contact op.',
+		'aangenomen'    => 'Gefeliciteerd met je nieuwe baan. Wil je geen aanbiedingen meer, haal je profiel dan offline bij Mijn profiel.',
+		'afgewezen'     => 'Je zei nee. ' . $b['naam'] . ' kreeg een nette afwijzing en weet niet wie je bent. Er is niets meer te doen.',
+		'gestopt'       => $b['naam'] . ' is gestopt met dit aanbod. Je bleef anoniem. Er is niets meer te doen.',
+	);
+	if ( isset( $stap[ $o['status'] ] ) ) {
+		$h .= '<div><span class="lbl">Volgende stap</span><p>' . esc_html( $stap[ $o['status'] ] ) . '</p></div>';
+	}
+	return $h . '</div>';
+}
+
+/** Na een aanname: vraag of het profiel offline mag (zolang de kandidaat nog niet koos). */
+function deedni_na_aanname_vraag( $kid, $k ) {
+	$o = deedni_kandidaat_aangenomen( $kid );
+	if ( ! $o || ! $k['zichtbaar'] || (int) get_post_meta( $kid, 'na_aanname_gekozen', true ) >= (int) $o['aangenomen_op'] ) {
+		return '';
+	}
+	$b     = deedni_bedrijf( $o['bedrijf_id'] );
+	$nonce = deedni_nonce_field( 'deedni_na_aanname' );
+	$h     = '<div class="card stack-s na-aanname" role="status"><h2 class="h3">Gefeliciteerd met je nieuwe baan!</h2><p>' . esc_html( $b['naam'] ) . ' heeft gemeld dat je bent aangenomen als ' . esc_html( $o['functie'] ) . '. Je profiel staat nog online, dus bedrijven kunnen je nog een aanbod sturen. Zullen we het offline halen?</p><div class="row">';
+	$h    .= '<form method="post"><input type="hidden" name="deedni_action" value="na_aanname"><input type="hidden" name="keuze" value="offline">' . $nonce . '<button type="submit" class="btn btn--primary btn--small">Ja, haal mijn profiel offline</button></form>';
+	$h    .= '<form method="post"><input type="hidden" name="deedni_action" value="na_aanname"><input type="hidden" name="keuze" value="online">' . $nonce . '<button type="submit" class="btn btn--ghost btn--small">Nee, ik blijf open voor een aanbod</button></form>';
+	return $h . '</div></div>';
+}
+
 function deedni_render_overzicht_kandidaat( $a ) {
 	$kid = deedni_profile_id( 0, 'kandidaat' );
 	if ( ! $kid && ! deedni_in_editor() ) {
@@ -494,6 +564,8 @@ function deedni_render_overzicht_kandidaat( $a ) {
 	$h .= '<p class="lead">' . deedni_tekst( str_replace( array( '{aantal}', '1 nieuwe aanbiedingen' ), array( (string) count( $nieuw ), '1 nieuw aanbod' ), $nieuw ? $a['k_tekst'] : $a['k_tekst_0'] ) ) . '</p>';
 	if ( $k['beheer_verborgen'] ) {
 		$h .= deedni_notice( deedni_beheer_melding_tekst( $k ), 'warn' );
+	} elseif ( $kid && deedni_na_aanname_vraag( $kid, $k ) ) {
+		$h .= deedni_na_aanname_vraag( $kid, $k );
 	} elseif ( ! $k['zichtbaar'] ) {
 		$h .= deedni_notice( 'Je profiel staat nog niet online. <a href="' . esc_url( deedni_page_url( 'profiel' ) . '#controleren' ) . '">Controleer en publiceer je profiel</a>, dan kunnen bedrijven je vinden.', 'info' );
 	}
@@ -520,7 +592,7 @@ function deedni_render_overzicht_kandidaat( $a ) {
 				'afgewezen'     => '<span class="tag">Afgewezen</span>',
 				'gestopt'       => '<span class="tag">Gestopt door bedrijf</span>',
 			);
-			$h .= '<li id="aanbod-' . $o['id'] . '"><span><strong>' . esc_html( get_the_title( $o['bedrijf_id'] ) ) . '</strong><br><span class="fine">' . esc_html( $o['functie'] . ( $o['standplaats'] ? ', ' . $o['standplaats'] : '' ) . ' · ' . deedni_range( $o['salaris_min'], $o['salaris_max'] ) ) . '</span></span>' . ( isset( $tags[ $o['status'] ] ) ? $tags[ $o['status'] ] : '' ) . '</li>';
+			$h .= '<li id="aanbod-' . $o['id'] . '"><details class="done-item"><summary><span><strong>' . esc_html( get_the_title( $o['bedrijf_id'] ) ) . '</strong><br><span class="fine">' . esc_html( $o['functie'] . ( $o['standplaats'] ? ', ' . $o['standplaats'] : '' ) . ' · ' . deedni_range( $o['salaris_min'], $o['salaris_max'] ) ) . '</span></span><span class="done-rechts">' . ( isset( $tags[ $o['status'] ] ) ? $tags[ $o['status'] ] : '' ) . '<span class="done-open" aria-hidden="true">' . deedni_icon( 'chev', 16 ) . '</span></span></summary>' . deedni_aanbod_details_kandidaat( $o ) . '</details></li>';
 		}
 		$h .= '</ul>';
 	} else {
@@ -609,7 +681,7 @@ function deedni_render_overzicht_werkgever( $a ) {
 			$k  = deedni_kandidaat( $id );
 			$h .= '<li><div><a href="' . esc_url( $k['url'] ) . '" class="strong-link">' . esc_html( $k['code'] ) . '</a><div class="sub fine">' . esc_html( implode( ', ', array_filter( array( $k['functietitel'], $k['ervaring_jaren'] ? $k['ervaring_jaren'] . ' jaar' : '', deedni_regio_tekst( $k ) ) ) ) ) . '</div>';
 			if ( $k['salaris_min'] ) {
-				$h .= '<div class="mt-xs"><span class="salaris">vanaf ' . esc_html( deedni_euro( deedni_salaris_afgerond( $k['salaris_min'] ) ) ) . '</span></div>';
+				$h .= '<div class="mt-xs"><span class="salaris">' . esc_html( deedni_salaris_band_tekst( $k['salaris_min'] ) ) . '</span></div>';
 			}
 			$h .= '</div><div class="row"><a class="btn btn--ghost btn--small" href="' . esc_url( $k['url'] ) . '">Bekijk profiel</a>' . ( $k['online'] ? deedni_aanbod_knop( $k, 'Stuur aanbod' ) : '<span class="fine">Niet meer online</span>' ) . '</div></li>';
 		}
@@ -643,6 +715,51 @@ function deedni_render_overzicht_werkgever( $a ) {
 	return $h . '</div></section></div>';
 }
 
+/** Pop-up "Kandidaat aangenomen melden": wie, welk aanbod, de kosten en een vinkje ter bevestiging. */
+function deedni_aanname_dialoog( $o, $k ) {
+	$id = 'aanname-' . $o['id'];
+	$h  = '<dialog class="modal" id="' . $id . '" aria-labelledby="' . $id . '-kop">';
+	$h .= '<form method="post" data-ajax novalidate><input type="hidden" name="deedni_action" value="aanbod_aangenomen"><input type="hidden" name="aanbod_id" value="' . (int) $o['id'] . '">' . deedni_nonce_field( 'deedni_aangenomen_' . $o['id'] );
+	$h .= '<div class="modal-head"><div class="stack-s"><h2 id="' . $id . '-kop">Kandidaat aangenomen melden</h2><p class="fine">' . esc_html( deedni_naam( $k ) ? deedni_naam( $k ) : $k['code'] ) . ' · ' . esc_html( $o['functie'] ) . ' · ' . esc_html( deedni_range( $o['salaris_min'], $o['salaris_max'] ) ) . ' per maand</p></div><button type="button" class="modal-close" data-close aria-label="Sluiten">×</button></div>';
+	$h .= '<div class="modal-body">' . deedni_fouten_html( 'aangenomen' );
+	$h .= '<div class="note note--kosten"><strong>Kosten</strong> ' . esc_html( deedni_kosten_tekst( 'aanname' ) ) . '</div>';
+	$h .= '<p>Meld alleen een aanname als jullie het eens zijn over de baan. De kandidaat krijgt daarna de vraag of het profiel offline mag.</p>';
+	$h .= '<label class="check-label"><input type="checkbox" name="bevestig" value="1" required> Ik bevestig dat we deze kandidaat hebben aangenomen' . ( 'gratis' === deedni_tarief() ? '' : ', en ga akkoord met de kosten hierboven' ) . '.</label>';
+	$h .= '</div><div class="modal-foot"><div class="push"><button type="button" class="btn btn--ghost" data-close>Annuleren</button><button type="submit" class="btn btn--primary">Aanname melden</button></div></div></form>';
+	$h .= '<div class="modal-done" data-klaar hidden>' . deedni_ok_dot() . '<h2 tabindex="-1">Aanname gemeld</h2><p>' . esc_html( deedni_kosten_tekst( 'gemeld' ) ) . '</p><button type="button" class="btn btn--primary" data-close>Sluiten</button></div>';
+	return $h . '</dialog>';
+}
+
+/** Het volledige aanbod om terug te lezen, met de geschiedenis (werkgever). */
+function deedni_aanbod_details_werkgever( $o ) {
+	$h = '<details class="aanbod-details"><summary>Bekijk het volledige aanbod</summary><div class="inner stack-s">';
+	$h .= '<dl class="kv"><dt>Functie</dt><dd>' . esc_html( $o['functie'] ) . '</dd><dt>Salaris</dt><dd>' . esc_html( deedni_range( $o['salaris_min'], $o['salaris_max'] ) ) . ' per maand</dd>';
+	if ( deedni_aanbod_meta( $o ) ) {
+		$h .= '<dt>Details</dt><dd>' . esc_html( deedni_aanbod_meta( $o ) ) . '</dd>';
+	}
+	$h .= '<dt>Verstuurd</dt><dd>' . esc_html( date_i18n( 'j F Y', $o['datum'] ) ) . '</dd></dl>';
+	if ( $o['bericht'] ) {
+		$h .= '<div><span class="lbl">Je bericht</span><blockquote class="quote">' . nl2br( esc_html( deedni_krul( $o['bericht'] ) ) ) . '</blockquote></div>';
+	}
+	$h .= deedni_aanbod_historie_html( $o );
+	return $h . '</div></details>';
+}
+
+/** De geschiedenis van een aanbod als lijstje met datums. */
+function deedni_aanbod_historie_html( $o ) {
+	$log = deedni_list( $o['id'], 'historie' );
+	if ( ! $log ) {
+		return '';
+	}
+	$h = '<div><span class="lbl">Verloop</span><ol class="historie">';
+	foreach ( $log as $r ) {
+		$tekst = isset( $r['tekst'] ) ? (string) $r['tekst'] : '';
+		$tekst = preg_replace( '/ en bevestigt de kosten:.*$/', '', $tekst );
+		$h    .= '<li><span class="fine">' . esc_html( date_i18n( 'j M Y', (int) $r['t'] ) ) . '</span> ' . esc_html( $tekst ) . '</li>';
+	}
+	return $h . '</ol></div>';
+}
+
 function deedni_aanbod_rij_werkgever( $o ) {
 	$k   = deedni_kandidaat( $o['kandidaat_id'] );
 	$h   = '<div class="r" id="aanbod-' . $o['id'] . '"><div><a href="' . esc_url( $k['url'] ) . '" class="strong-link">' . esc_html( $k['code'] ) . '</a><div class="sub">' . esc_html( $k['functietitel'] ) . '</div>';
@@ -661,9 +778,10 @@ function deedni_aanbod_rij_werkgever( $o ) {
 	$h .= '<div class="sub"><span class="lbl">Verstuurd</span>' . esc_html( deedni_geleden( $o['datum'] ) ) . '</div>';
 	$h .= '<div class="stack-s status-cel">' . deedni_status_tag( $o['status'], $o['akkoord'] );
 	if ( 'geaccepteerd' === $o['status'] ) {
-		$h .= '<form method="post" data-ajax="vervang" data-ajax-zelf><input type="hidden" name="deedni_action" value="aanbod_aangenomen"><input type="hidden" name="aanbod_id" value="' . $o['id'] . '">' . deedni_nonce_field( 'deedni_aangenomen_' . $o['id'] ) . '<button type="submit" class="link-btn">Kandidaat aangenomen melden</button></form>';
+		$h .= '<button type="button" class="link-btn" data-open="aanname-' . $o['id'] . '">Kandidaat aangenomen melden</button>' . deedni_aanname_dialoog( $o, $k );
 	}
 	$h .= '</div></div>';
+	$h .= deedni_aanbod_details_werkgever( $o );
 
 	if ( 'tegenvoorstel' === $o['status'] ) {
 		$t     = $o['tegen'];
@@ -719,7 +837,7 @@ deedni_blok(
 			'stap3_kop'  => array( 'type' => 'text', 'label' => 'Stap 3: kop', 'groep' => 'Kandidaat', 'standaard' => 'Laat zien wat je hebt gedaan' ),
 			'stap3_lead' => array( 'type' => 'textarea', 'label' => 'Stap 3: tekst', 'groep' => 'Kandidaat', 'standaard' => 'Een tuin die je aanlegde, een website die je bouwde, een jaarafsluiting die je deed. Beschrijf kort wat je deed. Heeft het iets meetbaars opgeleverd, dan kun je dat erbij zetten, maar het hoeft niet. Projectnamen en klanten blijven verborgen.' ),
 			'stap4_kop'  => array( 'type' => 'text', 'label' => 'Stap 4: kop', 'groep' => 'Kandidaat', 'standaard' => 'Wat zoek je?' ),
-			'stap4_lead' => array( 'type' => 'textarea', 'label' => 'Stap 4: tekst', 'groep' => 'Kandidaat', 'standaard' => 'Hierop worden je matches berekend. Bedrijven zien een afgerond salaris, nooit je exacte wens.' ),
+			'stap4_lead' => array( 'type' => 'textarea', 'label' => 'Stap 4: tekst', 'groep' => 'Kandidaat', 'standaard' => 'Hierop worden je matches berekend. Bedrijven zien een bandbreedte rond je salariswens, nooit het exacte bedrag.' ),
 			'stap5_kop'  => array( 'type' => 'text', 'label' => 'Stap 5: kop', 'groep' => 'Kandidaat', 'standaard' => 'Controleren en publiceren' ),
 			'stap5_lead' => array( 'type' => 'textarea', 'label' => 'Stap 5: tekst', 'groep' => 'Kandidaat', 'standaard' => 'Rechts zie je precies wat bedrijven zien. Klopt alles? Dan zet je je profiel online.' ),
 			'w_kop'      => array( 'type' => 'text', 'label' => 'Kop', 'groep' => 'Werkgever', 'standaard' => 'Bedrijfsprofiel' ),
@@ -760,17 +878,31 @@ deedni_blok(
 	)
 );
 
+/** "Waarom 72%?": wat wel en niet past, om open te klappen. */
+function deedni_match_uitleg_html( $match ) {
+	if ( empty( $match['ingevuld'] ) || empty( $match['redenen'] ) ) {
+		return '';
+	}
+	$h = '<details class="match-uitleg"><summary>Waarom ' . (int) $match['procent'] . '%?</summary><ul class="why">';
+	foreach ( $match['redenen'] as $r ) {
+		$h .= '<li' . ( $r[1] ? '' : ' class="mis"' ) . '><span class="visually-hidden">' . ( $r[1] ? 'Past: ' : 'Past niet: ' ) . '</span>' . esc_html( $r[0] ) . '</li>';
+	}
+	return $h . '</ul><p class="fine">Berekend op "Wie je zoekt" in je bedrijfsprofiel.</p></details>';
+}
+
 /** Een kaart in de zoekresultaten. */
 function deedni_kandidaat_kaart( $k ) {
 	$t  = 't-' . $k['id'];
 	$h  = '<article class="card cand" aria-labelledby="' . $t . '"><div class="stack-s cand-main">';
-	$h .= '<div class="row"><strong>' . esc_html( $k['code'] ) . '</strong>' . deedni_match_tag( $k['match'] ) . '<span class="tag ' . ( 'actief' === $k['zoekstatus'] ? 'tag--ok' : 'tag--accent' ) . '">' . esc_html( deedni_label( 'zoekstatus', $k['zoekstatus'] ) ) . '</span></div>';
+	$status = deedni_kandidaat_aangenomen( $k['id'] ) ? '<span class="tag tag--warn">Aangenomen via deedni</span>' : '<span class="tag ' . ( 'actief' === $k['zoekstatus'] ? 'tag--ok' : 'tag--accent' ) . '">' . esc_html( deedni_label( 'zoekstatus', $k['zoekstatus'] ) ) . '</span>';
+	$h .= '<div class="row"><strong>' . esc_html( $k['code'] ) . '</strong>' . deedni_match_tag( $k['match'] ) . $status . '</div>';
 	$h .= '<h2 id="' . $t . '"><a href="' . esc_url( $k['url'] ) . '">' . esc_html( $k['functietitel'] ) . '</a></h2>';
 	$meta = array_filter( array( deedni_vak_tekst( $k ), $k['ervaring_jaren'] ? $k['ervaring_jaren'] . ' jaar ervaring' : '', deedni_regio_tekst( $k ), deedni_werkplek_tekst( $k['werkplekken'] ), deedni_label( 'beschikbaarheid', $k['beschikbaarheid'] ) ) );
 	$h .= '<div class="meta"><span>' . implode( '</span><span>', array_map( 'esc_html', $meta ) ) . '</span></div>';
 	$h .= deedni_tools_html( array_slice( $k['tools'], 0, 6 ) );
+	$h .= deedni_match_uitleg_html( $k['match'] );
 	$h .= '<div class="hidden-row">' . ( $k['projecten'] ? '<span>' . count( $k['projecten'] ) . ' ' . ( 1 === count( $k['projecten'] ) ? 'project' : 'projecten' ) . ' in portfolio</span>' : '' ) . '<span>Naam ' . deedni_redact( 's' ) . '</span><span>Werkgevers ' . deedni_redact() . '</span></div>';
-	$h .= '</div><div class="right"><div>' . ( $k['salaris_min'] ? '<div class="fine">Salarisindicatie</div><span class="salaris salaris--l">vanaf ' . esc_html( deedni_euro( deedni_salaris_afgerond( $k['salaris_min'] ) ) ) . '</span>' : '' ) . '</div>';
+	$h .= '</div><div class="right"><div>' . ( $k['salaris_min'] ? '<div class="fine">Salarisindicatie</div><span class="salaris salaris--l">' . esc_html( deedni_salaris_band_tekst( $k['salaris_min'] ) ) . '</span>' : '' ) . '</div>';
 	$h .= '<div class="acts">' . deedni_bewaar_knop( $k['id'] ) . '<a class="btn btn--ghost btn--small" href="' . esc_url( $k['url'] ) . '">Bekijk profiel</a>' . deedni_aanbod_knop( $k ) . '</div></div>';
 	return $h . '</article>';
 }

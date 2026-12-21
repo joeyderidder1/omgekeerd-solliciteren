@@ -40,7 +40,7 @@ function deedni_mail_variabelen() {
 		'onderwerp'      => array( 'Onderwerp uit het contactformulier', 'Vraag over de kosten' ),
 		'bericht'        => array( 'Het bericht uit het contactformulier', 'Hoi, wat kost het als we twee mensen aannemen?' ),
 		'extra_velden'   => array( 'Extra velden die je zelf aan het formulier hebt toegevoegd (leeg als er geen zijn)', '<ul style="margin:0;padding-left:20px"><li><strong>Startdatum:</strong> 1 maart</li></ul>', true ),
-		'site'           => array( 'Naam van de website', get_bloginfo( 'name' ) ),
+		'site'           => array( 'Naam van de website', deedni_site_naam() ),
 		'site_url'       => array( 'Adres van de website', home_url( '/' ) ),
 	);
 }
@@ -285,7 +285,7 @@ function deedni_mail_typen() {
 /** Variabelen die in elke mail werken. */
 function deedni_mail_vaste_variabelen() {
 	return array(
-		'site'     => get_bloginfo( 'name' ),
+		'site'     => deedni_site_naam(),
 		'site_url' => home_url( '/' ),
 	);
 }

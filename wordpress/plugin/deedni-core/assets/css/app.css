@@ -34,7 +34,7 @@
 .deedni-overzicht .offer-state.nee { background: var(--bg-alt); color: var(--ink); }
 .deedni-overzicht .offer-state.maar { background: var(--accent-soft); color: var(--ink); }
 .deedni-overzicht .deadline { display: inline-flex; align-items: center; gap: 6px; font-size: .9375rem; color: var(--muted); }
-.deedni-overzicht .done-list li { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 16px; padding: 14px 16px; border-bottom: 1px solid var(--line); }
+.deedni-overzicht .done-list li { padding: 0; border-bottom: 1px solid var(--line); }
 .deedni-overzicht .done-list li:last-child { border-bottom: 0; }
 .deedni-overzicht .bar { height: 10px; border-radius: 999px; background: var(--bg-alt); overflow: hidden; }
 .deedni-overzicht .bar i { display: block; height: 100%; width: 85%; background: var(--ok); border-radius: inherit; transform-origin: left; animation: grow 1.2s cubic-bezier(.2, .8, .2, 1); }
@@ -294,3 +294,31 @@
 .vak-groep > summary::after { content: "+"; font-size: 1.4rem; font-weight: 500; color: var(--muted); }
 .vak-groep[open] > summary::after { content: "−"; }
 .vak-groep > .chips { padding-bottom: 14px; }
+
+/* 3.5: stap 5 waarschuwt als er contactgegevens in een openbaar veld staan. */
+.deedni-profiel .check.check--nee { background: #FFF4CC; color: #3D3000; border-radius: 10px; padding: 14px; border-bottom: 0; margin-bottom: 4px; }
+.deedni-profiel .check.check--nee svg { color: #8A6A00; }
+
+/* 3.5: een beantwoord aanbod openklappen (kandidaat) en een verstuurd aanbod teruglezen (werkgever). */
+.deedni-overzicht .done-item > summary { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 16px; padding: 14px 16px; cursor: pointer; list-style: none; min-height: 48px; }
+.deedni-overzicht .done-item > summary::-webkit-details-marker { display: none; }
+.deedni-overzicht .done-item > summary:hover { background: var(--bg); }
+.deedni-overzicht .done-rechts { display: inline-flex; align-items: center; gap: 10px; }
+.deedni-overzicht .done-open svg { transition: transform .15s; color: var(--muted); }
+.deedni-overzicht .done-item[open] .done-open svg { transform: rotate(180deg); }
+.deedni-overzicht .done-body { padding: 4px 16px 18px; }
+.deedni-overzicht .done-body .lbl, .deedni-overzicht .aanbod-details .lbl { display: block; font-size: .8125rem; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
+.deedni-overzicht .aanbod-details { border-bottom: 1px solid var(--line); }
+.deedni-overzicht .aanbod-details > summary { padding: 8px 16px 12px; cursor: pointer; font-weight: 600; color: var(--accent); font-size: .9375rem; }
+.deedni-overzicht .aanbod-details .inner { padding: 0 16px 16px; }
+.deedni-overzicht .historie { list-style: none; padding: 0; margin: 0; display: grid; gap: 4px; font-size: .9375rem; }
+.deedni-overzicht .na-aanname { border: 2px solid var(--ok); margin-top: 12px; }
+.deedni-overzicht .rows .r:has(+ .aanbod-details) { border-bottom: 0; padding-bottom: 6px; }
+.deedni-zoeken .match-uitleg { font-size: .9375rem; }
+.deedni-zoeken .match-uitleg > summary { cursor: pointer; font-weight: 600; color: var(--accent); width: fit-content; min-height: 32px; display: flex; align-items: center; }
+.deedni-zoeken .match-uitleg .why { list-style: none; padding: 4px 0 0; margin: 0; }
+.deedni-zoeken .match-uitleg .why li { display: flex; gap: 8px; padding: 2px 0; }
+.deedni-zoeken .match-uitleg .why li::before { content: "✓"; color: var(--ok); font-weight: 800; }
+.deedni-zoeken .match-uitleg .why li.mis { color: var(--muted); }
+.deedni-zoeken .match-uitleg .why li.mis::before { content: "–"; color: var(--muted); }
+.tag--warn { background: #FFF4CC; color: #3D3000; }

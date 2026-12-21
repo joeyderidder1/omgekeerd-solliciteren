@@ -216,7 +216,7 @@ function deedni_render_contact( $a ) {
 
 /** "[privacyverklaring]" wordt een link naar de privacypagina (als die er is). */
 function deedni_contact_toestemming( $tekst ) {
-	$url  = get_privacy_policy_url();
+	$url  = deedni_privacy_url();
 	$link = $url ? '<a href="' . esc_url( $url ) . '" target="_blank" rel="noopener">privacyverklaring</a>' : 'privacyverklaring';
 	return str_replace( '[privacyverklaring]', $link, esc_html( $tekst ) );
 }

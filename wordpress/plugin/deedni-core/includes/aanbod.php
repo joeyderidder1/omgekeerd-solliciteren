@@ -38,9 +38,9 @@ function deedni_aanbod( $id ) {
 			'voorwaarden' => is_array( $voorwaarden ) ? $voorwaarden : array(),
 			'min'         => (int) $f( 'tegen_min' ),
 			'max'         => (int) $f( 'tegen_max' ),
-			'wens'        => (string) $f( 'tegen_wens' ),
-			'anders'      => (string) $f( 'tegen_anders' ),
-			'bericht'     => (string) $f( 'tegen_bericht' ),
+			'wens'        => deedni_zonder_contact( (string) $f( 'tegen_wens' ) ),
+			'anders'      => deedni_zonder_contact( (string) $f( 'tegen_anders' ) ),
+			'bericht'     => deedni_zonder_contact( (string) $f( 'tegen_bericht' ) ),
 		),
 		'ronde'         => max( 1, (int) $f( 'ronde' ) ),
 		'akkoord'       => (bool) $f( 'akkoord' ),
@@ -235,4 +235,43 @@ function deedni_slot_vrij( $slot ) {
 	if ( $slot ) {
 		$wpdb->query( $wpdb->prepare( 'SELECT RELEASE_LOCK(%s)', $slot ) ); // phpcs:ignore WordPress.DB
 	}
+}
+
+/**
+ * Is deze kandidaat via deedni aangenomen? Geeft het laatste aanbod met status "aangenomen", of null.
+ * Een kandidaat die daarna zijn profiel weer bevestigt (opslaan na de aanname), telt weer als beschikbaar.
+ */
+function deedni_kandidaat_aangenomen( $kandidaat_id ) {
+	static $cache = array();
+	$kandidaat_id = (int) $kandidaat_id;
+	if ( ! $kandidaat_id ) {
+		return null;
+	}
+	if ( array_key_exists( $kandidaat_id, $cache ) ) {
+		return $cache[ $kandidaat_id ];
+	}
+	$lijst = deedni_offers( array( 'kandidaat' => $kandidaat_id, 'status' => 'aangenomen' ) );
+	$o     = $lijst ? $lijst[0] : null;
+	if ( $o ) {
+		$op = (int) get_post_meta( $o['id'], 'aangenomen_op', true );
+		$op = $op ? $op : (int) $o['gewijzigd'];
+		$o['aangenomen_op'] = $op;
+		// Weer beschikbaar: de kandidaat zette na de aanname zelf "Actief op zoek" of "Open voor een aanbod" terug.
+		if ( (int) get_post_meta( $kandidaat_id, 'beschikbaar_na_aanname', true ) > $op ) {
+			$o = null;
+		}
+	}
+	$cache[ $kandidaat_id ] = $o;
+	return $o;
+}
+
+/** Waarschuwing voor een werkgever die een aangenomen kandidaat bekijkt of een aanbod wil sturen. */
+function deedni_aangenomen_waarschuwing( $kandidaat_id, $werkgever_id = 0 ) {
+	$o = deedni_kandidaat_aangenomen( $kandidaat_id );
+	if ( ! $o ) {
+		return '';
+	}
+	$werkgever_id = $werkgever_id ? (int) $werkgever_id : get_current_user_id();
+	$wie          = $o['werkgever_id'] === $werkgever_id ? 'door jullie' : 'door een ander bedrijf';
+	return 'Let op: deze kandidaat is op ' . date_i18n( 'j F Y', $o['aangenomen_op'] ) . ' via deedni aangenomen ' . $wie . ' en zoekt waarschijnlijk niet meer.';
 }
