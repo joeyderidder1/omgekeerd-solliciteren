@@ -48,7 +48,7 @@ function deedni_og_standaard() {
 
 /** Titel, tekst, afbeelding en adres voor de huidige pagina. */
 function deedni_og_gegevens() {
-	$site = get_bloginfo( 'name' );
+	$site = deedni_site_naam();
 	$tekst_standaard = get_bloginfo( 'description' );
 	if ( ! $tekst_standaard ) {
 		$tekst_standaard = 'Maak een anoniem profiel en laat bedrijven naar jou komen, met het salaris er meteen bij.';
@@ -106,7 +106,7 @@ add_action(
 		$og = deedni_og_gegevens();
 		$a  = $og['afbeelding'];
 		$m  = array(
-			'og:site_name'   => get_bloginfo( 'name' ),
+			'og:site_name'   => deedni_site_naam(),
 			'og:locale'      => str_replace( '-', '_', get_bloginfo( 'language' ) ),
 			'og:type'        => $og['type'],
 			'og:title'       => $og['titel'],

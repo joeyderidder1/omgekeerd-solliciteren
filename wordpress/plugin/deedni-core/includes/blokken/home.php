@@ -67,7 +67,7 @@ deedni_blok(
 			'pers_cta_link'     => array( 'type' => 'link', 'label' => 'Link van de knop', 'groep' => 'Knoppen: ik zoek personeel', 'standaard' => 'pagina:zoeken' ),
 			'pers_link2'        => array( 'type' => 'text', 'label' => 'Tweede link', 'groep' => 'Knoppen: ik zoek personeel', 'standaard' => 'Bekijk de prijzen' ),
 			'pers_link2_url'    => array( 'type' => 'link', 'label' => 'Waar gaat de tweede link heen?', 'groep' => 'Knoppen: ik zoek personeel', 'standaard' => '#prijzen' ),
-			'pers_notitie'      => array( 'type' => 'text', 'label' => 'Kleine tekst eronder', 'groep' => 'Knoppen: ik zoek personeel', 'standaard' => 'Zoeken is gratis · je betaalt pas bij een aanname' ),
+			'pers_notitie'      => array( 'type' => 'text', 'label' => 'Kleine tekst eronder', 'groep' => 'Knoppen: ik zoek personeel', 'standaard' => 'Zoeken is gratis · je betaalt pas bij resultaat' ),
 			'k_cta'             => array( 'type' => 'text', 'label' => 'Knop voor een ingelogde kandidaat', 'groep' => 'Ingelogd', 'standaard' => 'Bekijk je aanbiedingen' ),
 			'k_notitie'         => array( 'type' => 'text', 'label' => 'Tekst eronder', 'groep' => 'Ingelogd', 'standaard' => 'Je hebt {aantal} nieuwe aanbiedingen', 'help' => '{aantal} wordt het echte aantal.' ),
 			'sticker'           => array( 'type' => 'text', 'label' => 'Sticker op de kaart', 'groep' => 'Voorbeeldkaart', 'standaard' => 'Voorbeeld' ),
@@ -82,7 +82,7 @@ deedni_blok(
 			'demo_nee'          => array( 'type' => 'text', 'label' => 'Uitkomst bij Nee', 'groep' => 'Voorbeeldkaart', 'standaard' => 'Afgewezen. Studio Noord ziet nooit wie je bent.' ),
 			'p_code'            => array( 'type' => 'text', 'label' => 'Code', 'groep' => 'Voorbeeldprofiel (ik zoek personeel)', 'standaard' => 'K-2041' ),
 			'p_functie'         => array( 'type' => 'text', 'label' => 'Functie', 'groep' => 'Voorbeeldprofiel (ik zoek personeel)', 'standaard' => 'Allround hovenier' ),
-			'p_salaris'         => array( 'type' => 'text', 'label' => 'Salaris', 'groep' => 'Voorbeeldprofiel (ik zoek personeel)', 'standaard' => 'vanaf €2.900' ),
+			'p_salaris'         => array( 'type' => 'text', 'label' => 'Salaris', 'groep' => 'Voorbeeldprofiel (ik zoek personeel)', 'standaard' => '€2.500–3.250' ),
 			'p_ervaring'        => array( 'type' => 'text', 'label' => 'Ervaring', 'groep' => 'Voorbeeldprofiel (ik zoek personeel)', 'standaard' => '7 jaar' ),
 			'p_regio'           => array( 'type' => 'text', 'label' => 'Regio', 'groep' => 'Voorbeeldprofiel (ik zoek personeel)', 'standaard' => 'Utrecht' ),
 			'p_resultaat'       => array( 'type' => 'text', 'label' => 'Uitgelicht (kort, optioneel)', 'groep' => 'Voorbeeldprofiel (ik zoek personeel)', 'standaard' => '40+ tuinen' ),
@@ -257,12 +257,12 @@ deedni_blok(
 					'tools'    => array( 'type' => 'text', 'label' => 'Vaardigheden (met komma\'s)' ),
 				),
 				'standaard' => array(
-					array( 'code' => 'K-1010', 'functie' => 'Allround hovenier', 'salaris' => 'vanaf €2.900', 'ervaring' => '7 jaar', 'regio' => 'Utrecht', 'cijfer' => '', 'resultaat' => '', 'tools' => 'Bestrating, Snoeien, Rijbewijs BE' ),
-					array( 'code' => 'K-1024', 'functie' => 'Webdesigner', 'salaris' => 'vanaf €3.400', 'ervaring' => '4 jaar', 'regio' => 'Gelderland', 'cijfer' => '30+', 'resultaat' => 'Websites gebouwd voor lokale ondernemers', 'tools' => 'Figma, WordPress, HTML en CSS' ),
-					array( 'code' => 'K-1031', 'functie' => 'Accountant', 'salaris' => 'vanaf €4.600', 'ervaring' => '9 jaar', 'regio' => 'Noord-Holland', 'cijfer' => '', 'resultaat' => '', 'tools' => 'Exact Online, Jaarrekeningen, RA of AA' ),
+					array( 'code' => 'K-1010', 'functie' => 'Allround hovenier', 'salaris' => '€2.500–3.250', 'ervaring' => '7 jaar', 'regio' => 'Utrecht', 'cijfer' => '', 'resultaat' => '', 'tools' => 'Bestrating, Snoeien, Rijbewijs BE' ),
+					array( 'code' => 'K-1024', 'functie' => 'Webdesigner', 'salaris' => '€3.000–3.750', 'ervaring' => '4 jaar', 'regio' => 'Gelderland', 'cijfer' => '30+', 'resultaat' => 'Websites gebouwd voor lokale ondernemers', 'tools' => 'Figma, WordPress, HTML en CSS' ),
+					array( 'code' => 'K-1031', 'functie' => 'Accountant', 'salaris' => '€4.250–5.000', 'ervaring' => '9 jaar', 'regio' => 'Noord-Holland', 'cijfer' => '', 'resultaat' => '', 'tools' => 'Exact Online, Jaarrekeningen, RA of AA' ),
 				),
 			),
-			'voetnoot' => array( 'type' => 'text', 'label' => 'Kleine tekst onderaan', 'standaard' => 'Naam, werkgevers, projectnamen en links staan er niet in. Het salaris is afgerond. Voorbeelden met fictieve gegevens.' ),
+			'voetnoot' => array( 'type' => 'text', 'label' => 'Kleine tekst onderaan', 'standaard' => 'Naam, werkgevers, projectnamen en links staan er niet in. Het salaris staat er als bandbreedte. Voorbeelden met fictieve gegevens.' ),
 		),
 		'render'       => function ( $a ) {
 			$id = deedni_uid( 'h-zien' );
@@ -755,6 +755,9 @@ deedni_blok(
 			$id = deedni_uid( 'h-prijs' );
 			$h  = '<section class="sec' . deedni_achtergrond_klasse( $a ) . '"' . deedni_anker_attr( $a ) . ' aria-labelledby="' . $id . '"><div class="wrap">';
 			$h .= deedni_sec_head( $id, $a['kop'], $a['lead'] );
+			if ( deedni_testfase() && 'gratis' === deedni_tarief() ) {
+				$h .= '<p class="prices-test">Tijdens de testfase betaal je niets. Deze prijzen gelden daarna.</p>';
+			}
 			$h .= '<ul class="prices reveal">';
 			foreach ( $a['items'] as $p ) {
 				$p  = wp_parse_args( $p, array( 'naam' => '', 'sub' => '', 'bedrag' => '', 'tekst' => '', 'ref' => false ) );
@@ -835,7 +838,7 @@ deedni_blok(
 		'velden'       => array(
 			'kop'          => array( 'type' => 'textarea', 'label' => 'Grote kop', 'standaard' => "Laat [foto] je\nvinden.", 'help' => 'Elke regel is een regel in beeld. [foto] zet de foto tussen de woorden.' ),
 			'foto'         => array( 'type' => 'image', 'label' => 'Foto', 'standaard' => deedni_img( 'werken-laptop.jpg' ) ),
-			'lead'         => array( 'type' => 'text', 'label' => 'Tekst', 'standaard' => 'Gratis voor werkzoekenden. Bedrijven betalen alleen bij een aanname.' ),
+			'lead'         => array( 'type' => 'text', 'label' => 'Tekst', 'standaard' => 'Gratis voor werkzoekenden. Bedrijven betalen pas bij resultaat: per contact of per aanname.' ),
 			'knop1'        => array( 'type' => 'text', 'label' => 'Knop 1 (bezoeker)', 'standaard' => 'Account maken', 'groep' => 'Knoppen' ),
 			'knop1_link'   => array( 'type' => 'link', 'label' => 'Link knop 1', 'standaard' => 'pagina:registreren', 'groep' => 'Knoppen' ),
 			'knop2'        => array( 'type' => 'text', 'label' => 'Knop 2 (bezoeker)', 'standaard' => 'Inloggen', 'groep' => 'Knoppen' ),

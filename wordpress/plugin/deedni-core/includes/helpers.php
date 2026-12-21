@@ -25,6 +25,30 @@ function deedni_pagina_lijst() {
 	);
 }
 
+/** De naam van de site. Is die leeg (Instellingen > Algemeen), dan "deedni", zodat het logo nooit leeg is. */
+function deedni_site_naam() {
+	$naam = trim( wp_strip_all_tags( (string) get_bloginfo( 'name' ) ) );
+	return '' !== $naam ? $naam : 'deedni';
+}
+
+/** Ook de titel in het browsertabblad: nooit leeg. */
+add_filter(
+	'document_title_parts',
+	function ( $parts ) {
+		if ( isset( $parts['site'] ) && '' === trim( (string) $parts['site'] ) ) {
+			$parts['site'] = deedni_site_naam();
+		}
+		if ( empty( $parts['title'] ) || '' === trim( (string) $parts['title'] ) ) {
+			$parts['title'] = deedni_site_naam();
+			unset( $parts['site'] );
+		}
+		if ( isset( $parts['tagline'] ) && '' === trim( (string) $parts['tagline'] ) ) {
+			unset( $parts['tagline'] );
+		}
+		return $parts;
+	}
+);
+
 function deedni_page_id( $key ) {
 	$pages = get_option( 'deedni_pages', array() );
 	return isset( $pages[ $key ] ) ? (int) $pages[ $key ] : 0;
@@ -314,6 +338,25 @@ function deedni_salaris_afgerond( $amount ) {
 	return (int) ( floor( (int) $amount / 100 ) * 100 );
 }
 
+/**
+ * De salariswens zoals bedrijven hem zien: een band van €750 waar de wens in valt, nooit op de rand.
+ * €3.500 wordt €3.250–4.000, €3.480 wordt €3.000–3.750. Geeft array( laag, hoog ) of array( 0, 0 ).
+ */
+function deedni_salaris_band( $amount ) {
+	$amount = (int) $amount;
+	if ( $amount <= 0 ) {
+		return array( 0, 0 );
+	}
+	$laag = max( 0, (int) ( floor( $amount / 250 ) * 250 ) - 250 );
+	return array( $laag, $laag + 750 );
+}
+
+/** "€3.250–4.000" */
+function deedni_salaris_band_tekst( $amount ) {
+	list( $laag, $hoog ) = deedni_salaris_band( $amount );
+	return $hoog ? deedni_range( $laag, $hoog ) : '';
+}
+
 /** "2 dagen geleden" */
 function deedni_geleden( $time ) {
 	$time = is_numeric( $time ) ? (int) $time : strtotime( (string) $time );
@@ -411,6 +454,7 @@ function deedni_icon( $name, $size = 22 ) {
 		'arrow'  => '<path d="M10 6l6 6-6 6"/>',
 		'mail'   => '<rect x="3.5" y="5.5" width="17" height="13" rx="2"/><path d="M4 7l8 6 8-6"/>',
 		'chev'   => '<path d="M6 9l6 6 6-6"/>',
+		'let-op' => '<path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17.2v.1"/>',
 	);
 	$path = isset( $paths[ $name ] ) ? $paths[ $name ] : $paths['arrow'];
 	return '<svg width="' . (int) $size . '" height="' . (int) $size . '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' . $path . '</svg>';

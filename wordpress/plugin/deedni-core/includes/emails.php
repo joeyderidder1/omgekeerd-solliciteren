@@ -13,7 +13,7 @@ defined( 'ABSPATH' ) || exit;
 function deedni_mail_html( $paragraphs, $button_text = '', $button_url = '' ) {
 	$accent = '#2842E0';
 	$body   = '<div style="font-family:Arial,Helvetica,sans-serif;font-size:16px;line-height:1.5;color:#0F1A3D;max-width:560px">';
-	$body  .= '<p style="font-size:26px;font-weight:800;letter-spacing:-1px;margin:0 0 24px">' . esc_html( get_bloginfo( 'name' ) ) . '<span style="display:inline-block;width:13px;height:4px;background:' . $accent . ';margin-left:3px"></span></p>';
+	$body  .= '<p style="font-size:26px;font-weight:800;letter-spacing:-1px;margin:0 0 24px">' . esc_html( deedni_site_naam() ) . '<span style="display:inline-block;width:13px;height:4px;background:' . $accent . ';margin-left:3px"></span></p>';
 	foreach ( (array) $paragraphs as $p ) {
 		$tag   = 0 === strpos( ltrim( $p ), '<ul' ) ? 'div' : 'p'; // Een lijstje mag niet in een <p>.
 		$body .= '<' . $tag . ' style="margin:0 0 16px">' . $p . '</' . $tag . '>';

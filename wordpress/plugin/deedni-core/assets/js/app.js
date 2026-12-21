@@ -87,8 +87,13 @@
       var kp = $('[data-m="kpis"]', box);
       if (kp) { kp.innerHTML = ''; (m.k || []).forEach(function (x) { var s = document.createElement('span'), st = document.createElement('strong'); st.textContent = x[0]; s.appendChild(st); s.appendChild(document.createTextNode(x[1])); kp.appendChild(s); }); }
       var why = $('[data-m="why"]', box), wb = $('[data-m="why-blok"]', box);
-      if (why) { why.innerHTML = ''; (m.w || []).forEach(function (x) { var li = document.createElement('li'); li.textContent = x; why.appendChild(li); }); }
-      if (wb) wb.hidden = !(m.w && m.w.length);
+      if (why) {
+        why.innerHTML = '';
+        (m.w || []).forEach(function (x) { var li = document.createElement('li'); li.textContent = x; why.appendChild(li); });
+        // Ook wat niet past, zodat het percentage te volgen is.
+        (m.n || []).forEach(function (x) { var li = document.createElement('li'); li.className = 'mis'; li.textContent = x; why.appendChild(li); });
+      }
+      if (wb) wb.hidden = !((m.w && m.w.length) || (m.n && m.n.length));
       var url = $('[data-m="url"]', box); if (url) url.href = m.url;
       var ab = $('[data-m="aanbod"]', box);
       if (ab) { ab.setAttribute('data-vul', JSON.stringify(m.vul)); ab.setAttribute('data-tekst-vul', JSON.stringify(m.tekst)); }
@@ -223,7 +228,9 @@
 
     // Live voorbeeld rechts
     function zet(naam, waarde) { $$('[data-pv="' + naam + '"]', root).forEach(function (el) { el.textContent = waarde || '…'; }); }
-    function afgerond(v) { var n = parseInt(String(v).replace(/[^\d]/g, ''), 10); if (!n) return ''; n = Math.floor(n / 100) * 100; return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }
+    // Zelfde band als deedni_salaris_band() in PHP: €750 breed, de wens valt erin maar nooit op de rand.
+    function punt(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }
+    function afgerond(v) { var n = parseInt(String(v).replace(/[^\d]/g, ''), 10); if (!n) return ''; var l = Math.max(0, Math.floor(n / 250) * 250 - 250); return '€' + punt(l) + '–' + punt(l + 750); }
     form.addEventListener('input', function (e) {
       var k = e.target.getAttribute('data-live');
       if (!k) return;

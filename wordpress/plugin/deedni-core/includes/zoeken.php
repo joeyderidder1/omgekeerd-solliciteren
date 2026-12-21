@@ -102,7 +102,18 @@ function deedni_past_filter( $k, $f ) {
 	if ( $f['q'] ) {
 		$hooi = mb_strtolower( implode( ' ', array_merge( array( $k['functietitel'], $k['samenvatting'], $k['regio'], $k['code'] ), $k['tools'], $k['specialisme'], deedni_term_lijst( deedni_vakgebieden_van( $k['specialisme_ids'] ), 'specialisme' ), $k['provincie'], wp_list_pluck( $k['werkervaring'], 'functie' ), wp_list_pluck( $k['werkervaring'], 'soort' ), wp_list_pluck( $k['projecten'], 'titel' ), wp_list_pluck( $k['projecten'], 'branche' ) ) ) );
 		foreach ( preg_split( '/\s+/', mb_strtolower( $f['q'] ) ) as $woord ) {
-			if ( '' !== $woord && false === mb_strpos( $hooi, $woord ) ) {
+			if ( '' === $woord || false !== mb_strpos( $hooi, $woord ) ) {
+				continue;
+			}
+			// Verwante functies: "webdesigner" vindt ook "Website specialist".
+			$gevonden = false;
+			foreach ( deedni_verwante_woorden( $woord ) as $ander ) {
+				if ( false !== mb_strpos( $hooi, $ander ) ) {
+					$gevonden = true;
+					break;
+				}
+			}
+			if ( ! $gevonden ) {
 				return false;
 			}
 		}
@@ -225,4 +236,55 @@ function deedni_beste_matches( $aantal = 12 ) {
 			return $k['match']['procent'] >= 60 || empty( $k['match']['ingevuld'] );
 		} ) ),
 	);
+}
+
+/**
+ * Groepen verwante functies voor het zoeken. Aanvullen kan met het filter deedni_zoek_synoniemen.
+ * Elke groep: woorden of korte termen in kleine letters.
+ */
+function deedni_zoek_synoniemen() {
+	$groepen = array(
+		array( 'webdesigner', 'webdesign', 'website', 'websites', 'websitebouwer', 'webdeveloper', 'webontwikkelaar', 'front-end', 'frontend', 'wordpress' ),
+		array( 'developer', 'ontwikkelaar', 'programmeur', 'softwareontwikkelaar', 'software-engineer' ),
+		array( 'marketeer', 'marketing', 'contentmarketeer', 'seo-specialist' ),
+		array( 'boekhouder', 'boekhouding', 'administratief medewerker', 'financieel administratief', 'accountant' ),
+		array( 'verpleegkundige', 'verpleger', 'zorgmedewerker', 'verzorgende' ),
+		array( 'chauffeur', 'vrachtwagenchauffeur', 'bezorger', 'koerier' ),
+		array( 'elektricien', 'elektromonteur', 'elektrotechnicus' ),
+		array( 'hovenier', 'tuinman', 'tuinier', 'groenvoorziening', 'groenmedewerker' ),
+		array( 'kok', 'chef-kok', 'keukenmedewerker', 'zelfstandig werkend kok' ),
+		array( 'timmerman', 'bouwvakker', 'allround bouwer' ),
+		array( 'loodgieter', 'installatiemonteur', 'servicemonteur' ),
+		array( 'verkoper', 'salesmedewerker', 'accountmanager', 'vertegenwoordiger' ),
+		array( 'klantenservice', 'customer service', 'servicedesk', 'helpdesk' ),
+		array( 'recruiter', 'hr-adviseur', 'personeelszaken', 'hr-medewerker' ),
+		array( 'docent', 'leraar', 'leerkracht' ),
+		array( 'magazijnmedewerker', 'orderpicker', 'logistiek medewerker' ),
+		array( 'designer', 'ontwerper', 'vormgever', 'grafisch ontwerper' ),
+	);
+	return (array) apply_filters( 'deedni_zoek_synoniemen', $groepen );
+}
+
+/** Woorden die verwant zijn aan dit zoekwoord (zonder het woord zelf). */
+function deedni_verwante_woorden( $woord ) {
+	$woord = mb_strtolower( trim( (string) $woord ) );
+	if ( mb_strlen( $woord ) < 3 ) {
+		return array();
+	}
+	$uit = array();
+	foreach ( deedni_zoek_synoniemen() as $groep ) {
+		foreach ( $groep as $lid ) {
+			$lid = (string) $lid;
+			// Het zoekwoord hoort bij de groep als het een lid is, of een lid bevat ("webdesigners").
+			if ( $lid === $woord || ( mb_strlen( $lid ) >= 5 && false !== mb_strpos( $woord, $lid ) ) ) {
+				foreach ( $groep as $ander ) {
+					if ( $ander !== $woord && mb_strlen( (string) $ander ) >= 3 ) {
+						$uit[] = (string) $ander;
+					}
+				}
+				break;
+			}
+		}
+	}
+	return array_values( array_unique( $uit ) );
 }

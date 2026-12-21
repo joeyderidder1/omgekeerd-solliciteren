@@ -24,6 +24,7 @@ function deedni_handle_forms() {
 		'aanbod_jamaar'   => 'deedni_handle_ja_maar',
 		'tegen_reactie'   => 'deedni_handle_tegen_reactie',
 		'aanbod_aangenomen' => 'deedni_handle_hired',
+		'na_aanname'      => 'deedni_handle_na_aanname',
 		'bewaren'         => 'deedni_handle_bewaren',
 		'vooraanmelden'   => 'deedni_handle_vooraanmelden',
 		'contact'         => 'deedni_handle_contact',
@@ -88,7 +89,8 @@ function deedni_melding_tekst( $key ) {
 		'tegenvoorstel'    => array( 'Je voorwaarde is verstuurd. Het bedrijf past het aanbod aan, gaat akkoord of laat het vallen. Je naam blijft verborgen.', 'success' ),
 		'akkoord'          => array( 'Je gaat akkoord met de voorwaarde. De kandidaat krijgt een melding en beslist nu.', 'success' ),
 		'gestopt'          => array( 'Je laat dit aanbod vallen. De kandidaat blijft anoniem en jij betaalt niets.', 'info' ),
-		'aangenomen'       => array( 'Gemeld. Je ontvangt de factuur per e-mail.', 'success' ),
+		'aangenomen'       => array( deedni_kosten_tekst( 'gemeld' ), 'success' ),
+		'blijft_online'    => array( 'Je profiel blijft online. Bedrijven zien je weer als beschikbaar.', 'success' ),
 		'bewaard'          => array( 'Bewaard. Je vindt deze kandidaat terug op je overzicht.', 'success' ),
 		'niet_bewaard'     => array( 'Niet meer bewaard.', 'info' ),
 		'niet_nu'          => array( 'Staat onder Niet nu. Je vindt deze kandidaat terug op je overzicht.', 'info' ),
@@ -99,6 +101,7 @@ function deedni_melding_tekst( $key ) {
 		'bevestigd'        => array( 'Je e-mailadres is bevestigd. Log in om verder te gaan.', 'success' ),
 		'link_verlopen'    => array( 'Deze link werkt niet meer. Log in met je e-mailadres en wachtwoord, dan sturen we een nieuwe link.', 'error' ),
 		'uitgelogd'        => array( 'Je bent uitgelogd.', 'info' ),
+		'contact_verwijderd' => array( 'Opgeslagen, maar zonder je contactgegevens: we haalden een e-mailadres, telefoonnummer of LinkedIn-link weg uit een tekst die bedrijven zien. Ze staan er nu als "[contactgegevens verwijderd]". Bedrijven krijgen je contactgegevens pas na jouw ja, uit de velden bij Persoonlijk.', 'warn' ),
 	);
 	return isset( $teksten[ $key ] ) ? $teksten[ $key ] : null;
 }
@@ -310,7 +313,8 @@ function deedni_handle_profiel() {
 		deedni_fout( 'profiel', array( 'form' => 'Je sessie is verlopen. Probeer het opnieuw.' ) );
 		return;
 	}
-	$id = deedni_ensure_profile( get_current_user_id(), 'kandidaat' );
+	$id          = deedni_ensure_profile( get_current_user_id(), 'kandidaat' );
+	$contact_weg = false;
 
 	// Stap 1: persoonlijk.
 	foreach ( array( 'functietitel', 'voornaam', 'achternaam', 'telefoon', 'huidige_werkgever', 'regio', 'uren', 'opleiding' ) as $key ) {
@@ -351,6 +355,10 @@ function deedni_handle_profiel() {
 	if ( isset( $_POST['tools_aanwezig'] ) ) {
 		$tools = deedni_post( 'tools', 'ids' );
 		foreach ( array_filter( array_map( 'trim', explode( ',', deedni_post( 'tools_nieuw' ) ) ) ) as $nieuw ) {
+			if ( deedni_heeft_contact( $nieuw ) ) {
+				$contact_weg = true; // Geen vaardigheid met een e-mailadres of telefoonnummer erin.
+				continue;
+			}
 			$t = term_exists( $nieuw, 'vaardigheid' );
 			if ( ! $t ) {
 				$t = wp_insert_term( mb_substr( $nieuw, 0, 40 ), 'vaardigheid' );
@@ -453,6 +461,11 @@ function deedni_handle_profiel() {
 		}
 	}
 
+	// Contactgegevens in tekst die bedrijven vóór het ja zien: weghalen (zie contactcheck.php).
+	if ( deedni_contact_opschonen( $id ) ) {
+		$contact_weg = true;
+	}
+
 	update_post_meta( $id, 'bevestigd_op', time() );
 	wp_update_post( array( 'ID' => $id ) ); // wijzigingsdatum bijwerken
 
@@ -464,12 +477,20 @@ function deedni_handle_profiel() {
 			return;
 		}
 		update_post_meta( $id, 'profiel_zichtbaar', $aan ? 1 : 0 );
+		if ( $aan && deedni_kandidaat_aangenomen( $id ) ) {
+			// Na een aanname zelf weer online gezet: dan ben je weer beschikbaar.
+			update_post_meta( $id, 'beschikbaar_na_aanname', time() );
+			update_post_meta( $id, 'na_aanname_gekozen', time() );
+		}
 		$melding = $aan ? 'gepubliceerd' : 'verborgen';
 	}
 
 	$naar = sanitize_key( deedni_post( 'naar' ) );
 	if ( ! $naar && 'gepubliceerd' === $melding ) {
 		$naar = 'controleren'; // na publiceren eindig je bij de laatste stap, onder het blok "Je profiel staat online"
+	}
+	if ( $contact_weg ) {
+		$melding = 'contact_verwijderd';
 	}
 	$url  = deedni_page_url( 'profiel' ) . ( $naar ? '#' . $naar : '' );
 	deedni_klaar( $url, $melding );
@@ -713,9 +734,9 @@ function deedni_handle_ja_maar() {
 	update_post_meta( $aanbod_id, 'tegen_voorwaarden', $voorwaarden );
 	update_post_meta( $aanbod_id, 'tegen_min', $min );
 	update_post_meta( $aanbod_id, 'tegen_max', $max );
-	update_post_meta( $aanbod_id, 'tegen_wens', deedni_post( 'tegen_wens' ) );
-	update_post_meta( $aanbod_id, 'tegen_anders', deedni_post( 'tegen_anders' ) );
-	update_post_meta( $aanbod_id, 'tegen_bericht', $bericht );
+	update_post_meta( $aanbod_id, 'tegen_wens', deedni_zonder_contact( deedni_post( 'tegen_wens' ) ) );
+	update_post_meta( $aanbod_id, 'tegen_anders', deedni_zonder_contact( deedni_post( 'tegen_anders' ) ) );
+	update_post_meta( $aanbod_id, 'tegen_bericht', deedni_zonder_contact( $bericht ) ); // Contactgegevens pas na het ja.
 	update_post_meta( $aanbod_id, 'reactie_op', current_time( 'mysql' ) );
 	wp_update_post( array( 'ID' => $aanbod_id ) );
 	deedni_aanbod_log( $aanbod_id, 'Kandidaat reageert met Ja, maar' );
@@ -767,15 +788,39 @@ function deedni_handle_hired() {
 		deedni_fout( 'aangenomen', array( 'form' => 'Je kunt dit aanbod niet als aangenomen melden.' ) );
 		return;
 	}
+	if ( empty( $_POST['bevestig'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification
+		deedni_fout( 'aangenomen', array( 'bevestig' => 'Zet een vinkje om te bevestigen dat je deze kandidaat hebt aangenomen.' ) );
+		return;
+	}
 	if ( ! deedni_aanbod_wissel( $aanbod_id, 'geaccepteerd', 'aangenomen' ) ) {
 		deedni_fout( 'aangenomen', array( 'form' => 'Deze aanname is al gemeld.' ) );
 		return;
 	}
+	update_post_meta( $aanbod_id, 'aangenomen_op', time() );
+	update_post_meta( $aanbod_id, 'aangenomen_tarief', deedni_tarief() ); // Welk tarief gold op het moment van melden.
 	wp_update_post( array( 'ID' => $aanbod_id ) );
-	deedni_aanbod_log( $aanbod_id, 'Werkgever meldt een aanname' );
+	deedni_aanbod_log( $aanbod_id, 'Werkgever meldt een aanname en bevestigt de kosten: ' . deedni_kosten_tekst( 'aanname' ) );
 	do_action( 'deedni_aanbod_aangenomen', $aanbod_id );
 	deedni_mail_hired( $aanbod_id );
 	deedni_klaar( deedni_page_url( 'dashboard' ), 'aangenomen', array( 'status' => 'aangenomen' ) );
+}
+
+/* ---------- Na een aanname: profiel offline of blijven zoeken (kandidaat) ---------- */
+
+function deedni_handle_na_aanname() {
+	$kid = deedni_profile_id( get_current_user_id(), 'kandidaat' );
+	if ( ! deedni_nonce_ok( 'deedni_na_aanname' ) || ! deedni_is_kandidaat() || ! $kid ) {
+		deedni_fout( 'na_aanname', array( 'form' => 'Je sessie is verlopen. Probeer het opnieuw.' ) );
+		return;
+	}
+	if ( 'offline' === deedni_post( 'keuze' ) ) {
+		update_post_meta( $kid, 'profiel_zichtbaar', 0 );
+		update_post_meta( $kid, 'na_aanname_gekozen', time() );
+		deedni_klaar( deedni_page_url( 'dashboard' ), 'verborgen' );
+	}
+	update_post_meta( $kid, 'beschikbaar_na_aanname', time() );
+	update_post_meta( $kid, 'na_aanname_gekozen', time() );
+	deedni_klaar( deedni_page_url( 'dashboard' ), 'blijft_online' );
 }
 
 /* ---------- Bewaren en Niet nu ---------- */
