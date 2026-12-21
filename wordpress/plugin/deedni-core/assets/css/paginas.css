@@ -30,7 +30,15 @@
   .pg-tb { grid-template-columns: 1.1fr 1fr; }
   .pg-tb--rechts { grid-template-columns: 1fr 1.1fr; }
   .pg-tb--rechts > .pg-foto { order: 2; }
+  .pg-tb--zonder-foto { grid-template-columns: minmax(0, 48rem); }
 }
+.pg-foto--breed { aspect-ratio: 16 / 10; }
+.pg-foto--vierkant { aspect-ratio: 1; }
+.pg-foto--staand { aspect-ratio: 4 / 5; }
+@media (max-width: 899px) { .pg-foto--staand { aspect-ratio: 4 / 3; } }
+.pg-tb-tekst .eyebrow { margin-bottom: -4px; }
+.pg-tb-tekst .pg-h2 .soft { color: var(--muted); }
+.pg-tb-knop { margin-top: 6px; }
 .pg-kop.pg-landing > .wrap { display: grid; }
 .pg-kruimel ol { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; padding: 0; margin: 0; }
 .pg-kruimel li + li::before { content: "/"; margin-right: 6px; color: var(--line-strong); }

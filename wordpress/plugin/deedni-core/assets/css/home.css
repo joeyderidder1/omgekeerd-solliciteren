@@ -54,7 +54,18 @@
 .run li::after { content: ""; width: .5em; height: .17em; background: var(--accent); border-radius: 2px; }
 .band-run:hover .run, .band-run.is-paused .run { animation-play-state: paused; }
 @keyframes run { to { transform: translateX(-50%); } }
-.pause { position: absolute; right: max(16px, env(safe-area-inset-right)); bottom: 10px; min-height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line-strong); background: var(--surface); color: var(--ink); font-weight: 600; font-size: .875rem; }
+/* Rond pauzeknopje (lopende band, zo werkt het): pauze-icoon, en play zodra het stilstaat */
+.rond-pauze { position: relative; display: inline-grid; place-items: center; flex: none; width: 40px; height: 40px; padding: 0; border-radius: 50%; border: 1px solid var(--line-strong); background: var(--surface); color: var(--ink); cursor: pointer; transition: border-color .15s, background-color .15s, transform .15s; }
+.rond-pauze::before { content: ""; position: absolute; inset: -4px; border-radius: 50%; }
+.rond-pauze:hover { border-color: var(--ink); transform: scale(1.06); }
+.rond-pauze:focus-visible { border-radius: 50%; }
+.rond-pauze svg { fill: currentColor; display: block; }
+.rond-pauze .i-speel { display: none; margin-left: 2px; }
+.rond-pauze[data-staat="gepauzeerd"] .i-pauze { display: none; }
+.rond-pauze[data-staat="gepauzeerd"] .i-speel { display: block; }
+.pause { position: absolute; right: max(16px, env(safe-area-inset-right)); bottom: 10px; }
+.how .rond-pauze { background: transparent; color: inherit; border-color: color-mix(in srgb, currentColor 40%, transparent); }
+.how .rond-pauze:hover { border-color: currentColor; background: color-mix(in srgb, currentColor 10%, transparent); }
 .sec { padding-block: clamp(64px, 9vw, 128px); }
 .big-h { font-weight: 700; font-size: clamp(2.5rem, 1rem + 6vw, 6.5rem); line-height: .95; letter-spacing: -0.04em; }
 .big-h .soft { color: var(--muted); }
@@ -259,7 +270,7 @@ html:not(.js) .bigphoto .frame, html:not(.js) .bigphoto img, html:not(.js) .bigp
 .ok-txt { color: var(--ok); font-weight: 650; }
 .scr--beeld { padding: 0 !important; }
 .scr--beeld img { width: 100%; height: 100%; object-fit: cover; }
-.how-pauze { margin-top: 16px; }
+.how-pauze { align-self: center; }
 .welkom-lead { margin-top: 12px; }
 .welkom-teller { font-weight: 700; }
 .welkom-melding { margin-top: 16px; }

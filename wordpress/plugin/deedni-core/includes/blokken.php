@@ -37,6 +37,22 @@ function deedni_img( $file, $alt = '' ) {
 	);
 }
 
+/**
+ * Kleinere versie van een plaatje uit de plugin (naam-800.webp naast naam.webp), voor srcset.
+ * Geeft '' terug voor plaatjes uit de mediabibliotheek of als er geen kleinere versie is.
+ */
+function deedni_img_srcset( $url ) {
+	$url = (string) $url;
+	$map = DEEDNI_URL . 'assets/img/';
+	if ( 0 !== strpos( $url, $map ) || ! preg_match( '/^([a-z0-9-]+)\.webp$/', substr( $url, strlen( $map ) ), $m ) ) {
+		return '';
+	}
+	if ( ! file_exists( DEEDNI_DIR . 'assets/img/' . $m[1] . '-800.webp' ) ) {
+		return '';
+	}
+	return $map . $m[1] . '-800.webp 800w, ' . $url . ' 1400w';
+}
+
 /** De velden die elk sectieblok krijgt (achtergrond, tonen aan, anker). */
 function deedni_algemene_velden( $def ) {
 	$velden = array();
@@ -227,7 +243,7 @@ function deedni_registreer_blokken() {
 				'attributes'            => $attrs,
 				'supports'              => array( 'html' => false, 'customClassName' => true, 'multiple' => ! isset( $def['multiple'] ) || $def['multiple'] ),
 				'editor_script_handles' => array( 'deedni-editor' ),
-				'style_handles'         => array_unique( array( 'deedni', $stijl ) ),
+				'style_handles'         => array_values( array_unique( array_merge( array( 'deedni' ), (array) $stijl ) ) ),
 				'view_script_handles'   => array_unique( array( 'deedni', $script ) ),
 				'render_callback'       => function ( $a, $content, $block ) use ( $naam, $def ) {
 					return deedni_render_blok( $naam, $def, $a, $block );
@@ -241,6 +257,7 @@ function deedni_registreer_blokken() {
 			'icoon'        => isset( $def['icoon'] ) ? $def['icoon'] : 'layout',
 			'velden'       => $velden,
 			'uitleg'       => isset( $def['uitleg'] ) ? $def['uitleg'] : '',
+			'varianten'    => isset( $def['varianten'] ) ? $def['varianten'] : array(),
 		);
 	}
 
@@ -337,6 +354,17 @@ function deedni_beeld( $img, $attrs = array() ) {
 		if ( $html ) {
 			return $html;
 		}
+	}
+	$srcset = deedni_img_srcset( $img['url'] );
+	if ( $srcset && ! isset( $attrs['srcset'] ) ) {
+		$attrs = array_merge(
+			array(
+				'srcset'   => $srcset,
+				'sizes'    => '(min-width: 900px) 50vw, 100vw',
+				'decoding' => 'async',
+			),
+			$attrs
+		);
 	}
 	$extra = '';
 	foreach ( $attrs as $k => $v ) {

@@ -462,3 +462,20 @@ function deedni_tools_html( $tools ) {
 	}
 	return $out . '</div>';
 }
+
+/**
+ * Klein rond knopje om een animatie te pauzeren: een pauze-icoon, en een play-icoon zodra de animatie stilstaat.
+ * De naam voor schermlezers wisselt mee (home.js zet de tekst bij elke klik).
+ *
+ * @param string $extra  Extra klassen.
+ * @param string $attr   Data-attribuut waar home.js op let, zoals data-band-pauze.
+ * @param string $wat    Wat er beweegt, voor de naam: 'de animatie' of 'de lopende band'.
+ */
+function deedni_pauzeknop( $extra, $attr, $wat = 'de animatie' ) {
+	$pauze = 'Pauzeer ' . $wat;
+	$speel = 'Speel ' . $wat . ' af';
+	return '<button type="button" class="rond-pauze' . ( $extra ? ' ' . esc_attr( $extra ) : '' ) . '" ' . esc_attr( $attr ) . ' data-staat="speelt" aria-label="' . esc_attr( $pauze ) . '" title="' . esc_attr( $pauze ) . '" data-label-pauze="' . esc_attr( $pauze ) . '" data-label-speel="' . esc_attr( $speel ) . '">'
+		. '<svg class="i-pauze" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect x="3.5" y="2.5" width="3" height="11" rx="1"/><rect x="9.5" y="2.5" width="3" height="11" rx="1"/></svg>'
+		. '<svg class="i-speel" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M5 2.8v10.4a.8.8 0 0 0 1.2.7l8.3-5.2a.8.8 0 0 0 0-1.4L6.2 2.1A.8.8 0 0 0 5 2.8z"/></svg>'
+		. '</button>';
+}

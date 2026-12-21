@@ -127,6 +127,13 @@
       description: b.beschrijving,
       category: 'deedni',
       icon: b.icoon,
+      // Varianten (bijv. "Foto en tekst" en "Tekst en foto"): hetzelfde blok met andere beginwaarden.
+      variations: (b.varianten || []).map(function (v) {
+        var sleutels = Object.keys(v.attributes || {});
+        return Object.assign({ scope: ['inserter', 'transform'] }, v, {
+          isActive: function (a) { return sleutels.every(function (k) { return !!a[k] === !!v.attributes[k]; }); }
+        });
+      }),
       edit: function (props) {
         var a = props.attributes;
         var blockProps = be.useBlockProps({ className: 'deedni-blok-editor' });

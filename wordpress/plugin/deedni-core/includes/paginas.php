@@ -296,25 +296,66 @@ deedni_blok(
 	'tekst-beeld',
 	array(
 		'titel'        => 'Tekst met foto',
-		'beschrijving' => 'Een foto met ernaast een kop en een paar alinea\'s. Bijvoorbeeld "Waarom deedni bestaat" op Over ons.',
+		'beschrijving' => 'Een foto met ernaast een label, kop, tekst en eventueel een knop. Kies of de foto links of rechts staat. Op mobiel staat de foto altijd boven de tekst.',
 		'icoon'        => 'align-pull-left',
-		'stijl'        => 'deedni-paginas',
+		// home.css voor de achtergronden (zacht, donker, geel); paginas.css voor de opmaak.
+		'stijl'        => array( 'deedni-home', 'deedni-paginas' ),
 		'achtergrond'  => 'standaard',
-		'velden'       => array(
-			'foto'         => array( 'type' => 'image', 'label' => 'Foto', 'standaard' => deedni_img( 'werken-laptop.jpg' ) ),
-			'foto_rechts'  => array( 'type' => 'toggle', 'label' => 'Foto rechts', 'standaard' => false ),
-			'kop'          => array( 'type' => 'text', 'label' => 'Kop', 'standaard' => 'Waarom deedni bestaat' ),
-			'tekst'        => array( 'type' => 'textarea', 'label' => 'Tekst', 'standaard' => "Op een vacaturesite solliciteer je en hoop je op antwoord. Via een bureau weet je zelden wat er over je wordt gezegd. Bij deedni maak je een anoniem profiel en reageren bedrijven op jou, met functie en salaris.\n\nPas als jij ja zegt, delen we je naam, cv en contactgegevens. Zo blijft je huidige werkgever buiten beeld en blijft het gesprek professioneel.", 'help' => 'Een lege regel begint een nieuwe alinea.' ),
+		'varianten'    => array(
+			array(
+				'name'        => 'foto-tekst',
+				'title'       => 'Foto en tekst',
+				'description' => 'Foto links, tekst rechts.',
+				'icon'        => 'align-pull-left',
+				'attributes'  => array( 'foto_rechts' => false ),
+				'isDefault'   => true,
+			),
+			array(
+				'name'        => 'tekst-foto',
+				'title'       => 'Tekst en foto',
+				'description' => 'Tekst links, foto rechts.',
+				'icon'        => 'align-pull-right',
+				'attributes'  => array( 'foto_rechts' => true ),
+			),
 		),
-		'render'       => function ( $a ) {
-			$id = deedni_uid( 'h-tb' );
-			$h  = '<section class="pg-sec' . deedni_achtergrond_klasse( $a ) . '"' . deedni_anker_attr( $a ) . ' aria-labelledby="' . $id . '"><div class="wrap pg-tb' . ( $a['foto_rechts'] ? ' pg-tb--rechts' : '' ) . '">';
-			$h .= ! empty( $a['foto']['url'] ) ? '<div class="pg-foto pg-foto--groot">' . deedni_beeld( $a['foto'], array( 'alt' => '' ) ) . '</div>' : '';
-			$h .= '<div class="pg-tb-tekst"><h2 id="' . $id . '" class="pg-h2">' . deedni_tekst( $a['kop'] ) . '</h2>' . deedni_alineas( $a['tekst'], 'pg-groot' ) . '</div>';
-			return $h . '</div></section>';
-		},
+		'velden'       => array(
+			'foto'         => array( 'type' => 'image', 'label' => 'Foto', 'standaard' => deedni_img( 'kennismaking-gesprek.webp', 'Een kandidaat geeft lachend een hand aan twee mensen van een bedrijf tijdens een kennismakingsgesprek' ), 'help' => 'Vul bij de afbeelding een beschrijving in (wat staat erop). Liggende foto\'s van minstens 1200 pixels breed werken het best.' ),
+			'foto_rechts'  => array( 'type' => 'toggle', 'label' => 'Foto rechts', 'standaard' => false, 'help' => 'Uit: foto links, tekst rechts. Aan: tekst links, foto rechts.' ),
+			'foto_vorm'    => array(
+				'type'      => 'keuze',
+				'label'     => 'Vorm van de foto',
+				'opties'    => array(
+					'liggend'  => 'Liggend (4:3)',
+					'breed'    => 'Breed (16:10)',
+					'vierkant' => 'Vierkant',
+					'staand'   => 'Staand (4:5)',
+				),
+				'standaard' => 'liggend',
+			),
+			'label'        => array( 'type' => 'text', 'label' => 'Label boven de kop (optioneel)', 'standaard' => '' ),
+			'kop'          => array( 'type' => 'text', 'label' => 'Kop', 'standaard' => 'Waarom deedni bestaat', 'help' => 'Woorden tussen *sterretjes* worden grijs.' ),
+			'tekst'        => array( 'type' => 'textarea', 'label' => 'Tekst', 'standaard' => "Op een vacaturesite solliciteer je en hoop je op antwoord. Via een bureau weet je zelden wat er over je wordt gezegd. Bij deedni maak je een anoniem profiel en reageren bedrijven op jou, met functie en salaris.\n\nPas als jij ja zegt, delen we je naam, cv en contactgegevens. Zo blijft je huidige werkgever buiten beeld en blijft het gesprek professioneel.", 'help' => 'Een lege regel begint een nieuwe alinea.' ),
+			'knop'         => array( 'type' => 'text', 'label' => 'Knop (optioneel)', 'standaard' => '', 'help' => 'Leeg laten voor geen knop.' ),
+			'knop_link'    => array( 'type' => 'link', 'label' => 'Link van de knop', 'standaard' => 'pagina:registreren' ),
+		),
+		'render'       => 'deedni_render_tekst_beeld',
 	)
 );
+
+/** Blok Tekst met foto (ook gebruikt op de homepage en de landingspagina). */
+function deedni_render_tekst_beeld( $a ) {
+	$a      = wp_parse_args( $a, array( 'label' => '', 'knop' => '', 'knop_link' => '', 'foto_vorm' => 'liggend', 'foto_rechts' => false ) );
+	$id     = deedni_uid( 'h-tb' );
+	$vorm   = in_array( $a['foto_vorm'], array( 'liggend', 'breed', 'vierkant', 'staand' ), true ) ? $a['foto_vorm'] : 'liggend';
+	$foto   = ! empty( $a['foto']['url'] ) ? '<div class="pg-foto pg-foto--groot pg-foto--' . $vorm . '">' . deedni_beeld( $a['foto'], array( 'loading' => 'lazy' ) ) . '</div>' : '';
+	$h      = '<section class="pg-sec' . deedni_achtergrond_klasse( $a ) . '"' . deedni_anker_attr( $a ) . ' aria-labelledby="' . $id . '"><div class="wrap pg-tb' . ( $a['foto_rechts'] ? ' pg-tb--rechts' : '' ) . ( $foto ? '' : ' pg-tb--zonder-foto' ) . '">';
+	$h     .= $foto;
+	$h     .= '<div class="pg-tb-tekst">' . deedni_eyebrow( $a['label'] ) . '<h2 id="' . $id . '" class="pg-h2">' . deedni_tekst( $a['kop'] ) . '</h2>' . deedni_alineas( $a['tekst'], 'pg-groot' );
+	if ( '' !== trim( (string) $a['knop'] ) ) {
+		$h .= '<p class="pg-tb-knop">' . deedni_cta( $a['knop'], deedni_link( $a['knop_link'] ), 'arrow' ) . '</p>';
+	}
+	return $h . '</div></div></section>';
+}
 
 deedni_blok(
 	'punten',
@@ -741,6 +782,15 @@ function deedni_pagina_inhoud( $key ) {
 						array( 'titel' => 'Ontvang aanbiedingen', 'tekst' => 'Bedrijven die bij je passen sturen een aanbod met functie, salaris en een persoonlijk bericht.' ),
 						array( 'titel' => 'Kies zelf', 'tekst' => 'Zeg ja, nee of ja-maar. Pas na jouw ja zien ze wie je bent.' ),
 					) ) ),
+					$b( 'deedni/tekst-beeld', array(
+						'foto'        => deedni_img( 'kandidaat-telefoon-stad.webp', 'Een vrouw leest \'s avonds in een winkelstraat een bericht op haar telefoon' ),
+						'foto_rechts' => true,
+						'label'       => 'Onderweg',
+						'kop'         => 'Een aanbod lezen, *waar je ook bent.*',
+						'tekst'       => "Je krijgt een bericht zodra een bedrijf je een aanbod stuurt. Functie, salaris en een persoonlijke toelichting staan er meteen bij.\n\nReageren doe je op je telefoon, in een paar tikken. Zonder brief en zonder cv uploaden.",
+						'knop'        => 'Maak je profiel',
+						'knop_link'   => 'pagina:registreren',
+					) ),
 					$b( 'deedni/inhoud-index' ),
 					$b( 'deedni/vragen', array( 'schema' => true ) ),
 					$b( 'deedni/meer-lezen' ),

@@ -43,14 +43,98 @@ function deedni_create_pages() {
 
 /** De blokken van de homepage, in de volgorde van het ontwerp. */
 function deedni_home_inhoud() {
-	$blokken = array( 'welkom', 'hero', 'grote-foto', 'band', 'kandidaten-boog', 'profielen', 'zo-werkt-het', 'tijdlijn', 'snel-zoeken', 'cijfers', 'verschil', 'quotes', 'privacy', 'prijzen', 'vragen', 'slot' );
+	$blokken = array( 'welkom', 'hero', 'grote-foto', 'band', 'kandidaten-boog', 'profielen', 'foto:kandidaat', 'zo-werkt-het', 'tijdlijn', 'snel-zoeken', 'foto:werkgever', 'cijfers', 'verschil', 'quotes', 'privacy', 'prijzen', 'vragen', 'slot' );
+	$fotos   = deedni_home_fotoblokken();
 	$out     = array();
 	foreach ( $blokken as $b ) {
-		if ( isset( deedni_blok_defs()[ $b ] ) ) {
+		if ( 0 === strpos( $b, 'foto:' ) ) {
+			$out[] = deedni_blok_inhoud( 'deedni/tekst-beeld', $fotos[ substr( $b, 5 ) ] );
+		} elseif ( isset( deedni_blok_defs()[ $b ] ) ) {
 			$out[] = deedni_blok_inhoud( 'deedni/' . $b );
 		}
 	}
 	return implode( "\n\n", $out );
+}
+
+/** De twee blokken Tekst met foto op de homepage: één voor werkzoekenden, één voor werkgevers. */
+function deedni_home_fotoblokken() {
+	return array(
+		'kandidaat' => array(
+			'foto'      => deedni_img( 'kandidaat-telefoon.webp', 'Een jonge man in een geruit overhemd kijkt lachend naar zijn telefoon' ),
+			'label'     => 'Voor werkzoekenden',
+			'kop'       => 'Het aanbod komt *naar jou toe.*',
+			'tekst'     => "Je maakt één keer een anoniem profiel. Daarna sturen bedrijven je een aanbod met functie en salaris, gewoon op je telefoon. Jij zegt ja, nee of ja-maar.\n\nGeen brieven en geen eindeloze vacaturelijsten. Je huidige werkgever kijkt niet mee.",
+			'knop'      => 'Maak je profiel',
+			'knop_link' => 'pagina:registreren',
+		),
+		'werkgever' => array(
+			'foto'        => deedni_img( 'werkgever-handdruk.webp', 'Een werkgever en een nieuwe collega geven elkaar een hand in een licht kantoor' ),
+			'foto_rechts' => true,
+			'achtergrond' => 'zacht',
+			'label'       => 'Voor werkgevers',
+			'kop'         => 'Kies zelf je *nieuwe collega.*',
+			'tekst'       => "Zoek op ervaring, vaardigheden en regio en stuur een aanbod naar wie past. Zegt de kandidaat ja, dan zien jullie elkaar en plan je het eerste gesprek.\n\nGeen stapels brieven en geen bureau ertussen. Je betaalt per contact, of pas als je iemand aanneemt.",
+			'knop'        => 'Bekijk kandidaten',
+			'knop_link'   => 'pagina:zoeken',
+		),
+	);
+}
+
+/**
+ * Update 3.3: de twee fotoblokken op een bestaande homepage zetten, één keer per site.
+ * Na het blok Voorbeeldprofielen (werkzoekenden) en na Snel kandidaten zoeken (werkgevers).
+ * Staat zo'n blok er niet, dan komt de foto vóór het blok Veelgestelde vragen, of anders onderaan.
+ * Staat er al een blok Tekst met foto op de homepage, dan gebeurt er niets. De oude versie blijft als revisie bewaard.
+ */
+function deedni_installeer_fotoblokken_33() {
+	if ( get_option( 'deedni_fotoblokken_33' ) ) {
+		return;
+	}
+	update_option( 'deedni_fotoblokken_33', 1, false );
+	$front = 'page' === get_option( 'show_on_front' ) ? (int) get_option( 'page_on_front' ) : 0;
+	if ( ! $front || ! get_post_status( $front ) ) {
+		return;
+	}
+	$inhoud = (string) get_post_field( 'post_content', $front );
+	// Alleen een homepage van deedni (met deedni-blokken), en niet als er al een fotoblok op staat.
+	if ( false === strpos( $inhoud, '<!-- wp:deedni/' ) || has_block( 'deedni/tekst-beeld', $inhoud ) ) {
+		return;
+	}
+	$blokken = parse_blocks( $inhoud );
+	$fotos   = deedni_home_fotoblokken();
+	$plekken = array(
+		'kandidaat' => 'deedni/profielen',
+		'werkgever' => 'deedni/snel-zoeken',
+	);
+	foreach ( $plekken as $wie => $na ) {
+		$nieuw = array(
+			'blockName'    => 'deedni/tekst-beeld',
+			'attrs'        => $fotos[ $wie ],
+			'innerBlocks'  => array(),
+			'innerHTML'    => '',
+			'innerContent' => array(),
+		);
+		$plek = null;
+		foreach ( $blokken as $i => $blok ) {
+			if ( $na === $blok['blockName'] ) {
+				$plek = $i + 1;
+				break;
+			}
+		}
+		if ( null === $plek ) {
+			foreach ( $blokken as $i => $blok ) {
+				if ( 'deedni/vragen' === $blok['blockName'] ) {
+					$plek = $i;
+					break;
+				}
+			}
+		}
+		if ( null === $plek ) {
+			$plek = count( $blokken );
+		}
+		array_splice( $blokken, $plek, 0, array( $nieuw ) );
+	}
+	wp_update_post( array( 'ID' => $front, 'post_content' => serialize_blocks( $blokken ) ) );
 }
 
 /**

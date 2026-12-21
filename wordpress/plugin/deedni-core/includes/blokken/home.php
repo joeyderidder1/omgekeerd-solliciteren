@@ -197,7 +197,7 @@ deedni_blok(
 	'band',
 	array(
 		'titel'        => 'Homepage: lopende band',
-		'beschrijving' => 'Grote woorden die van rechts naar links lopen, met een pauzeknop.',
+		'beschrijving' => 'Grote woorden die van rechts naar links lopen, met een rond pauzeknopje.',
 		'icoon'        => 'leftright',
 		'stijl'        => 'deedni-home',
 		'script'       => 'deedni-home',
@@ -225,7 +225,7 @@ deedni_blok(
 			if ( ! $li ) {
 				return '';
 			}
-			return '<section class="band-run" aria-label="' . esc_attr( $a['label'] ) . '"><div class="run"><ul>' . $li . '</ul><ul aria-hidden="true">' . $li . '</ul></div><button type="button" class="pause" aria-pressed="false" data-band-pauze>Pauzeer</button></section>';
+			return '<section class="band-run" aria-label="' . esc_attr( $a['label'] ) . '"><div class="run"><ul>' . $li . '</ul><ul aria-hidden="true">' . $li . '</ul></div>' . deedni_pauzeknop( 'pause', 'data-band-pauze', 'de lopende band' ) . '</section>';
 		},
 	)
 );
@@ -364,7 +364,7 @@ function deedni_render_zo_werkt_het( $a ) {
 	$h  = '<section class="how"' . deedni_anker_attr( $a ) . ' aria-labelledby="' . $id . '" data-how-stappen="' . esc_attr( wp_json_encode( $data ) ) . '" data-how-duur="' . (int) max( 2, $a['seconden'] ) * 1000 . '" data-how-start="' . $start . '"><div class="wrap">';
 	$h .= '<div class="sec-head"><h2 id="' . $id . '" class="big-h">' . deedni_tekst( $a['kop'] ) . '</h2><div class="row">';
 	$h .= '<div class="seg" role="group" aria-label="Bekijk de stappen als"><button type="button" aria-pressed="' . ( 'k' === $start ? 'true' : 'false' ) . '" data-how="k">' . esc_html( $a['label_k'] ) . '</button><button type="button" aria-pressed="' . ( 'w' === $start ? 'true' : 'false' ) . '" data-how="w">' . esc_html( $a['label_w'] ) . '</button></div>';
-	$h .= '<button type="button" class="link-btn how-pauze" data-how-pauze aria-pressed="false">Pauzeer de animatie</button></div></div>';
+	$h .= deedni_pauzeknop( 'how-pauze', 'data-how-pauze' ) . '</div></div>';
 	$h .= '<div class="how-grid"><ol class="steps-list" data-how-lijst>';
 	// Zonder JavaScript: de stappen als gewone lijst.
 	foreach ( $data[ $start ] as $i => $s ) {

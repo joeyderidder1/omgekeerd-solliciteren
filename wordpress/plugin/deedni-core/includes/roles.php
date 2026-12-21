@@ -32,6 +32,7 @@ add_action(
 		deedni_migreer_v1();
 		deedni_installeer_menus();
 		deedni_installeer_homepage();
+		deedni_installeer_fotoblokken_33();
 		update_option( 'deedni_db_version', DEEDNI_VERSION );
 		flush_rewrite_rules( false );
 	},
