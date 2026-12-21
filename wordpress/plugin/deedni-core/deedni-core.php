@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       deedni Core
  * Description:       Het platform achter deedni: rollen (kandidaat en werkgever), inloggen, anonieme profielen, zoeken met matchpercentage, aanbiedingen met "Ja, maar..." en alle deedni-blokken voor de pagina's.
- * Version:           3.2.0
+ * Version:           3.3.0
  * Requires at least: 6.6
  * Requires PHP:      8.0
  * Author:            deedni
@@ -12,7 +12,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'DEEDNI_VERSION', '3.2.0' );
+define( 'DEEDNI_VERSION', '3.3.0' );
 define( 'DEEDNI_FILE', __FILE__ );
 define( 'DEEDNI_DIR', plugin_dir_path( __FILE__ ) );
 define( 'DEEDNI_URL', plugin_dir_url( __FILE__ ) );
@@ -63,6 +63,7 @@ function deedni_activate() {
 	deedni_installeer_menus();
 	deedni_installeer_paginas_31();
 	deedni_installeer_homepage();
+	deedni_installeer_fotoblokken_33();
 	deedni_aanmeldingen_installeer();
 	update_option( 'deedni_db_version', DEEDNI_VERSION );
 	flush_rewrite_rules();

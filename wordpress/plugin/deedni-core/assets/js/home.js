@@ -120,12 +120,20 @@
     });
   });
 
+  /* Rond pauzeknopje: pauze-icoon tijdens de animatie, play-icoon als hij stilstaat. De naam wisselt mee. */
+  function pauzeKnop(knop, gepauzeerd) {
+    var label = knop.getAttribute(gepauzeerd ? 'data-label-speel' : 'data-label-pauze') || '';
+    knop.setAttribute('data-staat', gepauzeerd ? 'gepauzeerd' : 'speelt');
+    knop.setAttribute('aria-label', label);
+    knop.setAttribute('title', label);
+  }
+
   /* 6. Lopende band pauzeren */
   $$('[data-band-pauze]').forEach(function (bp) {
     var band = bp.closest('.band-run');
     bp.addEventListener('click', function () {
       var p = !band.classList.contains('is-paused'); band.classList.toggle('is-paused', p);
-      bp.setAttribute('aria-pressed', String(p)); bp.textContent = p ? 'Speel af' : 'Pauzeer';
+      pauzeKnop(bp, p);
     });
   });
 
@@ -175,7 +183,7 @@
     if (hp) {
       hp.addEventListener('click', function () {
         gepauzeerd = !gepauzeerd; how.classList.toggle('is-paused', gepauzeerd);
-        hp.setAttribute('aria-pressed', String(gepauzeerd)); hp.textContent = gepauzeerd ? 'Speel de animatie af' : 'Pauzeer de animatie';
+        pauzeKnop(hp, gepauzeerd);
         start();
       });
       if (minder) { how.classList.add('is-paused'); hp.hidden = true; }
