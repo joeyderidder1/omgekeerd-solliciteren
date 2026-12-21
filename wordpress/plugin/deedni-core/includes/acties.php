@@ -468,6 +468,9 @@ function deedni_handle_profiel() {
 	}
 
 	$naar = sanitize_key( deedni_post( 'naar' ) );
+	if ( ! $naar && 'gepubliceerd' === $melding ) {
+		$naar = 'controleren'; // na publiceren eindig je bij de laatste stap, onder het blok "Je profiel staat online"
+	}
 	$url  = deedni_page_url( 'profiel' ) . ( $naar ? '#' . $naar : '' );
 	deedni_klaar( $url, $melding );
 }

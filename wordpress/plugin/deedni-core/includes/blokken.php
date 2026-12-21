@@ -366,6 +366,8 @@ function deedni_beeld( $img, $attrs = array() ) {
 			$attrs
 		);
 	}
+	// Breedte en hoogte erbij, zodat de pagina niet verspringt als het plaatje binnenkomt.
+	$attrs = array_merge( deedni_img_maten( $img['url'] ), $attrs );
 	$extra = '';
 	foreach ( $attrs as $k => $v ) {
 		$extra .= ' ' . $k . '="' . esc_attr( $v ) . '"';

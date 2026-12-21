@@ -307,6 +307,28 @@
         ta.value = l.join('\n'); inp2.value = ''; gewijzigd = true; teken(); inp2.focus();
       };
       $('[data-blok-plus]', form).addEventListener('click', voeg);
+      /* Tesler: de app draagt het werk. Staat je huidige werkgever (stap 1) nog niet op de lijst, dan staat
+         hij hier als voorstel klaar: één klik en hij staat erop. Je hoeft hem niet zelf over te typen. */
+      var hw = $('#p-huidige_werkgever', form), voorstel = document.createElement('p');
+      voorstel.className = 'blok-voorstel'; voorstel.hidden = true;
+      add.insertAdjacentElement('afterend', voorstel);
+      var toonVoorstel = function () {
+        var naam = hw ? hw.value.trim() : '';
+        var al = lijst().some(function (x) { return x.toLowerCase() === naam.toLowerCase(); });
+        voorstel.hidden = !naam || al;
+        if (voorstel.hidden) return;
+        voorstel.innerHTML = '';
+        var b = document.createElement('button');
+        b.type = 'button'; b.className = 'btn btn--ghost btn--small';
+        b.textContent = 'Zet ' + naam + ' erop';
+        b.addEventListener('click', function () {
+          var l = lijst(); l.push(naam); ta.value = l.join('\n'); gewijzigd = true; teken(); inp2.focus();
+        });
+        voorstel.appendChild(document.createTextNode('Je huidige werkgever staat er nog niet op. '));
+        voorstel.appendChild(b);
+      };
+      if (hw) hw.addEventListener('input', toonVoorstel);
+      var tekenOud = teken; teken = function () { tekenOud(); toonVoorstel(); };
       inp2.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); voeg(); } });
       teken();
     }
@@ -334,6 +356,19 @@
       Array.prototype.slice.call(res.children).forEach(function (c) { if (c !== kop && !c.classList.contains('active-filters')) res.removeChild(c); });
       res.insertAdjacentHTML('beforeend', h);
       res.setAttribute('aria-busy', 'true');
+    }
+    /* Error state: lukt laden niet (geen verbinding, te traag), dan geen eeuwige skeletons of een lege lijst,
+       maar zeggen wat er misging, met een knop om het opnieuw te proberen. */
+    function zoekFout(adres) {
+      var res = $('[data-zoek-resultaten]', root); if (!res) return;
+      var kop = $('.result-head', res);
+      Array.prototype.slice.call(res.children).forEach(function (c) { if (c !== kop && !c.classList.contains('active-filters')) res.removeChild(c); });
+      var box = document.createElement('div');
+      box.className = 'card zoek-fout';
+      box.setAttribute('role', 'alert');
+      box.innerHTML = '<p><strong>De kandidaten konden niet worden geladen.</strong> Controleer je verbinding en probeer het opnieuw. Je filters blijven staan.</p><div><button type="button" class="btn btn--ghost" data-opnieuw>Opnieuw proberen</button></div>';
+      res.appendChild(box);
+      $('[data-opnieuw]', box).addEventListener('click', function () { laad(adres); });
     }
     /* Resultaten in de pagina zetten, met een zachte overgang waar de browser dat kan. */
     function plaats(html, adres) {
@@ -364,11 +399,12 @@
         root.classList.add('is-laden');
         sk = setTimeout(function () { if (mijn === nr) skelet(); }, 180);
       }
-      fetch(adres, { credentials: 'same-origin' }).then(function (r) { return r.text(); }).then(function (html) {
+      var ophalen = (window.deedni && deedni.haal) ? deedni.haal : function (u, o) { return fetch(u, o); };
+      ophalen(adres, { credentials: 'same-origin' }, 15000).then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); }).then(function (html) {
         cache[adres] = html;
         if (mijn !== nr || html === bewaard) return;
         plaats(html, adres);
-      }).catch(function () { if (!bewaard) location.href = adres; }).finally(function () {
+      }).catch(function () { if (!bewaard && mijn === nr) zoekFout(adres); }).finally(function () {
         clearTimeout(sk);
         if (mijn === nr) { root.classList.remove('is-laden'); var r = $('[data-zoek-resultaten]', root); if (r) r.removeAttribute('aria-busy'); }
       });

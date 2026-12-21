@@ -1,4 +1,4 @@
-# UI-details en typografie (plugin 2.5.0, thema 2.2.0)
+# UI-details, typografie, design-hacks en design-wetten (plugin 2.5.0 en 3.4.0, thema 2.2.0)
 
 Twee lijstjes met tips ("20 UI tips" en "10 typography hacks"), per punt beoordeeld voor deedni. Veel tips komen uit apps voor iPhone en Android. Op een WordPress-site werkt een deel daarvan niet, of het levert te weinig op. **Ja** = gebouwd, **deels** = de webversie of een kleinere versie gebouwd, **nee** = bewust niet gedaan.
 
@@ -59,3 +59,66 @@ In een lokale WordPress (6.7, SQLite) met Chromium, op een computer (1280 pixels
 - De viewport-tag heeft `viewport-fit=cover`.
 
 Pre-rendering is niet getest, want daarvoor is WordPress 6.8 nodig. Zonder WordPress 6.8 gebeurt er niets.
+
+---
+
+# Design-hacks en design-wetten (plugin 3.4.0)
+
+Nog twee lijstjes, van Charles Liu: "10 Niche Design Hacks (Part 2)" en "20 Design Laws". Ook deze zijn per punt beoordeeld voor deedni, met de nadruk op de flows van kandidaten en werkgevers: de profielwizard, *Aanbod sturen*, de vooraanmelding en het overzicht. **Ja** = gebouwd, **deels** = een deel gebouwd of het bestond al grotendeels, **bestond al** = er hoefde niets te gebeuren, **nee** = bewust niet gedaan.
+
+Ook hier: alles werkt zonder JavaScript zoals voorheen, "minder beweging" wordt gerespecteerd, en de knopstijl en de bewerkbaarheid van de blokken zijn niet veranderd. Het thema is niet aangepast.
+
+## 10 design-hacks
+
+| # | Hack | Oordeel | Wat het nu doet, of waarom niet |
+|---|------|---------|---------------------------------|
+| 1 | Disable on submit | Ja | Zolang een formulier verstuurd wordt, is de knop uitgeschakeld en staat er *Versturen…*, *Opslaan…*, *Publiceren…* of *Inloggen…* op. De knop houdt zijn kleur, vorm en breedte. Dubbel versturen kon al niet (de eenmalige sleutel uit 2.5.0); nu zie je ook dat er iets gebeurt. Komt er na 20 seconden nog niets, dan kun je opnieuw drukken, met dezelfde sleutel, dus het gebeurt nooit twee keer. |
+| 2 | Grotere hit areas | Bestond al | Gedaan in 2.5.0 (*hit slop*, tip 13 hierboven): kleine knoppen hebben een onzichtbaar tikvlak van minstens 44 pixels. Het ronde pauzeknopje uit 3.3.0 heeft er ook een. |
+| 3 | Geen theme flash | Deels | deedni heeft geen donkere modus, dus een verkeerd thema kan niet flitsen. Wel had deedni dezelfde soort flits: het script dat de pagina zijn vorm geeft, staat onderaan. Daardoor zag je in *Mijn profiel* heel even alle vijf stappen onder elkaar voordat er één overbleef, en sprong tekst die in beeld schuift eerst even zichtbaar. Nu zet één regel script bovenin de pagina dat meteen goed, nog voordat er iets getekend wordt. |
+| 4 | Image aspect ratios | Ja | Foto's uit de mediabibliotheek hadden al een breedte en hoogte. De standaardfoto's die in de plugin zitten nu ook, en alle foto's krijgen `height: auto`, zodat ze nooit uitgerekt worden. De fotovakken op de homepage en pagina's hadden al een vaste verhouding. De pagina verspringt dus niet meer als een foto binnenkomt. |
+| 5 | Enter om te versturen | Bestond al | Alle velden staan in een echt formulier, dus Enter verstuurt. Waar Enter iets anders moet doen, doet het dat al: in de blokkeerlijst voegt Enter een bedrijf toe, in *Snel naar* opent Enter de gekozen pagina. |
+| 6 | Scroll margin | Ja | Er was al een vaste ruimte van 88 pixels, maar die klopte niet als je ingelogd bent (de zwarte WordPress-balk komt erbij) of als de kop op de telefoon hoger is. Nu meet de site de echte hoogte van de kop. Een link naar `#vooraanmelden` of naar een kop in een lange pagina landt dus altijd net onder de kop. Bij "minder beweging" springt de pagina in plaats van te scrollen. |
+| 7 | Valideren bij blur | Ja | In de vooraanmelding, inloggen, account maken, het contactformulier, *Aanbod sturen*, *Ja, maar…* en de profielwizard krijg je een melding als je een veld verlaat (bijvoorbeeld "Dit lijkt geen e-mailadres") of als je op versturen drukt, niet tijdens het typen. Staat er een melding, dan verdwijnt die zodra het klopt. De melding staat direct onder het veld. Typ je `www.bedrijf.nl` in een linkveld, dan zet deedni er zelf `https://` voor. In de profielwizard springt de site naar de stap waar iets niet klopt; eerder weigerde de browser stilletjes op te slaan als de fout in een verborgen stap zat. De server controleert alles nog steeds zelf. |
+| 8 | Error states | Ja | Een verzoek kan niet meer eeuwig blijven hangen. Zoeken naar kandidaten stopt na 15 seconden en zegt dan: "De kandidaten konden niet worden geladen", met *Opnieuw proberen* (je filters blijven staan), in plaats van grijze kaarten die blijven staan. Lukt een formulier in een pop-up niet, dan zegt de melding dat wat je invulde er nog staat. Is een actie gelukt maar kon de pagina niet worden bijgewerkt, dan zegt een melding dat, met *Pagina verversen*. |
+| 9 | Toasts pauzeren bij hover | Deels | Pauzeren met de muis erop of met de toetsenbordfocus erin bestond al (2.5.0). Nieuw: de tijd loopt ook niet door als het tabblad verborgen is. Kom je terug, dan staat de melding er nog en loopt de rest van de tijd verder. |
+| 10 | Open Graph-afbeelding | Ja | Deel je een link naar deedni (WhatsApp, LinkedIn, Slack, mail), dan verschijnt er een voorbeeld met titel, tekst en een afbeelding van 1200 bij 630 pixels: "Bedrijven komen naar jou." met een voorbeeldkaart. Een blogbericht met een uitgelichte afbeelding gebruikt die afbeelding. Kandidaatprofielen tonen alleen hun code en een algemene tekst, nooit iets uit het profiel. Gebruik je later Yoast, Rank Math of een andere SEO-plugin, dan laat deedni het aan die plugin over, zodat er niets dubbel staat. Tip: vul bij **Instellingen > Algemeen** een *Ondertitel* in, dan wordt dat de tekst onder de titel. |
+
+## 20 design-wetten
+
+| # | Wet | Oordeel | Wat het nu doet, of waarom niet |
+|---|-----|---------|---------------------------------|
+| 1 | Aesthetic-usability effect | Bestond al | Daar ging een groot deel van de eerdere rondes over (huisstijl, typografie, overgangen). Geen apart werk nodig. |
+| 2 | Law of proximity | Ja | Foutmeldingen staan nu direct onder het veld waar ze over gaan. In pop-ups als *Aanbod sturen* stonden ze eerst alleen bovenin. |
+| 3 | Von Restorff effect | Bestond al | Elk scherm heeft één opvallende blauwe hoofdknop (*Verstuur aanbod*, *Profiel publiceren*, *Opslaan, volgende*), de rest is rustig. Het salaris valt op met de gele markering. Meer opvallende dingen maken het effect juist kleiner. |
+| 4 | Zeigarnik effect | Ja | Bovenaan de profielwizard staat nu hoe compleet je profiel is en wat er nog openstaat, met een link naar het eerstvolgende punt. Een onaf profiel blijft zo in je hoofd zitten. Op het overzicht van kandidaten stond het percentage al. |
+| 5 | Tesler's law | Ja | De app draagt nu meer werk. Heb je in stap 1 je huidige werkgever ingevuld en staat die nog niet op je blokkeerlijst, dan staat hij daar als voorstel klaar: één klik en hij staat erop. Linkvelden vullen zelf `https://` aan. Al bestaand: het salaris in *Aanbod sturen* is vooraf ingevuld vanuit de wens van de kandidaat, de standplaats uit je bedrijfsprofiel, en de regio volgt de provincie. |
+| 6 | Law of Prägnanz | Bestond al | Kaarten, ronde labels en eenvoudige vormen. Niets aan veranderd. |
+| 7 | Serial position effect | Bestond al | De belangrijkste knop staat steeds als laatste, rechts onderaan (versturen, volgende stap), en de eerste stap is je functie. In *Snel naar* staat Uitloggen bewust als laatste, zodat Enter nooit per ongeluk uitlogt. |
+| 8 | Progressive disclosure | Bestond al | Werkervaring en projecten zijn inklapbaar, filters staan op de telefoon achter *Toon filters*, vaardigheden tonen eerst wat bij je vakgebied past (*Toon alle*), en het hele profiel zie je pas na een ja. |
+| 9 | Law of common region | Bestond al | Bij elkaar horende velden staan in één kaart, en per veld zegt een label wie het ziet (*Iedereen*, *Na jouw ja*). |
+| 10 | Goal-gradient effect | Ja | Zie Zeigarnik: de balk bovenin de wizard laat zien hoe dichtbij klaar is, en bij één punt te gaan staat er "Bijna klaar: nog één punt". De knoppen zeggen al wat de volgende stap is (*Opslaan, volgende: werkervaring*). |
+| 11 | Law of similarity | Bestond al | Dezelfde knoppen, labels en kaarten betekenen overal hetzelfde. Nieuwe onderdelen (voorstel, foutmelding, voortgang) gebruiken de bestaande stijlen. |
+| 12 | Recognition over recall | Bestond al | Je kiest je functie en vaardigheden uit een lijst in plaats van ze te typen, *Snel naar* toont alle pagina's, filters tonen hoeveel kandidaten er bij elke keuze zijn. Het nieuwe blokkeerlijst-voorstel past hier ook bij. |
+| 13 | Pareto principle | Deels | Gebruikt als keuzeregel voor deze ronde: het werk zit in de vier flows die het meest gebruikt worden (profiel, aanbod, vooraanmelding, zoeken). Bijvoorbeeld wp-admin is niet aangepast. |
+| 14 | Occam's razor | Deels | Ook een keuzeregel: één scroll-ruimte op de hele pagina in plaats van een regel per element, één validatie voor alle formulieren in plaats van per formulier, en het voorstel op de blokkeerlijst is een knop in plaats van automatisch toevoegen (dan blijft het jouw keuze). |
+| 15 | Parkinson's law | Nee | De vooraanmelding is al zo kort mogelijk (naam, e-mail, vinkje) en de wizard vult veel vooraf in. Een tijdsindicatie als "duurt 5 minuten" kun je zelf in de inleiding van stap 1 zetten (blok *Mijn profiel*), maar het eerlijke getal weten we pas na echte tests. |
+| 16 | Uniform connectedness | Bestond al | De stappenbalk van de wizard verbindt de stappen met een lijn, en wat bij een aanbod hoort staat in één kader. |
+| 17 | Paradox of the active user | Bestond al | Geen handleiding of rondleiding: uitleg staat bij het veld zelf (hints, *wie ziet dit*), en het live voorbeeld rechts laat zien wat een bedrijf ziet terwijl je typt. Een rondleiding toevoegen zou het juist zwaarder maken. |
+| 18 | Cognitive load | Deels | De wizard toont één stap tegelijk. Nieuw: fouten pas als je een veld verlaat, niet tijdens het typen, en zonder dat je zelf `https://` hoeft te onthouden. |
+| 19 | Default effect | Bestond al | *Aanbod sturen* staat al vooraf ingevuld (functie, salaris vanaf de wens van de kandidaat, 36 tot 40 uur, standplaats), en de vooraanmelding kiest de doelgroep vanuit de link (`?voor=werkgever`). Bewust niet: privacy-instellingen standaard "open" zetten. Daar is de standaard juist zo besloten mogelijk. |
+| 20 | Peak-end rule | Ja | Het moment dat je profiel online gaat, was een gewone groene melding terwijl je terugkwam op stap 1. Nu eindig je bij de laatste stap, onder een duidelijk blok "Je profiel staat online" met wat er nu gebeurt (bedrijven kunnen je vinden, je krijgt een mail bij een aanbod) en knoppen naar je overzicht en je publieke profiel. Voor werkgevers bestond zo'n afsluiting al (*Aanbod verstuurd*), net als voor de vooraanmelding. |
+
+## Getest (3.4.0)
+
+WordPress zelf kon in deze omgeving niet worden gedownload, dus de scripts en de opmaak zijn getest op een testpagina met dezelfde opbouw, in Chromium:
+
+- Een veld verlaten zonder te typen geeft geen melding; tijdens het typen ook niet. Een fout e-mailadres geeft bij het verlaten "Dit lijkt geen e-mailadres", en de melding verdwijnt meteen als het klopt.
+- Versturen met lege velden toont de meldingen onder de velden en zet de cursor in het eerste foute veld. Het formulier wordt dan niet verstuurd.
+- Bij versturen staat er *Versturen…* op de knop (uitgeschakeld), en na het antwoord in een pop-up komt het oude label terug.
+- Een ongeldige link in een verborgen stap van de wizard opent die stap en zet de cursor in het veld. `www.bedrijf.nl/werk` wordt `https://www.bedrijf.nl/werk`.
+- Het voorstel op de blokkeerlijst zet de huidige werkgever erop en verdwijnt dan.
+- Een melding blijft staan zolang het tabblad verborgen is, en verdwijnt daarna na de resterende tijd.
+- Een mislukte zoekopdracht toont de foutmelding met *Opnieuw proberen*.
+- De Open Graph-tags en de afmetingen van de plaatjes zijn met PHP gecontroleerd, en alle PHP-bestanden zijn zonder fouten.
+
+Nog te doen op de echte site: na de update een link naar deedni in WhatsApp of LinkedIn plakken en kijken of het voorbeeld verschijnt (LinkedIn heeft daar de [Post Inspector](https://www.linkedin.com/post-inspector/) voor), en de profielwizard één keer doorlopen tot en met publiceren.

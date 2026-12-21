@@ -13,7 +13,14 @@
    - Elk formulier krijgt een eenmalige sleutel mee (_deedni_sleutel), zodat dubbel versturen nooit dubbel uitvoert.
    - Bewaren reageert meteen (optimistic update) en "Niet meer bewaard" kun je ongedaan maken.
    - Pop-ups op de telefoon (onderaan het scherm) veeg je naar beneden weg.
-   - Overgangen (View Transitions) en animaties staan uit bij "minder beweging". */
+   - Overgangen (View Transitions) en animaties staan uit bij "minder beweging".
+   Design-hacks (versie 3.4):
+   - Verstuurknoppen worden uitgeschakeld en krijgen een ander label zolang het verzoek loopt.
+   - Formulieren met novalidate controleren een veld als je het verlaat (of bij versturen), niet bij elke
+     toets. Staat er een fout, dan verdwijnt die live zodra het klopt.
+   - Een verzoek dat blijft hangen stopt na een tijd en geeft een melding met "Opnieuw proberen".
+   - Meldingen (toasts) pauzeren met de muis erop en als het tabblad verborgen is.
+   - Ankerlinks landen onder de vaste kop: de hoogte van de kop staat in --dn-kop-h. */
 (function () {
   'use strict';
   var minder = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -157,6 +164,10 @@
       toggle.addEventListener('click', function () { zet(toggle.getAttribute('aria-expanded') !== 'true'); });
     }
     header.querySelectorAll('[data-uitklap]').forEach(uitklap);
+    // Hoogte van de vaste kop, voor scroll-padding-top: een kop die naar #anker springt, valt er nooit onder.
+    var kopH = function () { document.documentElement.style.setProperty('--dn-kop-h', header.offsetHeight + 'px'); };
+    kopH();
+    if (window.ResizeObserver) new ResizeObserver(kopH).observe(header); else window.addEventListener('resize', kopH);
     var lijn = function () { header.classList.toggle('is-scrolled', window.scrollY > 8); };
     window.addEventListener('scroll', lijn, { passive: true });
     lijn();
@@ -208,8 +219,22 @@
     (root || document).querySelectorAll('[data-toets]').forEach(function (k) { if (!k.textContent) k.textContent = toetsTekst(k.getAttribute('data-toets')); });
   }
 
-  /* ---------- Korte melding onderin (toast), met "Ongedaan maken" ---------- */
+  /* ---------- Korte melding onderin (toast), met "Ongedaan maken" ----------
+     De tijd loopt niet door zolang de muis erop staat, de focus erin zit of het tabblad verborgen is.
+     Daarna gaat hij verder met de tijd die nog over was (minstens 2 seconden). */
   var regio, laatsteHerstel = null;
+  function toastVast() { return document.hidden || regio.matches(':hover') || regio.contains(document.activeElement); }
+  function toastPauze() {
+    if (regio._start) { regio._rest = Math.max(0, regio._rest - (Date.now() - regio._start)); regio._start = 0; }
+    clearTimeout(regio._t);
+  }
+  function toastVerder() {
+    clearTimeout(regio._t);
+    if (!regio.classList.contains('is-zichtbaar') || toastVast()) return;
+    regio._rest = Math.max(2000, regio._rest);
+    regio._start = Date.now();
+    regio._t = setTimeout(function () { regio._start = 0; regio.classList.remove('is-zichtbaar'); laatsteHerstel = null; }, regio._rest);
+  }
   function alertRegio(tekst, opties) {
     opties = opties || {};
     if (!regio) {
@@ -218,13 +243,11 @@
       regio.setAttribute('role', 'status');
       regio.innerHTML = '<span class="dn-toast-tekst"></span>';
       document.body.appendChild(regio);
-      // Met de muis erop of de focus erin blijft de melding staan.
-      var pauze = function () { clearTimeout(regio._t); };
-      var verder = function () { if (!regio.matches(':hover') && !regio.contains(document.activeElement)) wegNa(regio._duur); };
-      regio.addEventListener('mouseenter', pauze);
-      regio.addEventListener('focusin', pauze);
-      regio.addEventListener('mouseleave', verder);
-      regio.addEventListener('focusout', verder);
+      regio.addEventListener('mouseenter', toastPauze);
+      regio.addEventListener('focusin', toastPauze);
+      regio.addEventListener('mouseleave', function () { setTimeout(toastVerder, 0); });
+      regio.addEventListener('focusout', function () { setTimeout(toastVerder, 0); });
+      document.addEventListener('visibilitychange', function () { if (document.hidden) toastPauze(); else toastVerder(); });
     }
     regio.querySelector('.dn-toast-tekst').textContent = tekst;
     var oud = regio.querySelector('.dn-toast-actie');
@@ -235,18 +258,17 @@
       b.type = 'button';
       b.className = 'dn-toast-actie';
       b.textContent = opties.actie || 'Ongedaan maken';
-      if (fijn.matches) { var k = document.createElement('kbd'); k.className = 'toets'; k.textContent = toetsTekst('z'); b.appendChild(k); }
-      laatsteHerstel = function () { laatsteHerstel = null; b.disabled = true; regio.classList.remove('is-zichtbaar'); opties.herstel(); };
-      b.addEventListener('click', function () { if (laatsteHerstel) laatsteHerstel(); });
+      if (fijn.matches && opties.toets !== false) { var k = document.createElement('kbd'); k.className = 'toets'; k.textContent = toetsTekst('z'); b.appendChild(k); }
+      var fn = function () { laatsteHerstel = null; b.disabled = true; regio.classList.remove('is-zichtbaar'); opties.herstel(); };
+      // Ctrl Z alleen voor echte "ongedaan maken"-acties, niet voor bijvoorbeeld "Opnieuw proberen".
+      if (opties.toets !== false) laatsteHerstel = fn;
+      b.addEventListener('click', fn);
       regio.appendChild(b);
     }
-    regio._duur = opties.herstel ? 7000 : 4000;
+    regio._rest = opties.duur || (opties.herstel ? 7000 : 4000);
+    regio._start = 0;
     regio.classList.add('is-zichtbaar');
-    wegNa(regio._duur);
-  }
-  function wegNa(ms) {
-    clearTimeout(regio._t);
-    regio._t = setTimeout(function () { regio.classList.remove('is-zichtbaar'); laatsteHerstel = null; }, ms);
+    toastVerder();
   }
   function typtInVeld(el) { return el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)); }
   document.addEventListener('keydown', function (e) {
@@ -270,7 +292,11 @@
         e.preventDefault();
         zetKlaar(d, false);
         var f = d.querySelector('form');
-        if (f && f.hasAttribute('data-ajax')) { var box = f.querySelector('[data-fouten]'); if (box) box.hidden = true; }
+        if (f && f.hasAttribute('data-ajax')) {
+          var box = f.querySelector('[data-fouten]'); if (box) box.hidden = true;
+          // Opnieuw geopend: oude meldingen weg, en velden tellen pas weer als je erin typt.
+          Array.prototype.forEach.call(f.elements, function (el) { el._aangeraakt = false; if (el.getAttribute('aria-invalid')) toonVeldFout(el, ''); });
+        }
         vulFormulier(d, json(open, 'data-vul'));
         vulTekst(d, json(open, 'data-tekst-vul'));
         d.dispatchEvent(new CustomEvent('deedni:open', { detail: { opener: open } }));
@@ -357,18 +383,172 @@
     if (!veld) { veld = document.createElement('input'); veld.type = 'hidden'; veld.name = '_deedni_sleutel'; form.appendChild(veld); }
     veld.value = nieuweSleutel();
   }
-  // Gewone formulieren (zonder data-ajax) maar één keer versturen; de server vangt de rest op met de sleutel.
+  /* ---------- Disable on submit: knop uit en ander label zolang het verzoek loopt ----------
+     De knop houdt zijn stijl en breedte; alleen de tekst wordt "Versturen…" of "Opslaan…". aria-disabled in
+     plaats van disabled, zodat de knop bij een gewoon formulier nog als "submitter" meegaat. */
+  function bezigTekst(knop) {
+    if (knop.hasAttribute('data-bezig')) return knop.getAttribute('data-bezig');
+    var t = knop.textContent.toLowerCase();
+    if (/inlog/.test(t)) return 'Inloggen…';
+    if (/publiceren/.test(t)) return 'Publiceren…';
+    if (/offline/.test(t)) return 'Offline halen…';
+    if (/opslaan|bewaar/.test(t)) return 'Opslaan…';
+    if (/verstuur|stuur|aanmeld|meld/.test(t)) return 'Versturen…';
+    return 'Even geduld…';
+  }
+  function zetBezig(form, knop) {
+    form.setAttribute('aria-busy', 'true');
+    if (!knop || knop.tagName !== 'BUTTON' || knop._bezig) return function () { form.removeAttribute('aria-busy'); };
+    knop._bezig = true;
+    knop.setAttribute('aria-disabled', 'true');
+    knop.classList.add('is-bezig-knop');
+    var oud = null;
+    if (!knop.children.length && knop.textContent.trim()) {
+      oud = knop.textContent;
+      knop.style.minWidth = knop.offsetWidth + 'px';
+      knop.textContent = bezigTekst(knop);
+    }
+    return function () {
+      knop._bezig = false;
+      knop.removeAttribute('aria-disabled');
+      knop.classList.remove('is-bezig-knop');
+      if (oud !== null) { knop.textContent = oud; knop.style.minWidth = ''; }
+      form.removeAttribute('aria-busy');
+    };
+  }
+
+  /* ---------- Valideren bij verlaten van een veld of bij versturen, niet bij elke toets ----------
+     Voor formulieren met novalidate (die zelf hun fouten tonen). Een veld krijgt pas een melding als je
+     erin getypt hebt en het verlaat, of als je op versturen drukt. Staat er een melding, dan controleren we
+     live bij elke toets, zodat hij verdwijnt zodra het klopt. De server controleert altijd nog een keer. */
+  function controleert(form) {
+    return form && form.hasAttribute('novalidate') && !form.hasAttribute('data-geen-controle') && form.method.toLowerCase() === 'post';
+  }
+  function telt(el) {
+    return el.willValidate && el.type !== 'radio' && !el.closest('[hidden]');
+  }
+  function veldFout(el) {
+    var v = el.validity;
+    if (v.valueMissing || (el.required && el.type !== 'checkbox' && el.type !== 'file' && !String(el.value).trim())) {
+      return el.type === 'checkbox' ? 'Vink dit aan om verder te gaan.' : (el.tagName === 'SELECT' ? 'Maak een keuze.' : 'Vul dit veld in.');
+    }
+    if (v.valid) return '';
+    if (v.typeMismatch) return el.type === 'email' ? 'Dit lijkt geen e-mailadres. Bijvoorbeeld naam@bedrijf.nl.' : (el.type === 'url' ? 'Dit lijkt geen link. Begin met https://' : 'Controleer wat je hebt ingevuld.');
+    if (v.tooShort) return 'Gebruik minstens ' + el.minLength + ' tekens.';
+    if (v.badInput) return 'Vul alleen een getal in.';
+    if (v.rangeUnderflow) return 'Vul ' + el.min + ' of meer in.';
+    if (v.rangeOverflow) return 'Vul ' + el.max + ' of minder in.';
+    if (v.stepMismatch) return 'Vul een heel getal in.';
+    if (v.patternMismatch) return el.title || 'Controleer wat je hebt ingevuld.';
+    return el.validationMessage || 'Controleer wat je hebt ingevuld.';
+  }
+  function foutVak(el, maak) {
+    var ids = (el.getAttribute('aria-describedby') || '').split(/\s+/);
+    for (var i = 0; i < ids.length; i++) {
+      var x = ids[i] && document.getElementById(ids[i]);
+      if (x && x.classList.contains('field-error')) return x;
+    }
+    if (!maak) return null;
+    var span = document.createElement('span');
+    span.className = 'field-error';
+    span.id = (el.id || el.name || 'veld').replace(/[^\w-]/g, '-') + '-fout-js';
+    var label = (el.type === 'checkbox') && el.closest('label');
+    var veld = el.closest('.field');
+    if (label) label.insertAdjacentElement('afterend', span);
+    else if (veld) veld.appendChild(span);
+    else (el.closest('.euro') || el).insertAdjacentElement('afterend', span);
+    el.setAttribute('aria-describedby', (ids.join(' ') + ' ' + span.id).trim());
+    return span;
+  }
+  function toonVeldFout(el, tekst) {
+    var vak = foutVak(el, !!tekst);
+    if (tekst) {
+      el.setAttribute('aria-invalid', 'true');
+      vak.textContent = tekst;
+      vak.hidden = false;
+    } else {
+      el.removeAttribute('aria-invalid');
+      if (vak) { vak.textContent = ''; vak.hidden = true; }
+    }
+  }
+  /* Tesler: "www.bedrijf.nl" is gewoon een link. Ontbreekt https://, dan zetten wij het ervoor, in plaats van
+     een foutmelding te geven. */
+  function vulAan(el) {
+    var v = el.type === 'url' ? el.value.trim() : '';
+    if (v && !/^[a-z][a-z0-9+.-]*:/i.test(v) && /^[^\s]+\.[a-z]{2,}(\/|$)/i.test(v)) el.value = 'https://' + v;
+  }
+  function controleerVeld(el) { if (telt(el)) { vulAan(el); toonVeldFout(el, veldFout(el)); } }
+  document.addEventListener('focusout', function (e) {
+    var el = e.target;
+    if (!el.form || !controleert(el.form) || !el._aangeraakt) return;
+    controleerVeld(el);
+  });
+  ['input', 'change'].forEach(function (soort) {
+    document.addEventListener(soort, function (e) {
+      var el = e.target;
+      if (!el.form || !controleert(el.form)) return;
+      el._aangeraakt = true;
+      if (el.getAttribute('aria-invalid') === 'true') controleerVeld(el);
+    });
+  });
+  /** Alle velden nalopen. Geeft het eerste foute veld terug, of null. */
+  function controleerFormulier(form) {
+    var eerste = null;
+    Array.prototype.forEach.call(form.elements, function (el) {
+      if (!telt(el)) return;
+      vulAan(el);
+      var t = veldFout(el);
+      toonVeldFout(el, t);
+      if (t && !eerste) eerste = el;
+    });
+    if (eerste) {
+      var box = form.querySelector('[data-fouten]');
+      if (box) box.hidden = true;
+      // In de profielwizard kan het foute veld in een andere stap staan: eerst die stap tonen.
+      var stap = eerste.closest('.stap');
+      if (stap && !stap.classList.contains('is-actief') && stap.id.indexOf('stap-') === 0) {
+        location.hash = stap.id.slice(5);
+        setTimeout(function () { eerste.focus(); }, 80);
+      } else {
+        eerste.focus();
+      }
+    }
+    return eerste;
+  }
+
+  /* Versturen: eerst controleren. Gewone formulieren (zonder data-ajax) maar één keer versturen; de server
+     vangt de rest op met de sleutel. */
   document.addEventListener('submit', function (e) {
     var form = e.target;
+    var submitter = e.submitter || null;
+    if (controleert(form) && !(submitter && submitter.hasAttribute('formnovalidate')) && controleerFormulier(form)) {
+      e.preventDefault();
+      return;
+    }
     if (form.hasAttribute('data-ajax') && window.fetch) return;
     if (!form.querySelector('[name="deedni_action"]')) return;
     if (form._verstuurd) { e.preventDefault(); return; }
     form._verstuurd = true;
-    zetSleutel(form);
+    // Na een vastgelopen poging (zie hieronder) gaat dezelfde sleutel mee, zodat het niet dubbel gebeurt.
+    if (!form._herhaal) zetSleutel(form);
+    var klaar = zetBezig(form, submitter || form.querySelector('button[type="submit"], button:not([type])'));
+    form._klaar = function () { clearTimeout(form._hang); klaar(); };
+    // Komt er na 20 seconden nog niets, dan mag je het opnieuw proberen (met dezelfde sleutel).
+    form._hang = setTimeout(function () { form._verstuurd = false; form._herhaal = true; klaar(); }, 20000);
   }, true);
   window.addEventListener('pageshow', function (e) {
-    if (e.persisted) document.querySelectorAll('form').forEach(function (f) { f._verstuurd = false; });
+    if (!e.persisted) return;
+    document.querySelectorAll('form').forEach(function (f) { f._verstuurd = false; f._herhaal = false; if (f._klaar) f._klaar(); });
   });
+
+  /** fetch die niet eeuwig blijft wachten: na ms milliseconden afbreken (dan volgt de foutmelding). */
+  function haal(url, opties, ms) {
+    opties = opties || {};
+    if (!window.AbortController) return fetch(url, opties);
+    var c = new AbortController(), t = setTimeout(function () { c.abort(); }, ms || 20000);
+    opties.signal = c.signal;
+    return fetch(url, opties).finally(function () { clearTimeout(t); });
+  }
 
   function verstuur(form, submitter, fd, stil) {
     if (!fd) {
@@ -378,18 +558,18 @@
       }
     }
     if (!stil) form.classList.add('is-bezig');
-    return fetch(form.getAttribute('action') || window.location.href, {
+    return haal(form.getAttribute('action') || window.location.href, {
       method: 'POST',
       body: fd,
       credentials: 'same-origin',
       headers: { 'X-Deedni-Ajax': '1', 'Accept': 'application/json' }
-    }).then(function (r) { return r.json(); }).finally(function () { form.classList.remove('is-bezig'); });
+    }, 25000).then(function (r) { return r.json(); }).finally(function () { form.classList.remove('is-bezig'); });
   }
 
   /** Een stuk van de pagina opnieuw ophalen (na Ja, Nee of een reactie op een tegenvoorstel). */
   function ververs(el) {
     var metId = el.id ? el : el.closest('[id]');
-    return fetch(window.location.href, { credentials: 'same-origin' })
+    return haal(window.location.href, { credentials: 'same-origin' }, 15000)
       .then(function (r) { return r.text(); })
       .then(function (html) {
         var doc = new DOMParser().parseFromString(html, 'text/html');
@@ -407,6 +587,10 @@
           var oud = document.querySelectorAll(sel), vers = doc.querySelectorAll(sel);
           oud.forEach(function (o, i) { if (vers[i]) o.textContent = vers[i].textContent; });
         });
+      })
+      .catch(function () {
+        // De actie is gelukt, alleen het bijwerken van de pagina niet. Zeg dat, met een knop om te verversen.
+        alertRegio('Gelukt, maar deze pagina kon niet worden bijgewerkt.', { actie: 'Pagina verversen', toets: false, duur: 10000, herstel: function () { window.location.reload(); } });
       });
   }
 
@@ -444,7 +628,7 @@
   document.addEventListener('submit', function (e) {
     var form = e.target;
     var soort = form.getAttribute('data-ajax');
-    if (soort === null || !window.fetch) return;
+    if (soort === null || !window.fetch || e.defaultPrevented) return;
     if (soort === 'toggle') { e.preventDefault(); if (!bewaarMeteen(form)) form.submit(); return; }
     // Al onderweg (Enter twee keer, dubbelklik): niet nog eens.
     if (form.classList.contains('is-bezig')) { e.preventDefault(); return; }
@@ -463,8 +647,10 @@
     }
     e.preventDefault();
     zetSleutel(form);
+    var klaar = zetBezig(form, submitter || form.querySelector('button[type="submit"]:not([formnovalidate])'));
     verstuur(form, submitter).then(function (res) {
-      if (!res || !res.ok) { toonFouten(form, (res && res.errors) || { form: 'Er ging iets mis. Probeer het opnieuw.' }); return; }
+      klaar();
+      if (!res || !res.ok) { toonFouten(form, (res && res.errors) || { form: 'Dat lukte niet. Wat je invulde staat er nog: probeer het opnieuw.' }); return; }
       if (soort === 'vervang') {
         var doel = form.closest('[data-ajax-doel]') || form;
         if (res.melding) alertRegio(res.melding);
@@ -486,7 +672,8 @@
       if (res.url) { window.location.href = res.url; return; }
       if (res.melding) alertRegio(res.melding);
     }).catch(function () {
-      // Lukt het niet via JavaScript, dan gewoon versturen.
+      // Lukt het niet via JavaScript (geen verbinding, te lang geen antwoord), dan gewoon versturen. Dezelfde
+      // sleutel gaat mee, dus wat al gelukt was gebeurt niet nog een keer.
       form.removeAttribute('data-ajax');
       if (submitter && submitter.name) {
         var h = document.createElement('input'); h.type = 'hidden'; h.name = submitter.name; h.value = submitter.value; form.appendChild(h);
@@ -494,7 +681,7 @@
       form.submit();
     });
   });
-  document.addEventListener('input', function (e) { if (e.target.getAttribute && e.target.getAttribute('aria-invalid') === 'true' && String(e.target.value).trim()) e.target.removeAttribute('aria-invalid'); });
+  document.addEventListener('input', function (e) { if (e.target.getAttribute && e.target.getAttribute('aria-invalid') === 'true' && !controleert(e.target.form) && String(e.target.value).trim()) e.target.removeAttribute('aria-invalid'); });
 
   /* ---------- In beeld schuiven ---------- */
   function reveal(root) {
@@ -640,5 +827,5 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
   document.addEventListener('deedni:ververst', function (e) { reveal(e.detail.el); });
 
-  window.deedni = { minderBeweging: minder, verstuur: verstuur, melding: alertRegio, reveal: reveal, overgang: overgang, sleutel: zetSleutel, toetsen: toetsen, fijn: fijn };
+  window.deedni = { minderBeweging: minder, verstuur: verstuur, haal: haal, bezig: zetBezig, melding: alertRegio, reveal: reveal, overgang: overgang, sleutel: zetSleutel, toetsen: toetsen, fijn: fijn };
 })();

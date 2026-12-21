@@ -139,7 +139,7 @@
 .pg-index-nav a:hover { color: var(--accent); }
 .pg-index-tekst { max-width: 720px; }
 .pg-index-tekst h2:first-child { margin-top: 0; }
-.pg-index-tekst h2 { scroll-margin-top: 110px; }
+.pg-index-tekst h2 { scroll-margin-top: 8px; } /* de kop zelf zit al in scroll-padding-top (deedni.css) */
 
 /* ---------- Openbaar kandidatenoverzicht ---------- */
 .pub { display: flex; flex-direction: column; gap: 24px; }

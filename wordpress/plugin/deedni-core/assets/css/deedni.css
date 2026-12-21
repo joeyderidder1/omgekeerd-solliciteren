@@ -33,12 +33,15 @@
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
-html { scroll-behavior: smooth; scroll-padding-top: 88px; -webkit-text-size-adjust: 100%; }
+/* Ankerlinks landen onder de vaste kop: --dn-kop-h zet deedni.js op de echte hoogte van de kop (ook als die op
+   de telefoon hoger is), plus de WordPress-balk als je ingelogd bent. Zonder JavaScript: 72px. */
+html { scroll-behavior: smooth; scroll-padding-top: calc(var(--dn-kop-h, 72px) + var(--wp-admin--admin-bar--height, 0px) + 16px); -webkit-text-size-adjust: 100%; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 body { margin: 0; background: var(--bg); color: var(--ink); font: 400 1.0625rem/1.6 var(--font); -webkit-font-smoothing: antialiased; overflow-x: hidden; }
 h1, h2, h3, p, ul, ol, dl, dd, figure, fieldset, blockquote { margin: 0; padding: 0; }
 h1, h2, h3 { text-wrap: balance; }
 ul, ol { list-style: none; }
-img { max-width: 100%; display: block; }
+img { max-width: 100%; height: auto; display: block; }
 a { color: var(--accent); text-underline-offset: 3px; }
 :focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; border-radius: 6px; }
 button, input, select, textarea { font: inherit; color: inherit; }
@@ -566,3 +569,34 @@ img.is-laden { opacity: 0; filter: blur(12px); }
 .site-footer--v2 :focus-visible { outline-color: var(--focus); }
 .footer-cta :focus-visible { outline-color: #B5C2FF; }
 @media (prefers-reduced-motion: reduce) { .footer-pil-ico { transition: none; } }
+
+/* ---------- Design-hacks (plugin 3.4) ---------- */
+/* Disable on submit: de knop houdt zijn stijl, alleen de cursor en het label laten zien dat hij bezig is. */
+.is-bezig-knop, [aria-disabled="true"].btn { cursor: progress; }
+form[aria-busy="true"] .is-bezig-knop { opacity: .8; }
+/* Valideren bij verlaten: de melding staat direct onder het veld (proximity), niet alleen bovenaan. */
+.field-error { display: block; margin-top: 4px; }
+label.check + .field-error, .check-label + .field-error { margin-top: -4px; }
+/* Error state bij zoeken */
+.zoek-fout { display: flex; flex-direction: column; gap: 14px; align-items: flex-start; border-left: 4px solid var(--danger); }
+/* Voorstel op de blokkeerlijst */
+.blok-voorstel { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; color: var(--muted); font-size: .9375rem; }
+/* Profielwizard: voortgang (goal-gradient) */
+.profiel-voortgang { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 6px 16px; }
+.profiel-voortgang .bar { grid-column: 1 / -1; }
+.profiel-voortgang p { margin: 0; font-weight: 600; }
+.profiel-voortgang a { font-weight: 600; white-space: nowrap; }
+/* Peak-end: het moment dat je profiel online gaat */
+.profiel-online { display: grid; grid-template-columns: auto 1fr; gap: 6px 18px; align-items: start; padding: 24px; border-radius: 20px; background: var(--ok-soft); }
+.profiel-online > :not(.ok-dot) { grid-column: 2; }
+.profiel-online h2 { font-size: clamp(1.35rem, 2.4vw, 1.75rem); }
+.profiel-online .row { margin-top: 10px; }
+@media (max-width: 560px) { .profiel-online { grid-template-columns: 1fr; } .profiel-online > :not(.ok-dot) { grid-column: 1; } }
+.profiel-voortgang .bar { height: 8px; border-radius: 999px; background: var(--bg-alt); overflow: hidden; }
+.profiel-voortgang .bar i { display: block; height: 100%; background: var(--ok); border-radius: inherit; }
+.profiel-online .ok-dot { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; background: var(--surface); color: var(--ok); }
+@media (prefers-reduced-motion: no-preference) {
+  .profiel-voortgang .bar i { transition: width .6s cubic-bezier(.2, .8, .2, 1); }
+  .profiel-online .ok-dot { animation: dn-pop .5s cubic-bezier(.3, 1.4, .4, 1) both; }
+  @keyframes dn-pop { from { transform: scale(.6); opacity: 0; } to { transform: none; opacity: 1; } }
+}

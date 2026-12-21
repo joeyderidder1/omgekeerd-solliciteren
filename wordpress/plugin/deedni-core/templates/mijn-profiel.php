@@ -161,7 +161,7 @@ $project_item = function ( $i, $pr ) use ( $res_rij ) {
 $knoppen = function ( $stap ) use ( $sleutels, $stappen ) {
 	$i = array_search( $stap, $sleutels, true );
 	$h = '<div class="nav-steps">';
-	$h .= $i > 0 ? '<button type="submit" class="btn btn--ghost" name="naar" value="' . esc_attr( $sleutels[ $i - 1 ] ) . '">Vorige</button>' : '<span></span>';
+	$h .= $i > 0 ? '<button type="submit" class="btn btn--ghost" name="naar" value="' . esc_attr( $sleutels[ $i - 1 ] ) . '" data-bezig="Opslaan…">Vorige</button>' : '<span></span>';
 	if ( $i < count( $sleutels ) - 1 ) {
 		$h .= '<button type="submit" class="btn btn--primary" name="naar" value="' . esc_attr( $sleutels[ $i + 1 ] ) . '">Opslaan, volgende: ' . esc_html( mb_strtolower( $stappen[ $sleutels[ $i + 1 ] ] ) ) . '</button>';
 	}
@@ -171,18 +171,44 @@ $knoppen = function ( $stap ) use ( $sleutels, $stappen ) {
 $geblokkeerd = array_values( array_filter( array_map( 'trim', preg_split( '/\r\n|\r|\n/', $k['blokkeerlijst'] ) ) ) );
 ?>
 <div class="wrap page deedni-profiel">
-	<?php echo deedni_melding_html(); // phpcs:ignore WordPress.Security.EscapeOutput ?>
+	<?php
+	// Peak-end: het moment dat je profiel online gaat is het hoogtepunt van deze flow. Geen gewone melding,
+	// maar een duidelijk afsluitend blok met wat er nu gebeurt en waar je heen kunt.
+	$net_online = isset( $_GET['deedni_melding'] ) && 'gepubliceerd' === sanitize_key( wp_unslash( $_GET['deedni_melding'] ) ) && $k['zichtbaar'] && ! $k['beheer_verborgen']; // phpcs:ignore WordPress.Security.NonceVerification
+	if ( $net_online ) :
+		?>
+		<section class="profiel-online" role="status" aria-labelledby="online-kop">
+			<?php echo deedni_ok_dot(); // phpcs:ignore WordPress.Security.EscapeOutput ?>
+			<h2 id="online-kop">Je profiel staat online</h2>
+			<p>Bedrijven die bij je passen kunnen je nu vinden, zonder je naam. Stuurt een bedrijf je een aanbod, dan krijg je meteen een mail. Jij beslist of je ja zegt.</p>
+			<div class="row"><a class="btn btn--primary" href="<?php echo esc_url( deedni_page_url( 'dashboard' ) ); ?>">Naar je overzicht</a><a class="btn btn--ghost" href="<?php echo esc_url( $k['url'] ); ?>">Bekijk je publieke profiel</a></div>
+		</section>
+	<?php else : ?>
+		<?php echo deedni_melding_html(); // phpcs:ignore WordPress.Security.EscapeOutput ?>
+	<?php endif; ?>
 	<?php if ( $k['beheer_verborgen'] ) : ?>
 		<?php echo deedni_notice( deedni_beheer_melding_tekst( $k ), 'warn' ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
 	<?php endif; ?>
 	<div class="split">
-		<form class="stack profiel-form" method="post" enctype="multipart/form-data" action="<?php echo esc_url( deedni_page_url( 'profiel' ) ); ?>" data-profiel>
+		<form class="stack profiel-form" method="post" enctype="multipart/form-data" action="<?php echo esc_url( deedni_page_url( 'profiel' ) ); ?>" data-profiel novalidate>
 			<input type="hidden" name="deedni_action" value="profiel">
 			<?php echo deedni_nonce_field( 'deedni_profiel' ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
 			<input type="hidden" name="werkplekken_aanwezig" value="1">
 			<input type="hidden" name="tools_aanwezig" value="1">
 			<input type="hidden" name="werkervaring_aanwezig" value="1">
 			<input type="hidden" name="projecten_aanwezig" value="1">
+
+			<?php if ( $c['todo'] ) : ?>
+				<?php
+				// Goal-gradient en Zeigarnik: laat zien hoe dichtbij "klaar" is en wat het eerstvolgende punt is.
+				$rest = count( $c['todo'] );
+				?>
+				<div class="profiel-voortgang">
+					<p><?php echo esc_html( 'Je profiel is ' . (int) $c['procent'] . '% compleet. ' . ( 1 === $rest ? 'Bijna klaar: nog één punt.' : 'Nog ' . $rest . ' punten.' ) ); ?></p>
+					<a href="#<?php echo esc_attr( $c['todo'][0][1] ); ?>" data-stap-link="<?php echo esc_attr( $c['todo'][0][1] ); ?>"><?php echo esc_html( 'Verder: ' . mb_strtolower( mb_substr( $c['todo'][0][0], 0, 1 ) ) . mb_substr( $c['todo'][0][0], 1 ) ); ?></a>
+					<div class="bar" role="img" aria-label="<?php echo (int) $c['procent']; ?> procent compleet"><i style="width:<?php echo (int) $c['procent']; ?>%"></i></div>
+				</div>
+			<?php endif; ?>
 
 			<nav class="steps" aria-label="Stappen van je profiel">
 				<?php

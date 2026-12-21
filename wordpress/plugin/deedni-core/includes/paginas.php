@@ -40,7 +40,9 @@ function deedni_bericht_beeld( $post_id, $class = '' ) {
 		return get_the_post_thumbnail( $post_id, 'large', array( 'class' => $class, 'alt' => '', 'loading' => 'lazy' ) );
 	}
 	$fotos = array( 'werken-laptop.jpg', 'overleg.jpg', 'marketing-analyse.jpg', 'telefoon-laptop.jpg' );
-	return '<img class="' . esc_attr( $class ) . '" src="' . esc_url( DEEDNI_URL . 'assets/img/' . $fotos[ $post_id % 4 ] ) . '" alt="" loading="lazy">';
+	$url   = DEEDNI_URL . 'assets/img/' . $fotos[ $post_id % 4 ];
+	$maten = deedni_img_maten( $url );
+	return '<img class="' . esc_attr( $class ) . '" src="' . esc_url( $url ) . '" alt="" loading="lazy"' . ( $maten ? ' width="' . $maten['width'] . '" height="' . $maten['height'] . '"' : '' ) . '>';
 }
 
 function deedni_bericht_datum( $post_id ) {
