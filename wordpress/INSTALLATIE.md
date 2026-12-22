@@ -190,11 +190,18 @@ Bezoekers zonder account zien op *Kandidaten zoeken* een greep uit de kandidaten
 
 - **Alleen met toestemming**: een kandidaat staat er pas in als die bij *Mijn profiel > Wat zoek je > Openbaar overzicht* het vinkje aanzet. Standaard staat het uit. Daar ziet de kandidaat ook hoe de eigen kaart eruitziet.
 - **Op een kaart**: vakgebied, functie (uit de vaste lijst), provincie of landsdeel, ervaring in een band (tot 2, 2 tot 5, 5 tot 10, meer dan 10 jaar), hooguit drie vaardigheden die veel kandidaten hebben, en beschikbaarheid. Nooit naam, initialen, profielcode, werkgever, salaris of eigen tekst.
-- **Geen detailpagina**: een klik op een kaart opent een venster met *Account maken als werkgever* en *Inloggen*.
+- **Detailpagina alleen met een tweede toestemming** (vanaf 4.1): zet je bij **Instellingen > Flipwork > Profielen openen** het vinkje aan, dan krijgen kandidaten bij *Openbaar overzicht* een tweede vinkje: *Bezoekers mogen ook mijn profiel openen*. Hun kaart linkt dan naar hun profiel. Bezoekers zien daar de publieke weergave, nog strenger dan bedrijven: geen naam, profielcode, werkgevers, klanten, contactgegevens, cv of salaris, ervaring als band en regio als provincie. Kaarten zonder dat vinkje openen nog steeds het venster met *Account maken als werkgever* en *Inloggen*.
+- **Filters**: op vakgebied en op regio, alleen met waarden die op minstens 3 kaarten staan. Kaarten met een openbaar profiel staan vooraan.
 - **Zeldzame combinaties**: een kaart verschijnt alleen als minstens 3 kandidaten precies dezelfde kaart zouden krijgen. Anders tonen we hem globaler (landsdeel in plaats van provincie, vakgebied in plaats van functie) of niet.
 - **Instellingen > Flipwork > Openbaar overzicht**: aan of uit, de minimale groep (standaard 3) en het aantal pagina's (standaard 3 pagina's van 12).
 
 Zolang er weinig kandidaten zijn, staan er dus maar een paar kaarten (of geen). Dat is de bedoeling.
+
+### Uitgelichte profielen en een compacte homepage (4.1)
+
+- **Blok *Homepage: uitgelichte profielen***: drie (instelbaar) kandidaten met een openbaar profiel, elke dag in een andere volgorde, met een knop *Bekijk alle kandidaten*. Wil je iemand vast tonen, vul dan de profielcode in (bijvoorbeeld K-1040). Zijn er te weinig openbare profielen, dan vult het blok aan met anonieme kaarten, en als er nog niets is met voorbeeldkaarten (uit te zetten in het blok).
+- **Instellingen > Flipwork > Homepage inkorten**: haalt de lange blokken van je bestaande homepage weg (grote foto, kandidatenboog, de twee foto's met tekst, tijdlijn, cijfers, *Anders dan een vacaturesite*, quotes) en zet *Uitgelichte profielen* op de plek van *Voorbeeldprofielen*. Je eigen teksten in de blokken die blijven, blijven staan. Spijt? **Pagina's > Home > Revisies** zet de vorige versie terug.
+- **Menu voor bezoekers**: *Kandidaten* (naar *Kandidaten zoeken*) wordt één keer vooraan toegevoegd.
 
 ## Instellingen > Flipwork
 

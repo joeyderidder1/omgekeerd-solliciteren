@@ -29,6 +29,7 @@ add_action(
 function flipwork_standaard_menus() {
 	return array(
 		'flipwork-bezoeker'          => array(
+			array( 'Kandidaten', 'pagina:zoeken' ),
 			array( 'Zo werkt het', '#zo-werkt-het' ),
 			array( 'Privacy', '#privacy' ),
 			array( 'Prijzen', '#prijzen' ),

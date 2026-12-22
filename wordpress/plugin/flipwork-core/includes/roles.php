@@ -35,6 +35,7 @@ add_action(
 		flipwork_installeer_fotoblokken_33();
 		flipwork_installeer_juridisch_35();
 		flipwork_installeer_menus_35();
+		flipwork_installeer_menus_41();
 		update_option( 'flipwork_db_version', FLIPWORK_VERSION );
 		flush_rewrite_rules( false );
 	},
