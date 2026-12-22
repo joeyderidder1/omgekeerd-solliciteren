@@ -22,21 +22,38 @@ function flipwork_guard_pages() {
 
 	// Een kandidaatprofiel zien alleen: de kandidaat zelf, beheerders en goedgekeurde werkgevers
 	// die niet op de blokkeerlijst staan. Is het profiel verborgen, dan ook geen werkgevers.
+	// Daarnaast (als dat aanstaat) iedereen, ook zonder account, bij een kandidaat die toestemming gaf
+	// voor een openbaar profiel. Die ziet een strengere weergave (zie templates/kandidaat.php).
 	if ( is_singular( 'kandidaat' ) ) {
-		$id = get_queried_object_id();
-		if ( ! is_user_logged_in() ) {
+		$id      = get_queried_object_id();
+		$publiek = flipwork_publiek_profiel_mag( $id );
+		if ( ! is_user_logged_in() && ! $publiek ) {
 			flipwork_redirect_to_login();
 		}
-		$own       = (int) get_post_field( 'post_author', $id ) === get_current_user_id();
+		$own       = is_user_logged_in() && (int) get_post_field( 'post_author', $id ) === get_current_user_id();
 		$contacted = flipwork_has_contact_access( $id );
 		$visible   = flipwork_field( $id, 'profiel_zichtbaar' ) && ! flipwork_beheer_verborgen( $id ) && 'publish' === get_post_status( $id ) && ! in_array( $id, flipwork_blocked_kandidaat_ids(), true );
 		$allowed   = $own || flipwork_is_beheerder() || ( $contacted && ! flipwork_beheer_verborgen( $id ) ) || ( flipwork_can_search() && $visible );
+		$via_publiek = ! $allowed && $publiek;
+		if ( $via_publiek ) {
+			// Openbare weergave: tellen per IP-adres, net als het overzicht, zodat niemand alle profielen
+			// achter elkaar kan ophalen. Geen cache, zodat een profiel dat offline gaat meteen weg is.
+			if ( flipwork_grens_tel( 'publiek', flipwork_ip() ) > flipwork_grens( 'publiek' )[0] ) {
+				wp_safe_redirect( flipwork_page_url( 'zoeken' ) );
+				exit;
+			}
+			nocache_headers();
+			$allowed = true;
+		}
 		if ( ! $allowed ) {
+			if ( ! is_user_logged_in() ) {
+				flipwork_redirect_to_login();
+			}
 			wp_safe_redirect( flipwork_page_url( flipwork_is_werkgever() ? 'zoeken' : 'dashboard', array( 'flipwork_melding' => 'geen_toegang' ) ) );
 			exit;
 		}
-		// Een werkgever die het profiel opent: telt als bekeken (voor "Wie keek mee").
-		if ( ! $own && flipwork_is_werkgever() && ! flipwork_is_voorladen() ) {
+		// Een werkgever die het profiel opent: telt als bekeken (voor "Wie keek mee"). Niet via de openbare weergave.
+		if ( ! $own && ! $via_publiek && flipwork_is_werkgever() && ! flipwork_is_voorladen() ) {
 			flipwork_log_bekeken( $id, get_current_user_id() );
 		}
 	}

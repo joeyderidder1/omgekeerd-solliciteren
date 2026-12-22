@@ -13,7 +13,11 @@ $mag = flipwork_can_search() || flipwork_in_editor();
 <div class="wrap page flipwork-zoeken">
 	<div class="stack">
 		<h1><?php echo esc_html( $a['kop'] ); ?></h1>
-		<p class="lead"><?php echo wp_kses_post( flipwork_tekst( $a['lead'] ) ); ?></p>
+		<?php if ( ! $mag && ! is_user_logged_in() && flipwork_publiek_aan() ) : ?>
+			<p class="lead"><?php echo esc_html( flipwork_publiek_profielen_aan() ? 'Ontdek wie er openstaat voor een aanbod. Filter op vakgebied en regio en open een profiel om ervaring, vaardigheden en projecten te zien. Naam en contactgegevens komen pas als de kandidaat ja zegt.' : 'Ontdek wie er openstaat voor een aanbod. Filter op vakgebied en regio. Naam en contactgegevens komen pas als de kandidaat ja zegt.' ); ?></p>
+		<?php else : ?>
+			<p class="lead"><?php echo wp_kses_post( flipwork_tekst( $a['lead'] ) ); ?></p>
+		<?php endif; ?>
 	</div>
 <?php
 if ( ! $mag ) :

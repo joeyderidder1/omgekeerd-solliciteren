@@ -428,6 +428,19 @@ function flipwork_handle_profiel() {
 			delete_post_meta( $id, 'publiek_toestemming_op' );
 		}
 	}
+	// Openbaar profiel: een aparte toestemming, en alleen samen met de kaart in het overzicht.
+	if ( isset( $_POST['publiek_profiel_veld'] ) || isset( $_POST['publiek_overzicht_veld'] ) ) {
+		$profiel = isset( $_POST['publiek_profiel_veld'] ) ? ! empty( $_POST['publiek_profiel'] ) : (bool) get_post_meta( $id, 'publiek_profiel', true );
+		if ( $profiel && get_post_meta( $id, 'publiek_overzicht', true ) ) {
+			if ( ! get_post_meta( $id, 'publiek_profiel', true ) ) {
+				update_post_meta( $id, 'publiek_profiel_op', time() );
+			}
+			update_post_meta( $id, 'publiek_profiel', 1 );
+		} else {
+			delete_post_meta( $id, 'publiek_profiel' );
+			delete_post_meta( $id, 'publiek_profiel_op' );
+		}
+	}
 
 	// Cv.
 	if ( ! empty( $_POST['cv_verwijderen'] ) ) {

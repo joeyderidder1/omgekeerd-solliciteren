@@ -43,7 +43,8 @@ function flipwork_create_pages() {
 
 /** De blokken van de homepage, in de volgorde van het ontwerp. */
 function flipwork_home_inhoud() {
-	$blokken = array( 'welkom', 'hero', 'grote-foto', 'band', 'kandidaten-boog', 'profielen', 'foto:kandidaat', 'zo-werkt-het', 'tijdlijn', 'snel-zoeken', 'foto:werkgever', 'cijfers', 'verschil', 'quotes', 'privacy', 'prijzen', 'vragen', 'slot' );
+	// Compact (vanaf 4.1). De andere homepage-blokken staan nog in de editor, voor wie ze terug wil.
+	$blokken = array( 'welkom', 'hero', 'band', 'uitgelicht', 'zo-werkt-het', 'snel-zoeken', 'privacy', 'prijzen', 'vragen', 'slot' );
 	$fotos   = flipwork_home_fotoblokken();
 	$out     = array();
 	foreach ( $blokken as $b ) {

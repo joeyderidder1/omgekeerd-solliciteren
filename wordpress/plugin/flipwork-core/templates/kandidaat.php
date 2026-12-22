@@ -15,6 +15,13 @@ $werkgever = flipwork_is_werkgever() && ! $eigen;
 $match    = $werkgever ? flipwork_match_huidig( $k['id'] ) : array( 'ingevuld' => false );
 $bedrijf  = $werkgever ? flipwork_bedrijf( flipwork_profile_id( get_current_user_id(), 'bedrijf' ) ) : null;
 $gedeeld_standaard = $toegang && $werkgever;
+// Openbare weergave (bezoeker zonder account, of ingelogd zonder toegang tot zoeken): nog strenger dan wat
+// bedrijven zien. Geen profielcode, geen salaris, ervaring als band en regio alleen als provincie.
+$bezoeker = ! $eigen && ! $toegang && function_exists( 'flipwork_publiek_profiel_weergave' ) && flipwork_publiek_profiel_weergave( $k['id'] );
+if ( $bezoeker ) {
+	$k['salaris_min'] = 0;
+	$k['regio']       = '';
+}
 
 /** Verborgen waarde: balk, en voor wie mag ook de echte waarde (getoond in de gedeelde weergave). */
 $v = function ( $waarde, $maat = '' ) use ( $toegang ) {
@@ -26,14 +33,14 @@ $v = function ( $waarde, $maat = '' ) use ( $toegang ) {
 };
 
 $opzeg = flipwork_label( 'beschikbaarheid', $k['beschikbaarheid'] );
-$terug = flipwork_is_werkgever() ? flipwork_page_url( 'zoeken' ) : flipwork_page_url( $eigen ? 'profiel' : 'dashboard' );
+$terug = ( $bezoeker || flipwork_is_werkgever() ) ? flipwork_page_url( 'zoeken' ) : flipwork_page_url( $eigen ? 'profiel' : 'dashboard' );
 $bestaand = $werkgever ? flipwork_offers_between( $k['id'], get_current_user_id() ) : array();
 $aanbod   = $bestaand ? flipwork_aanbod( $bestaand[0] ) : null;
 ?>
 <div class="wrap page flipwork-kandidaat<?php echo $gedeeld_standaard ? ' is-shared' : ''; ?>" data-k-profiel>
 	<?php echo flipwork_melding_html(); // phpcs:ignore WordPress.Security.EscapeOutput ?>
 	<div class="topbar">
-		<a class="crumb" href="<?php echo esc_url( $terug ); ?>"><?php echo esc_html( $eigen ? '← Terug naar mijn profiel' : $a['terug'] ); ?></a>
+		<a class="crumb" href="<?php echo esc_url( $terug ); ?>"><?php echo esc_html( $eigen ? '← Terug naar mijn profiel' : ( $bezoeker ? '← Terug naar het overzicht' : $a['terug'] ) ); ?></a>
 		<?php if ( $toegang ) : ?>
 			<div class="seg" role="group" aria-label="Weergave van dit profiel">
 				<button type="button" aria-pressed="<?php echo $gedeeld_standaard ? 'false' : 'true'; ?>" data-view="pub">Zo ziet iedereen het</button>
@@ -42,7 +49,7 @@ $aanbod   = $bestaand ? flipwork_aanbod( $bestaand[0] ) : null;
 		<?php endif; ?>
 	</div>
 	<p class="view-note" role="status">
-		<span class="v-pub"><?php echo esc_html( $eigen ? 'Zo zien bedrijven je profiel. De zwarte balken blijven verborgen tot jij ja zegt op een aanbod.' : $a['uitleg_pub'] ); ?></span>
+		<span class="v-pub"><?php echo esc_html( $eigen ? 'Zo zien bedrijven je profiel. De zwarte balken blijven verborgen tot jij ja zegt op een aanbod.' : ( $bezoeker ? 'Openbaar profiel. De kandidaat koos er zelf voor om dit te delen. Naam, werkgevers, klanten, contactgegevens en salaris blijven verborgen.' : $a['uitleg_pub'] ) ); ?></span>
 		<?php if ( $toegang ) : ?>
 			<span class="v-shared v-plain"><?php echo esc_html( $eigen ? 'Zo ziet een bedrijf je profiel nadat jij ja zei op zijn aanbod.' : $a['uitleg_ja'] ); ?></span>
 		<?php endif; ?>
@@ -52,7 +59,9 @@ $aanbod   = $bestaand ? flipwork_aanbod( $bestaand[0] ) : null;
 		<article>
 			<section class="hero-k" aria-labelledby="h-k">
 				<div class="row">
-					<strong><?php echo esc_html( $k['code'] ); ?></strong>
+					<?php if ( ! $bezoeker ) : ?>
+						<strong><?php echo esc_html( $k['code'] ); ?></strong>
+					<?php endif; ?>
 					<span class="tag <?php echo 'actief' === $k['zoekstatus'] ? 'tag--ok' : 'tag--accent'; ?>"><?php echo esc_html( flipwork_label( 'zoekstatus', $k['zoekstatus'] ) ); ?></span>
 					<?php if ( ! empty( $match['ingevuld'] ) ) : ?>
 						<span class="match-tag"><?php echo (int) $match['procent']; ?>% match<?php echo $bedrijf && $bedrijf['naam'] ? ' met ' . esc_html( $bedrijf['naam'] ) : ''; ?></span>
@@ -70,7 +79,7 @@ $aanbod   = $bestaand ? flipwork_aanbod( $bestaand[0] ) : null;
 					<?php if ( flipwork_vak_tekst( $k ) ) : ?>
 						<div><dt>Vakgebied</dt><dd><?php echo esc_html( flipwork_vak_tekst( $k ) ); ?></dd></div>
 					<?php endif; ?>
-					<div><dt>Ervaring</dt><dd><?php echo esc_html( $k['ervaring_jaren'] ? $k['ervaring_jaren'] . ' jaar' : '–' ); ?></dd></div>
+					<div><dt>Ervaring</dt><dd><?php echo esc_html( $bezoeker ? flipwork_ervaring_band( $k['ervaring_jaren'] ) : ( $k['ervaring_jaren'] ? $k['ervaring_jaren'] . ' jaar' : '–' ) ); ?></dd></div>
 					<div><dt>Regio</dt><dd><?php echo esc_html( flipwork_regio_tekst( $k ) ? flipwork_regio_tekst( $k ) : '–' ); ?></dd></div>
 					<div><dt>Werkplek</dt><dd><?php echo esc_html( flipwork_werkplek_tekst( $k['werkplekken'] ) ? flipwork_werkplek_tekst( $k['werkplekken'] ) : '–' ); ?></dd></div>
 					<div><dt>Beschikbaar</dt><dd><?php echo esc_html( $opzeg ? $opzeg : '–' ); ?></dd></div>
@@ -168,6 +177,15 @@ $aanbod   = $bestaand ? flipwork_aanbod( $bestaand[0] ) : null;
 				<?php if ( $eigen ) : ?>
 					<p class="fine">Dit is je eigen profiel. Bedrijven zien het zonder de zwarte balken pas na jouw ja.</p>
 					<a class="btn btn--primary" href="<?php echo esc_url( flipwork_page_url( 'profiel' ) ); ?>">Profiel bewerken</a>
+				<?php elseif ( $bezoeker ) : ?>
+					<p><strong>Interesse in deze kandidaat?</strong></p>
+					<p class="fine">Met een account als werkgever zie je de ervaring in jaren, de salarisindicatie en je matchpercentage, en stuur je een aanbod. Zegt de kandidaat ja, dan zie je naam en contactgegevens.</p>
+					<?php if ( ! is_user_logged_in() ) : ?>
+						<a class="btn btn--primary" href="<?php echo esc_url( add_query_arg( 'rol', 'werkgever', flipwork_page_url( 'registreren' ) ) ); ?>">Account maken als werkgever</a>
+						<a class="btn btn--ghost" href="<?php echo esc_url( flipwork_page_url( 'inloggen', array( 'redirect_to' => rawurlencode( $k['url'] ) ) ) ); ?>">Inloggen</a>
+					<?php elseif ( flipwork_is_werkgever() ) : ?>
+						<p class="fine">We controleren je bedrijf nog. Je krijgt een mail zodra je kunt zoeken en een aanbod kunt sturen.</p>
+					<?php endif; ?>
 				<?php elseif ( flipwork_can_search() ) : ?>
 					<?php $waarschuwing = flipwork_aangenomen_waarschuwing( $k['id'] ); ?>
 					<?php if ( $waarschuwing ) : ?>
@@ -201,12 +219,20 @@ $aanbod   = $bestaand ? flipwork_aanbod( $bestaand[0] ) : null;
 
 			<div class="card share-list">
 				<h3>Wat deelt de kandidaat na een ja</h3>
-				<p class="fine">Nu al zichtbaar</p>
+				<p class="fine"><?php echo esc_html( $bezoeker ? 'Zichtbaar voor iedereen' : 'Nu al zichtbaar' ); ?></p>
 				<ul>
-					<?php foreach ( array( 'Functie, ervaring, regio en werkplek', 'Vaardigheden, opleiding en certificaten', 'Projecten en eventuele resultaten', 'Werkervaring zonder werkgever', 'Salarisindicatie, als bandbreedte' ) as $t ) : ?>
+					<?php foreach ( $bezoeker ? array( 'Functie, ervaring, provincie en werkplek', 'Vaardigheden, opleiding en certificaten', 'Projecten en eventuele resultaten', 'Werkervaring zonder werkgever' ) : array( 'Functie, ervaring, regio en werkplek', 'Vaardigheden, opleiding en certificaten', 'Projecten en eventuele resultaten', 'Werkervaring zonder werkgever', 'Salarisindicatie, als bandbreedte' ) as $t ) : ?>
 						<li><span class="ok-ico"><?php echo flipwork_icon( 'check', 16 ); // phpcs:ignore ?></span><?php echo esc_html( $t ); ?></li>
 					<?php endforeach; ?>
 				</ul>
+				<?php if ( $bezoeker ) : ?>
+					<p class="fine">Voor werkgevers met een account</p>
+					<ul>
+						<?php foreach ( array( 'Ervaring in jaren', 'Salarisindicatie, als bandbreedte', 'Matchpercentage met je bedrijf' ) as $t ) : ?>
+							<li><span class="redact redact--ico" aria-hidden="true"></span><?php echo esc_html( $t ); ?></li>
+						<?php endforeach; ?>
+					</ul>
+				<?php endif; ?>
 				<p class="fine">Pas na een ja</p>
 				<ul>
 					<?php foreach ( array( 'Voor- en achternaam', 'Namen van werkgevers', 'Projectnamen en klanten', 'Links naar werk', 'E-mail, telefoon en LinkedIn' ) as $t ) : ?>

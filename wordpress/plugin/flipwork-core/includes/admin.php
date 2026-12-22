@@ -33,6 +33,7 @@ add_action(
 		register_setting( 'flipwork', 'flipwork_reactietermijn', array( 'type' => 'integer', 'default' => 5, 'sanitize_callback' => $int( 1, 60 ) ) );
 		register_setting( 'flipwork', 'flipwork_actueel_dagen', array( 'type' => 'integer', 'default' => 0, 'sanitize_callback' => $int( 0, 365 ) ) );
 		register_setting( 'flipwork', 'flipwork_publiek_aan', array( 'type' => 'integer', 'default' => 1, 'sanitize_callback' => $bool ) );
+		register_setting( 'flipwork', 'flipwork_publiek_profielen', array( 'type' => 'integer', 'default' => 0, 'sanitize_callback' => $bool ) );
 		register_setting( 'flipwork', 'flipwork_publiek_k', array( 'type' => 'integer', 'default' => 3, 'sanitize_callback' => $int( 2, 20 ) ) );
 		register_setting( 'flipwork', 'flipwork_publiek_paginas', array( 'type' => 'integer', 'default' => 3, 'sanitize_callback' => $int( 1, 10 ) ) );
 		register_setting( 'flipwork', 'flipwork_contact_email', array( 'type' => 'string', 'default' => '', 'sanitize_callback' => 'sanitize_email' ) );
@@ -54,6 +55,8 @@ add_action(
 			flipwork_installeer_menus( true );
 		} elseif ( 'home' === $wat ) {
 			flipwork_installeer_homepage( true );
+		} elseif ( 'inkorten' === $wat ) {
+			flipwork_homepage_inkorten();
 		}
 		wp_safe_redirect( admin_url( 'options-general.php?page=flipwork&flipwork_hersteld=' . $wat ) );
 		exit;
@@ -134,11 +137,16 @@ function flipwork_settings_page() {
 				</tr>
 			</table>
 			<h2>Openbaar overzicht voor bezoekers</h2>
-			<p>Bezoekers zonder account zien op <em>Kandidaten zoeken</em> (en waar je het blok <em>Kandidaten voor bezoekers</em> neerzet) anonieme kaarten: vakgebied, functie, provincie of landsdeel, ervaring in een band, hooguit drie vaardigheden en beschikbaarheid. Geen naam, code, salaris, vrije tekst of detailpagina. Alleen kandidaten die dit zelf aanzetten bij <em>Mijn profiel</em> staan erin.</p>
+			<p>Bezoekers zonder account zien op <em>Kandidaten zoeken</em> (en waar je het blok <em>Kandidaten voor bezoekers</em> neerzet) anonieme kaarten: vakgebied, functie, provincie of landsdeel, ervaring in een band, hooguit drie vaardigheden en beschikbaarheid. Geen naam, code, salaris of vrije tekst. Alleen kandidaten die dit zelf aanzetten bij <em>Mijn profiel</em> staan erin.</p>
 			<table class="form-table" role="presentation">
 				<tr>
 					<th scope="row">Overzicht tonen</th>
 					<td><input type="hidden" name="flipwork_publiek_aan" value="0"><label><input type="checkbox" name="flipwork_publiek_aan" value="1" <?php checked( get_option( 'flipwork_publiek_aan', 1 ) ); ?>> Bezoekers zien anonieme kaarten van kandidaten die daar toestemming voor gaven</label></td>
+				</tr>
+				<tr>
+					<th scope="row">Profielen openen</th>
+					<td><input type="hidden" name="flipwork_publiek_profielen" value="0"><label><input type="checkbox" name="flipwork_publiek_profielen" value="1" <?php checked( get_option( 'flipwork_publiek_profielen', 0 ) ); ?>> Bezoekers zonder account kunnen het profiel openen van kandidaten die daar apart toestemming voor gaven</label>
+					<p class="description">Kandidaten krijgen bij <em>Mijn profiel > Openbaar overzicht</em> een extra vinkje. Zetten ze dat aan, dan linkt hun kaart naar hun profiel. Bezoekers zien daar de publieke weergave zonder naam, profielcode, werkgevers, klanten, contactgegevens, cv en salaris, met ervaring als band en regio als provincie. Niet in zoekmachines, en het telt mee voor de grens van 40 keer in 10 minuten. Zet je dit uit, dan zijn alle openbare profielen meteen weg.</p></td>
 				</tr>
 				<tr>
 					<th scope="row"><label for="flipwork-publiek-k">Minimale groep</label></th>
@@ -170,6 +178,7 @@ function flipwork_settings_page() {
 			array(
 				'paginas' => array( 'Ontbrekende pagina\'s aanmaken', 'Maakt alleen pagina\'s aan die er niet (meer) zijn.' ),
 				'menus'   => array( 'Ontbrekende menu\'s aanmaken', 'Maakt de menu\'s per rol aan als ze er niet zijn en koppelt ze aan hun plek.' ),
+				'inkorten' => array( 'Homepage inkorten', 'Haalt de lange blokken weg (grote foto, kandidatenboog, foto\'s met tekst, tijdlijn, cijfers, anders dan een vacaturesite, quotes) en zet Uitgelichte profielen op de plek van Voorbeeldprofielen. Jouw teksten in de andere blokken blijven staan. De oude versie blijft als revisie bewaard.' ),
 				'home'    => array( 'Homepage opnieuw vullen', 'Let op: zet alle homepage-blokken terug met de standaardteksten. De oude versie blijft als revisie bewaard.' ),
 			) as $wat => $tekst
 		) :
@@ -177,7 +186,7 @@ function flipwork_settings_page() {
 			<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" style="margin:0 0 12px">
 				<input type="hidden" name="action" value="flipwork_herstel"><input type="hidden" name="wat" value="<?php echo esc_attr( $wat ); ?>">
 				<?php wp_nonce_field( 'flipwork_herstel' ); ?>
-				<button type="submit" class="button"<?php echo 'home' === $wat ? ' onclick="return confirm(\'Homepage terugzetten naar de standaard?\')"' : ''; ?>><?php echo esc_html( $tekst[0] ); ?></button>
+				<button type="submit" class="button"<?php echo 'home' === $wat ? ' onclick="return confirm(\'Homepage terugzetten naar de standaard?\')"' : ( 'inkorten' === $wat ? ' onclick="return confirm(\'Lange blokken van de homepage weghalen?\')"' : '' ); ?>><?php echo esc_html( $tekst[0] ); ?></button>
 				<span class="description"><?php echo esc_html( $tekst[1] ); ?></span>
 			</form>
 		<?php endforeach; ?>

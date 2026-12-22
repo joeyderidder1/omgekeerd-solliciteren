@@ -6,9 +6,14 @@
  * provincie of landsdeel, ervaring in een band (bijvoorbeeld "5 tot 10 jaar"), maximaal drie
  * vaardigheden die veel kandidaten delen, en beschikbaarheid.
  *
- * Wat er NOOIT op staat of in de HTML zit: naam, initialen, profielcode, ID, link of URL per kandidaat,
- * werkgevers, salaris, vrije tekst (samenvatting, projecten, woonplaats) of exacte getallen.
- * Er is geen detailpagina, geen REST- of AJAX-uitvoer, en de lijst staat niet in de REST API van de pagina.
+ * Wat er NOOIT op staat of in de HTML zit: naam, initialen, werkgevers, salaris, vrije tekst (samenvatting,
+ * projecten, woonplaats) of exacte getallen. Geen REST- of AJAX-uitvoer, en de lijst staat niet in de REST API.
+ *
+ * Openbaar profiel (apart aan te zetten, Instellingen > Flipwork > Profielen openen, standaard uit): kandidaten
+ * die daar ook zelf apart voor kozen, krijgen een kaart met een link naar hun profiel. Bezoekers zien daar de
+ * publieke weergave zoals bedrijven die zien, maar strenger: geen naam, profielcode, werkgevers, klanten,
+ * contactgegevens of cv, geen salaris, ervaring als band en regio alleen als provincie. Zonder die toestemming
+ * blijft de kaart zonder link, ID of URL.
  *
  * Herleidbaarheid:
  * - Alleen kandidaten die er zelf voor kiezen (Mijn profiel > Openbaar overzicht). Standaard uit.
@@ -26,6 +31,48 @@ defined( 'ABSPATH' ) || exit;
 /** Staat het openbare overzicht aan? (Instellingen > Flipwork) */
 function flipwork_publiek_aan() {
 	return (bool) get_option( 'flipwork_publiek_aan', 1 );
+}
+
+/**
+ * Mogen bezoekers ook het openbare profiel openen? (Instellingen > Flipwork, standaard uit.)
+ * Alleen van kandidaten die daar zelf apart toestemming voor gaven, zie flipwork_publiek_profiel_mag().
+ */
+function flipwork_publiek_profielen_aan() {
+	return flipwork_publiek_aan() && (bool) get_option( 'flipwork_publiek_profielen', 0 );
+}
+
+/**
+ * Mag dit profiel zonder account bekeken worden? Alle voorwaarden van het overzicht (online, toestemming,
+ * niet verborgen door beheer, actueel) plus een aparte toestemming voor het openbare profiel.
+ * Op de blokkeerlijst van de kandidaat staan helpt niet: wie is ingelogd als zo'n bedrijf, ziet het niet.
+ */
+function flipwork_publiek_profiel_mag( $id ) {
+	$id = (int) $id;
+	if ( ! $id || ! flipwork_publiek_profielen_aan() || 'kandidaat' !== get_post_type( $id ) || 'publish' !== get_post_status( $id ) ) {
+		return false;
+	}
+	if ( ! get_post_meta( $id, 'profiel_zichtbaar', true ) || ! get_post_meta( $id, 'publiek_overzicht', true ) || ! get_post_meta( $id, 'publiek_profiel', true ) || flipwork_beheer_verborgen( $id ) ) {
+		return false;
+	}
+	$dagen = (int) get_option( 'flipwork_actueel_dagen', 0 );
+	if ( $dagen > 0 && (int) get_post_meta( $id, 'bevestigd_op', true ) < time() - $dagen * DAY_IN_SECONDS ) {
+		return false;
+	}
+	if ( is_user_logged_in() && in_array( $id, flipwork_blocked_kandidaat_ids(), true ) ) {
+		return false;
+	}
+	return true;
+}
+
+/**
+ * Bekijkt de huidige bezoeker dit profiel via de openbare weergave? Dus niet de kandidaat zelf, geen beheerder,
+ * geen goedgekeurde werkgever en geen bedrijf waar de kandidaat ja op zei.
+ */
+function flipwork_publiek_profiel_weergave( $id ) {
+	if ( flipwork_in_editor() || flipwork_is_beheerder() || flipwork_can_search() || flipwork_has_contact_access( $id ) ) {
+		return false;
+	}
+	return ! ( is_user_logged_in() && (int) get_post_field( 'post_author', $id ) === get_current_user_id() );
 }
 
 /** Minimale groepsgrootte (k). */
@@ -330,7 +377,7 @@ function flipwork_publiek_te_vaak() {
 }
 
 /** De gefilterde, geordende kaarten voor de huidige bezoeker. */
-function flipwork_publiek_voor_bezoeker( $vak = '' ) {
+function flipwork_publiek_voor_bezoeker( $vak = '', $regio = '' ) {
 	$weg     = is_user_logged_in() ? flipwork_blocked_kandidaat_ids() : array();
 	$kaarten = array_values(
 		array_filter(
@@ -370,8 +417,46 @@ function flipwork_publiek_voor_bezoeker( $vak = '' ) {
 	} else {
 		$vak = '';
 	}
-	$kaarten = array_slice( flipwork_publiek_volgorde( $kaarten ), 0, flipwork_publiek_per_pagina() * flipwork_publiek_max_paginas() );
-	return array( 'kaarten' => $kaarten, 'vakken' => $vakken, 'vak' => $vak );
+	// Regio's (provincie of landsdeel, zoals op de kaart) waarop je kunt filteren: ook alleen met minstens k kaarten.
+	$regios = array();
+	foreach ( $kaarten as $c ) {
+		$slug = sanitize_title( $c['regio'] );
+		$regios[ $slug ] = array( $c['regio'], ( isset( $regios[ $slug ] ) ? $regios[ $slug ][1] : 0 ) + 1 );
+	}
+	$regios = array_filter(
+		$regios,
+		function ( $v ) use ( $k ) {
+			return $v[1] >= $k;
+		}
+	);
+	uasort(
+		$regios,
+		function ( $a, $b ) {
+			return strcmp( $a[0], $b[0] );
+		}
+	);
+	if ( $regio && isset( $regios[ $regio ] ) ) {
+		$kaarten = array_values(
+			array_filter(
+				$kaarten,
+				function ( $c ) use ( $regio ) {
+					return sanitize_title( $c['regio'] ) === $regio;
+				}
+			)
+		);
+	} else {
+		$regio = '';
+	}
+	$kaarten = flipwork_publiek_volgorde( $kaarten );
+	// Kaarten met een openbaar profiel (aan te klikken) eerst.
+	if ( flipwork_publiek_profielen_aan() ) {
+		$met     = array_filter( $kaarten, function ( $c ) {
+			return flipwork_publiek_profiel_mag( $c['id'] );
+		} );
+		$kaarten = array_merge( array_values( $met ), array_values( array_diff_key( $kaarten, $met ) ) );
+	}
+	$kaarten = array_slice( $kaarten, 0, flipwork_publiek_per_pagina() * flipwork_publiek_max_paginas() );
+	return array( 'kaarten' => $kaarten, 'vakken' => $vakken, 'vak' => $vak, 'regios' => $regios, 'regio' => $regio );
 }
 
 /** Eén kaart: alleen tekst uit vaste lijsten, geen ID, code of link naar een kandidaat. */
@@ -396,6 +481,10 @@ function flipwork_publiek_kaart_html( $c, $knop = true ) {
 		return '<div class="pub-kaart">' . $inner . '</div>';
 	}
 	$inner .= '<span class="pub-meer">Bekijk profiel ' . flipwork_icon( 'arrow', 16 ) . '</span>';
+	// Gaf de kandidaat toestemming voor een openbaar profiel, dan gaat de kaart daarheen. Anders de pop-up.
+	if ( ! empty( $c['id'] ) && flipwork_publiek_profiel_mag( $c['id'] ) ) {
+		return '<a class="pub-kaart" href="' . esc_url( get_permalink( $c['id'] ) ) . '">' . $inner . '</a>';
+	}
 	return '<button type="button" class="pub-kaart" data-open="publiek-aanmelden">' . $inner . '</button>';
 }
 
@@ -430,15 +519,26 @@ function flipwork_publiek_overzicht_html( $a = array() ) {
 
 	$get    = wp_unslash( $_GET ); // phpcs:ignore WordPress.Security.NonceVerification
 	$vak    = isset( $get['vak'] ) && is_string( $get['vak'] ) ? sanitize_title( $get['vak'] ) : '';
+	$regio  = isset( $get['regio'] ) && is_string( $get['regio'] ) ? sanitize_title( $get['regio'] ) : '';
 	$pagina = isset( $get['pagina'] ) && is_string( $get['pagina'] ) ? max( 1, absint( $get['pagina'] ) ) : 1;
-	$res    = flipwork_publiek_voor_bezoeker( $vak );
-	$basis  = remove_query_arg( array( 'vak', 'pagina' ) );
+	$res    = flipwork_publiek_voor_bezoeker( $vak, $regio );
+	$basis  = remove_query_arg( array( 'vak', 'regio', 'pagina' ) );
+	$vbasis = $res['regio'] ? add_query_arg( 'regio', $res['regio'], $basis ) : $basis;
+	$rbasis = $res['vak'] ? add_query_arg( 'vak', $res['vak'], $basis ) : $basis;
 
 	if ( count( $res['vakken'] ) > 1 ) {
 		$h .= '<nav class="pub-filter chips" aria-label="Filter op vakgebied">';
-		$h .= '<a class="chip" href="' . esc_url( $basis ) . '"' . ( '' === $res['vak'] ? ' aria-current="true"' : '' ) . '>Alles</a>';
+		$h .= '<a class="chip" href="' . esc_url( $vbasis ) . '"' . ( '' === $res['vak'] ? ' aria-current="true"' : '' ) . '>Alle vakgebieden</a>';
 		foreach ( $res['vakken'] as $slug => $v ) {
-			$h .= '<a class="chip" href="' . esc_url( add_query_arg( 'vak', $slug, $basis ) ) . '"' . ( $slug === $res['vak'] ? ' aria-current="true"' : '' ) . '>' . esc_html( $v[0] ) . '</a>';
+			$h .= '<a class="chip" href="' . esc_url( add_query_arg( 'vak', $slug, $vbasis ) ) . '"' . ( $slug === $res['vak'] ? ' aria-current="true"' : '' ) . '>' . esc_html( $v[0] ) . '</a>';
+		}
+		$h .= '</nav>';
+	}
+	if ( count( $res['regios'] ) > 1 ) {
+		$h .= '<nav class="pub-filter chips" aria-label="Filter op regio">';
+		$h .= '<a class="chip" href="' . esc_url( $rbasis ) . '"' . ( '' === $res['regio'] ? ' aria-current="true"' : '' ) . '>Heel Nederland</a>';
+		foreach ( $res['regios'] as $slug => $v ) {
+			$h .= '<a class="chip" href="' . esc_url( add_query_arg( 'regio', $slug, $rbasis ) ) . '"' . ( $slug === $res['regio'] ? ' aria-current="true"' : '' ) . '>' . esc_html( $v[0] ) . '</a>';
 		}
 		$h .= '</nav>';
 	}
@@ -457,7 +557,7 @@ function flipwork_publiek_overzicht_html( $a = array() ) {
 	$h .= '</ul>';
 
 	if ( $paginas > 1 ) {
-		$args = $res['vak'] ? array( 'vak' => $res['vak'] ) : array();
+		$args = array_filter( array( 'vak' => $res['vak'], 'regio' => $res['regio'] ) );
 		$h   .= '<nav class="pub-paginas" aria-label="Pagina\'s">';
 		$h   .= $pagina > 1 ? '<a class="btn btn--ghost btn--small" rel="prev" href="' . esc_url( add_query_arg( $args + ( $pagina > 2 ? array( 'pagina' => $pagina - 1 ) : array() ), $basis ) ) . '">Vorige</a>' : '<span></span>';
 		$h   .= '<span class="fine">Pagina ' . (int) $pagina . ' van ' . (int) $paginas . '</span>';

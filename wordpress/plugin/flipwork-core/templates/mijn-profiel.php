@@ -334,10 +334,18 @@ $geblokkeerd = array_values( array_filter( array_map( 'trim', preg_split( '/\r\n
 				<?php if ( flipwork_publiek_aan() ) : wp_enqueue_style( 'flipwork-paginas' ); ?>
 				<div class="card stack" id="openbaar-overzicht">
 					<h3>Openbaar overzicht <span class="tag who-sees">Optioneel</span></h3>
-					<p class="fine">Bezoekers zonder account zien op Flipwork een kort overzicht van kandidaten. Daar sta je alleen in als je dat hier aanzet. Je kaart toont je vakgebied en functie, je provincie of landsdeel, je ervaring in een ruime band (bijvoorbeeld 5 tot 10 jaar), hooguit drie veelvoorkomende vaardigheden en je beschikbaarheid. Nooit je naam, profielcode, werkgevers, salaris of eigen teksten, en er is geen pagina die alleen over jou gaat.</p>
+					<p class="fine">Bezoekers zonder account zien op Flipwork een kort overzicht van kandidaten. Daar sta je alleen in als je dat hier aanzet. Je kaart toont je vakgebied en functie, je provincie of landsdeel, je ervaring in een ruime band (bijvoorbeeld 5 tot 10 jaar), hooguit drie veelvoorkomende vaardigheden en je beschikbaarheid. Nooit je naam, profielcode, werkgevers, salaris of eigen teksten<?php echo flipwork_publiek_profielen_aan() ? '. Een pagina die alleen over jou gaat, komt er alleen als je dat hieronder apart aanzet' : ', en er is geen pagina die alleen over jou gaat'; ?>.</p>
 					<p class="fine"><strong>Let op:</strong> ook bedrijven op je blokkeerlijst kunnen deze kaart zien als ze niet zijn ingelogd. Is je combinatie van functie, regio en ervaring zeldzaam, dan tonen we hem globaler, of helemaal niet.</p>
 					<input type="hidden" name="publiek_overzicht_veld" value="1">
 					<label class="check-label"><input type="checkbox" name="publiek_overzicht" value="1"<?php checked( (bool) get_post_meta( $k['id'], 'publiek_overzicht', true ) ); ?>> Toon een anonieme kaart van mij in het openbare overzicht</label>
+					<?php if ( flipwork_publiek_profielen_aan() ) : ?>
+						<input type="hidden" name="publiek_profiel_veld" value="1">
+						<label class="check-label"><input type="checkbox" name="publiek_profiel" value="1"<?php checked( (bool) get_post_meta( $k['id'], 'publiek_profiel', true ) ); ?>> Bezoekers mogen ook mijn profiel openen</label>
+						<p class="fine">Alleen samen met de kaart hierboven. Bezoekers zien dan je profiel zoals bedrijven het zien, met je eigen teksten, werkervaring zonder werkgevers en projecten zonder klanten. Nooit je naam, profielcode, werkgevers, klanten, contactgegevens, cv of salaris, en je ervaring alleen als band. Omdat je eigen teksten erin staan, is dit profiel minder anoniem dan de kaart. Zoekmachines nemen het niet op.</p>
+						<?php if ( get_post_meta( $k['id'], 'publiek_profiel', true ) && flipwork_publiek_profiel_mag( $k['id'] ) ) : ?>
+							<p class="fine"><a href="<?php echo esc_url( $k['url'] ); ?>">Bekijk je profiel</a> en kies bovenaan "Zo ziet iedereen het". Uitgelogd zie je precies wat een bezoeker ziet.</p>
+						<?php endif; ?>
+					<?php endif; ?>
 					<?php
 					if ( get_post_meta( $k['id'], 'publiek_overzicht', true ) ) :
 						$mijn_kaart = $k['zichtbaar'] ? flipwork_publiek_kaart_van( $k['id'] ) : null;
