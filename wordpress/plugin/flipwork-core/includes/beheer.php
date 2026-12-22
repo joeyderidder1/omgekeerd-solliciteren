@@ -398,6 +398,9 @@ function flipwork_beheer_opslaan( $post_id, $post ) {
 	if ( $voor_reden !== $reden ) {
 		$anders[] = $labels['beheer_reden'];
 	}
+	// Ook wat de beheerder invult mag geen contactgegevens in openbare tekst zetten (zie contactcheck.php).
+	flipwork_contact_opschonen( $post_id );
+
 	$notitie = $lang( 'notitie' );
 	if ( $anders || '' !== $notitie ) {
 		flipwork_beheer_log_toevoegen( $post_id, $anders, $notitie );
