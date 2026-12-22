@@ -28,12 +28,27 @@ add_action(
 /** Standaardinhoud van elk menu: tekst => link (zie flipwork_link). */
 function flipwork_standaard_menus() {
 	return array(
+		// Hooguit zes links. Wat minder vaak nodig is, staat in een uitklapmenu (derde waarde) en in de footer.
 		'flipwork-bezoeker'          => array(
 			array( 'Kandidaten', 'pagina:zoeken' ),
-			array( 'Zo werkt het', 'pagina:werkwijze' ),
-			array( 'Privacy', 'pagina:privacy-uitleg' ),
+			array(
+				'Zo werkt het',
+				'pagina:werkwijze',
+				array(
+					array( 'Jouw privacy', 'pagina:privacy-uitleg' ),
+					array( 'Vragen', 'pagina:vragen' ),
+				),
+			),
 			array( 'Prijzen', 'pagina:prijzen' ),
-			array( 'Vragen', 'pagina:vragen' ),
+			array(
+				'Over ons',
+				'pagina:over-ons',
+				array(
+					array( 'Blog', 'pagina:blog' ),
+					array( 'Nieuws', 'pagina:nieuws' ),
+					array( 'Contact', 'pagina:contact' ),
+				),
+			),
 			array( 'Inloggen', 'pagina:inloggen' ),
 		),
 		'flipwork-kandidaat'         => array(
@@ -160,8 +175,12 @@ function flipwork_installeer_menus() {
 			continue;
 		}
 		if ( ! $menu ) {
-			foreach ( $items as $i => $item ) {
-				flipwork_menu_item_toevoegen( $id, $item[0], $item[1], $i + 1 );
+			$positie = 0;
+			foreach ( $items as $item ) {
+				$ouder = flipwork_menu_item_toevoegen( $id, $item[0], $item[1], ++$positie );
+				foreach ( ! empty( $item[2] ) && is_int( $ouder ) ? $item[2] : array() as $kind ) {
+					flipwork_menu_item_toevoegen( $id, $kind[0], $kind[1], ++$positie, $ouder );
+				}
 			}
 		}
 		$locaties[ $loc ] = $id;
@@ -172,11 +191,13 @@ function flipwork_installeer_menus() {
 	}
 }
 
-function flipwork_menu_item_toevoegen( $menu_id, $tekst, $link, $positie ) {
+/** @return int|WP_Error id van het nieuwe menu-item */
+function flipwork_menu_item_toevoegen( $menu_id, $tekst, $link, $positie, $ouder = 0 ) {
 	$args = array(
-		'menu-item-title'    => $tekst,
-		'menu-item-status'   => 'publish',
-		'menu-item-position' => $positie,
+		'menu-item-title'     => $tekst,
+		'menu-item-status'    => 'publish',
+		'menu-item-position'  => $positie,
+		'menu-item-parent-id' => (int) $ouder,
 	);
 	$pagina = 0 === strpos( $link, 'pagina:' ) ? explode( '#', substr( $link, 7 ), 2 ) : null;
 	if ( $pagina && 'home' !== $pagina[0] && ! isset( $pagina[1] ) && flipwork_page_id( $pagina[0] ) ) {
@@ -188,7 +209,7 @@ function flipwork_menu_item_toevoegen( $menu_id, $tekst, $link, $positie ) {
 		$args['menu-item-type'] = 'custom';
 		$args['menu-item-url']  = $url;
 	}
-	wp_update_nav_menu_item( $menu_id, 0, $args );
+	return wp_update_nav_menu_item( $menu_id, 0, $args );
 }
 
 /**
@@ -229,7 +250,11 @@ function flipwork_menu_items( $locatie ) {
 	} else {
 		$standaard = flipwork_standaard_menus();
 		foreach ( isset( $standaard[ $locatie ] ) ? $standaard[ $locatie ] : array() as $item ) {
-			$items[] = array( 'tekst' => $item[0], 'url' => flipwork_link( $item[1] ), 'object' => 0, 'kinderen' => array() );
+			$kinderen = array();
+			foreach ( ! empty( $item[2] ) ? $item[2] : array() as $kind ) {
+				$kinderen[] = array( 'tekst' => $kind[0], 'url' => flipwork_link( $kind[1] ), 'object' => 0 );
+			}
+			$items[] = array( 'tekst' => $item[0], 'url' => flipwork_link( $item[1] ), 'object' => 0, 'kinderen' => $kinderen );
 		}
 	}
 
@@ -328,4 +353,171 @@ function flipwork_installeer_menus_43() {
 			);
 		}
 	}
+}
+
+/* ---------- Hooguit zes links in het hoofdmenu (update 4.4) ---------- */
+
+/** Hoeveel links er naast elkaar in het hoofdmenu staan (Instellingen > Flipwork). 0 = geen grens. */
+function flipwork_menu_max() {
+	return (int) get_option( 'flipwork_menu_max', 6 );
+}
+
+/**
+ * Past het menu niet binnen de grens, dan gaan de laatste links onder "Meer". Inloggen blijft altijd zichtbaar.
+ * Een link met een eigen uitklapmenu komt onder "Meer" samen met zijn links. Het menu in Weergave > Menu's
+ * verandert hierdoor niet.
+ */
+function flipwork_menu_inkorten( $items, $max = null ) {
+	$max = null === $max ? flipwork_menu_max() : (int) $max;
+	if ( $max < 2 || count( $items ) <= $max ) {
+		return $items;
+	}
+	$inloggen = untrailingslashit( strtok( (string) flipwork_page_url( 'inloggen' ), '?#' ) );
+	$vast     = array();
+	$rest     = array();
+	foreach ( $items as $item ) {
+		if ( $inloggen && untrailingslashit( strtok( (string) $item['url'], '?#' ) ) === $inloggen && empty( $item['kinderen'] ) ) {
+			$vast[] = $item;
+		} else {
+			$rest[] = $item;
+		}
+	}
+	$ruimte = max( 1, $max - 1 - count( $vast ) );
+	$meer   = array();
+	foreach ( array_slice( $rest, $ruimte ) as $item ) {
+		$url = trim( (string) $item['url'] );
+		if ( $url && '#' !== $url ) {
+			$meer[] = array( 'tekst' => $item['tekst'], 'url' => $url, 'huidig' => ! empty( $item['huidig'] ) && ! array_filter( wp_list_pluck( $item['kinderen'], 'huidig' ) ) );
+		}
+		foreach ( $item['kinderen'] as $kind ) {
+			$meer[] = $kind;
+		}
+	}
+	$uit = array_slice( $rest, 0, $ruimte );
+	if ( $meer ) {
+		$uit[] = array(
+			'tekst'    => 'Meer',
+			'url'      => '',
+			'object'   => 0,
+			'huidig'   => (bool) array_filter( wp_list_pluck( $meer, 'huidig' ) ),
+			'teller'   => 0,
+			'kinderen' => $meer,
+		);
+	}
+	return array_merge( $uit, $vast );
+}
+
+/**
+ * Welke pagina's in het bezoekersmenu onder welke link komen bij update 4.4. Sleutels zijn pagina's uit
+ * flipwork_page_id().
+ */
+function flipwork_menu_44_groepen() {
+	return array(
+		'werkwijze' => array( 'privacy-uitleg', 'vragen' ),
+		'over-ons'  => array( 'blog', 'nieuws', 'contact' ),
+	);
+}
+
+/**
+ * Update 4.4: het bezoekersmenu terug naar zes links. Privacy en Vragen gaan in een uitklapmenu onder
+ * Zo werkt het; Blog, Nieuws en Contact onder Over ons. Eén keer per site, en alleen als het menu meer dan
+ * zes links naast elkaar heeft. Links die je zelf al onder een andere link hebt gezet, of die zelf links
+ * eronder hebben, blijven waar ze staan. Wat er verschoof, wordt bewaard: onder Instellingen > Flipwork zet
+ * je het met één klik terug.
+ */
+function flipwork_installeer_menus_44() {
+	if ( get_option( 'flipwork_menus_44' ) ) {
+		return;
+	}
+	update_option( 'flipwork_menus_44', 1, false );
+	$locaties = get_nav_menu_locations();
+	if ( empty( $locaties['flipwork-bezoeker'] ) ) {
+		return;
+	}
+	$menu  = (int) $locaties['flipwork-bezoeker'];
+	$items = (array) wp_get_nav_menu_items( $menu );
+	$top   = array();
+	$ouder = array();
+	foreach ( $items as $mi ) {
+		if ( (int) $mi->menu_item_parent ) {
+			$ouder[ (int) $mi->menu_item_parent ] = true;
+		} else {
+			$top[] = $mi;
+		}
+	}
+	if ( count( $top ) <= 6 ) {
+		return;
+	}
+	$zoek = function ( $key ) use ( $top ) {
+		$pid = flipwork_page_id( $key );
+		if ( ! $pid ) {
+			return null;
+		}
+		$url = untrailingslashit( (string) get_permalink( $pid ) );
+		foreach ( $top as $mi ) {
+			if ( ( 'post_type' === $mi->type && (int) $mi->object_id === $pid ) || ( 'custom' === $mi->type && untrailingslashit( strtok( (string) $mi->url, '?#' ) ) === $url && false === strpos( (string) $mi->url, '#' ) ) ) {
+				return $mi;
+			}
+		}
+		return null;
+	};
+	$terug = array();
+	foreach ( flipwork_menu_44_groepen() as $hoofd => $kinderen ) {
+		$h = $zoek( $hoofd );
+		if ( ! $h ) {
+			continue;
+		}
+		foreach ( $kinderen as $key ) {
+			$k = $zoek( $key );
+			if ( ! $k || (int) $k->ID === (int) $h->ID || isset( $ouder[ (int) $k->ID ] ) ) {
+				continue;
+			}
+			$terug[ (int) $k->ID ] = 0;
+			update_post_meta( (int) $k->ID, '_menu_item_menu_item_parent', (string) (int) $h->ID );
+		}
+	}
+	if ( ! $terug ) {
+		return;
+	}
+	// Volgorde opnieuw: elke link direct gevolgd door de links eronder, zoals in Weergave > Menu's.
+	$volgorde = array();
+	foreach ( $items as $mi ) {
+		$volgorde[ (int) $mi->ID ] = (int) $mi->menu_order;
+	}
+	$kids = array();
+	foreach ( $items as $mi ) {
+		$p = isset( $terug[ (int) $mi->ID ] ) ? (int) get_post_meta( (int) $mi->ID, '_menu_item_menu_item_parent', true ) : (int) $mi->menu_item_parent;
+		$kids[ $p ][] = (int) $mi->ID;
+	}
+	$n    = 0;
+	$loop = function ( $p ) use ( &$loop, &$n, $kids ) {
+		foreach ( isset( $kids[ $p ] ) ? $kids[ $p ] : array() as $id ) {
+			wp_update_post( array( 'ID' => $id, 'menu_order' => ++$n ) );
+			$loop( $id );
+		}
+	};
+	$loop( 0 );
+	update_option( 'flipwork_menus_44_terug', array( 'menu' => $menu, 'items' => $terug, 'volgorde' => $volgorde ), false );
+}
+
+/** Zet de links die update 4.4 in een uitklapmenu zette, weer naast elkaar. */
+function flipwork_menus_44_terugzetten() {
+	$terug = get_option( 'flipwork_menus_44_terug' );
+	if ( ! is_array( $terug ) || empty( $terug['items'] ) ) {
+		return false;
+	}
+	foreach ( $terug['items'] as $id => $parent ) {
+		if ( is_nav_menu_item( (int) $id ) ) {
+			update_post_meta( (int) $id, '_menu_item_menu_item_parent', (string) (int) $parent );
+		}
+	}
+	foreach ( isset( $terug['volgorde'] ) ? (array) $terug['volgorde'] : array() as $id => $orde ) {
+		if ( is_nav_menu_item( (int) $id ) ) {
+			wp_update_post( array( 'ID' => (int) $id, 'menu_order' => (int) $orde ) );
+		}
+	}
+	delete_option( 'flipwork_menus_44_terug' );
+	// Met het oude menu ook geen grens, anders gaan de links alsnog onder "Meer".
+	update_option( 'flipwork_menu_max', 0 );
+	return true;
 }

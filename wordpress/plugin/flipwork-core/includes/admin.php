@@ -37,6 +37,7 @@ add_action(
 		register_setting( 'flipwork', 'flipwork_publiek_profielen', array( 'type' => 'integer', 'default' => 0, 'sanitize_callback' => $bool ) );
 		register_setting( 'flipwork', 'flipwork_publiek_k', array( 'type' => 'integer', 'default' => 3, 'sanitize_callback' => $int( 2, 20 ) ) );
 		register_setting( 'flipwork', 'flipwork_publiek_paginas', array( 'type' => 'integer', 'default' => 3, 'sanitize_callback' => $int( 1, 10 ) ) );
+		register_setting( 'flipwork', 'flipwork_menu_max', array( 'type' => 'integer', 'default' => 6, 'sanitize_callback' => $int( 0, 12 ) ) );
 		register_setting( 'flipwork', 'flipwork_contact_email', array( 'type' => 'string', 'default' => '', 'sanitize_callback' => 'sanitize_email' ) );
 	}
 );
@@ -56,6 +57,8 @@ add_action(
 			flipwork_installeer_menus( true );
 		} elseif ( 'home' === $wat ) {
 			flipwork_installeer_homepage( true );
+		} elseif ( 'menu44' === $wat ) {
+			flipwork_menus_44_terugzetten();
 		} elseif ( 'terug' === $wat ) {
 			flipwork_homepage_herstellen();
 		}
@@ -103,6 +106,14 @@ function flipwork_settings_page() {
 						</td>
 					</tr>
 				<?php endforeach; ?>
+			</table>
+			<h2>Menu</h2>
+			<table class="form-table" role="presentation">
+				<tr>
+					<th scope="row"><label for="flipwork-menu-max">Links in het hoofdmenu</label></th>
+					<td>Hooguit <input id="flipwork-menu-max" type="number" min="0" max="12" name="flipwork_menu_max" value="<?php echo (int) flipwork_menu_max(); ?>" class="small-text"> naast elkaar
+					<p class="description">Staan er meer links in een menu (Weergave &gt; Menu's), dan komen de laatste onder <em>Meer</em>. Inloggen blijft altijd zichtbaar. Uitklapmenu's maak je door in Weergave &gt; Menu's een link een stap naar rechts te slepen, onder een andere link. 0 = geen grens.</p></td>
+				</tr>
 			</table>
 			<h2>Werkgevers</h2>
 			<table class="form-table" role="presentation">
@@ -183,12 +194,16 @@ function flipwork_settings_page() {
 		$knoppen = array(
 			'paginas' => array( 'Ontbrekende pagina\'s aanmaken', 'Maakt alleen pagina\'s aan die er niet (meer) zijn.' ),
 			'menus'   => array( 'Ontbrekende menu\'s aanmaken', 'Maakt de menu\'s per rol aan als ze er niet zijn en koppelt ze aan hun plek.' ),
+			'menu44'  => array( 'Bezoekersmenu van vóór versie 4.4 terugzetten', 'Versie 4.4 zette Privacy en Vragen onder Zo werkt het, en Blog, Nieuws en Contact onder Over ons. Dit zet ze weer naast elkaar en haalt de grens van zes links weg.' ),
 			'terug'   => array( 'Homepage van vóór het inkorten terugzetten', 'Heb je in versie 4.1 op Homepage inkorten geklikt? Dit zet de laatste versie mét de lange blokken en jouw teksten terug. De huidige versie blijft als revisie bewaard.' ),
 			'home'    => array( 'Homepage opnieuw vullen', 'Let op: zet alle homepage-blokken terug met de standaardteksten. De oude versie blijft als revisie bewaard.' ),
 		);
 		// Terugzetten alleen tonen als er iets terug te zetten is.
 		if ( ! flipwork_home_revisie_voor_inkorten() ) {
 			unset( $knoppen['terug'] );
+		}
+		if ( ! get_option( 'flipwork_menus_44_terug' ) ) {
+			unset( $knoppen['menu44'] );
 		}
 		foreach ( $knoppen as $wat => $tekst ) :
 			?>
