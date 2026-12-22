@@ -769,6 +769,26 @@ function flipwork_pagina_inhoud( $key ) {
 			return $b( 'flipwork/paginakop', array( 'kop' => 'Blog', 'lead' => 'Praktische artikelen voor werkzoekenden en werkgevers: profielen, salaris, privacy en het eerste gesprek.' ) ) . "\n\n" . $b( 'flipwork/berichten' );
 		case 'nieuws':
 			return $b( 'flipwork/paginakop', array( 'kop' => 'Nieuws', 'lead' => 'Wat er nieuw is bij Flipwork: aankondigingen, nieuwe functies en wijzigingen in onze regels.' ) ) . "\n\n" . $b( 'flipwork/berichten', array( 'bron' => 'nieuws', 'weergave' => 'lijst' ) );
+		case 'werkwijze':
+			return implode(
+				"\n\n",
+				array(
+					$b( 'flipwork/werkwijze-kop' ),
+					$b( 'flipwork/werkwijze-route' ),
+					$b( 'flipwork/tijdlijn', array( 'achtergrond' => 'zacht', 'lead' => 'Zo kan een eerste week eruitzien voor een werkzoekende. Jij bepaalt het tempo.' ) ),
+					$b( 'flipwork/werkwijze-route', array(
+						'anker'     => 'werkgevers',
+						'label'     => 'Voor werkgevers',
+						'kop'       => 'Kies zelf je *nieuwe collega.*',
+						'lead'      => 'Geen vacature die gevonden moet worden en geen stapel brieven. Je zoekt zelf, stuurt een aanbod naar wie past en betaalt pas bij resultaat.',
+						'stappen'   => flipwork_werkwijze_stappen( 'w' ),
+						'knop'      => 'Zoek kandidaten',
+						'knop_link' => 'pagina:zoeken',
+					) ),
+					$b( 'flipwork/vragen' ),
+					$b( 'flipwork/slot' ),
+				)
+			);
 		case 'landing':
 			return implode(
 				"\n\n",

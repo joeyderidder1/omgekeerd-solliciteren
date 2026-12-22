@@ -22,6 +22,8 @@ function flipwork_pagina_lijst() {
 		'blog'        => array( 'Blog', 'blog', 'inhoud' ),
 		'nieuws'      => array( 'Nieuws', 'nieuws', 'inhoud' ),
 		'landing'     => array( 'Vacatures waarbij het salaris al vaststaat', 'vacatures', 'inhoud', 'draft' ),
+		// Sinds 4.2: de uitgebreide uitleg van beide routes. De homepage toont de korte versie.
+		'werkwijze'   => array( 'Zo werkt het', 'werkwijze', 'inhoud' ),
 	);
 }
 
