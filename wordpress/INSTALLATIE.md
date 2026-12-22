@@ -70,6 +70,8 @@ Ga naar **Weergave > Menu's**. Er is een menu per rol:
 | Accountmenu werkgever | Het menuutje onder de initialen van een werkgever |
 | Links onderaan | De voet van elke pagina |
 
+**Hooguit zes links.** Het hoofdmenu toont standaard hooguit zes links naast elkaar. Staan er meer in een menu, dan komen de laatste onder *Meer* (Inloggen blijft altijd zichtbaar). De grens stel je in bij **Instellingen > Flipwork > Menu** (0 = geen grens). Liever zelf indelen? Maak een uitklapmenu door in **Weergave > Menu's** een link een stap naar rechts te slepen, onder een andere link. Wat niet in de kop past, staat ook in de footer.
+
 De knoppen in de kop (zoals "Inloggen" en "Account maken") en de teksten in de voet pas je aan door in een pagina op de kop of de voet te klikken. Je kunt ook gaan naar **Weergave > Editor > Patronen**, onder *Template-onderdelen*: *Kop met menu* en *Voet*.
 
 ## Kleuren en lettertype
@@ -257,3 +259,13 @@ Alles is getest in een lokale WordPress 6.6 met alle rollen: account maken, prof
 - **De blok-editor** is in versie 2.2 alleen kort getest: blokken kiezen en het paneel *Opmaak* met de nieuwe ruimte-velden. Probeer grote wijzigingen eerst op een testkopie.
 - **E-mails**. Er was geen mailserver. Test dit na het installeren van de SMTP-plugin.
 - **Overstappen met de echte gegevens** van joey-ridder.nl. Doe dit eerst op een kopie.
+
+### Kortere menubalk (4.4)
+
+- **Menu voor bezoekers** gaat van tien naar vijf links, plus de knop *Account maken*:
+  *Kandidaten* · *Zo werkt het* ▾ (*Zo werkt het*, *Privacy*, *Vragen*) · *Prijzen* · *Over ons* ▾ (*Over ons*, *Blog*, *Nieuws*, *Contact*) · *Inloggen*.
+- **Bestaande sites**: dit gebeurt één keer bij de update, en alleen als het bezoekersmenu meer dan zes links naast elkaar heeft. Er wordt niets verwijderd of hernoemd: de links schuiven alleen onder *Zo werkt het* en *Over ons*. Links die je zelf al onder een andere link had gezet, blijven staan. Ontbreekt *Zo werkt het* of *Over ons* in je menu, dan blijven de links van dat groepje naast elkaar staan.
+- **Terugzetten**: bij **Instellingen > Flipwork > Standaard opnieuw klaarzetten** staat de knop *Bezoekersmenu van vóór versie 4.4 terugzetten*. Die zet de links weer naast elkaar in de oude volgorde en zet de grens van zes links uit.
+- **Grens van zes**: zie *Menu's aanpassen* hierboven. Geldt ook voor de menu's van kandidaten en werkgevers (die hebben er standaard vier).
+- **Footer**: de standaardkolom *Platform* heeft er *Jouw privacy* en *Vragen* bij, zodat alles uit de uitklapmenu's ook onderaan staat.
+

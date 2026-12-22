@@ -32,7 +32,7 @@ flipwork_blok(
 
 function flipwork_render_kop( $a ) {
 	$rol  = flipwork_rol();
-	$menu = flipwork_menu_items( 'flipwork-' . $rol );
+	$menu = flipwork_menu_inkorten( flipwork_menu_items( 'flipwork-' . $rol ) );
 
 	$h  = '<div class="flipwork-kop">';
 	$h .= '<a class="skip" href="#inhoud">Naar de inhoud</a>';
@@ -150,7 +150,9 @@ function flipwork_voet_standaard_kolommen() {
 	$home     = home_url( '/' );
 	$platform = array(
 		$pagina( 'werkwijze', 'Zo werkt het' ) ?: array( 'tekst' => 'Zo werkt het', 'url' => $home . '#zo-werkt-het', 'huidig' => false ),
+		$pagina( 'privacy-uitleg', 'Jouw privacy' ),
 		$pagina( 'prijzen', 'Prijzen' ) ?: array( 'tekst' => 'Prijzen', 'url' => $home . '#prijzen', 'huidig' => false ),
+		$pagina( 'vragen', 'Vragen' ),
 		$pagina( 'zoeken', 'Kandidaten zoeken' ),
 	);
 	if ( ! is_user_logged_in() ) {
