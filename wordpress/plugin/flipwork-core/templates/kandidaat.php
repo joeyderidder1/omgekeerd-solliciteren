@@ -49,7 +49,7 @@ $aanbod   = $bestaand ? flipwork_aanbod( $bestaand[0] ) : null;
 		<?php endif; ?>
 	</div>
 	<p class="view-note" role="status">
-		<span class="v-pub"><?php echo esc_html( $eigen ? 'Zo zien bedrijven je profiel. De zwarte balken blijven verborgen tot jij ja zegt op een aanbod.' : ( $bezoeker ? 'Openbaar profiel. De kandidaat koos er zelf voor om dit te delen. Naam, werkgevers, klanten, contactgegevens en salaris blijven verborgen.' : $a['uitleg_pub'] ) ); ?></span>
+		<span class="v-pub"><?php echo esc_html( $eigen ? 'Zo zien bedrijven je profiel. De zwarte balken blijven verborgen tot jij ja zegt op een aanbod.' : ( $bezoeker ? 'Openbaar profiel. Naam, werkgevers, klanten, contactgegevens en salaris blijven verborgen tot de kandidaat ja zegt op een aanbod.' : $a['uitleg_pub'] ) ); ?></span>
 		<?php if ( $toegang ) : ?>
 			<span class="v-shared v-plain"><?php echo esc_html( $eigen ? 'Zo ziet een bedrijf je profiel nadat jij ja zei op zijn aanbod.' : $a['uitleg_ja'] ); ?></span>
 		<?php endif; ?>

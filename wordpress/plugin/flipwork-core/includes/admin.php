@@ -33,6 +33,7 @@ add_action(
 		register_setting( 'flipwork', 'flipwork_reactietermijn', array( 'type' => 'integer', 'default' => 5, 'sanitize_callback' => $int( 1, 60 ) ) );
 		register_setting( 'flipwork', 'flipwork_actueel_dagen', array( 'type' => 'integer', 'default' => 0, 'sanitize_callback' => $int( 0, 365 ) ) );
 		register_setting( 'flipwork', 'flipwork_publiek_aan', array( 'type' => 'integer', 'default' => 1, 'sanitize_callback' => $bool ) );
+		register_setting( 'flipwork', 'flipwork_publiek_alle', array( 'type' => 'integer', 'default' => 0, 'sanitize_callback' => $bool ) );
 		register_setting( 'flipwork', 'flipwork_publiek_profielen', array( 'type' => 'integer', 'default' => 0, 'sanitize_callback' => $bool ) );
 		register_setting( 'flipwork', 'flipwork_publiek_k', array( 'type' => 'integer', 'default' => 3, 'sanitize_callback' => $int( 2, 20 ) ) );
 		register_setting( 'flipwork', 'flipwork_publiek_paginas', array( 'type' => 'integer', 'default' => 3, 'sanitize_callback' => $int( 1, 10 ) ) );
@@ -142,6 +143,11 @@ function flipwork_settings_page() {
 				<tr>
 					<th scope="row">Overzicht tonen</th>
 					<td><input type="hidden" name="flipwork_publiek_aan" value="0"><label><input type="checkbox" name="flipwork_publiek_aan" value="1" <?php checked( get_option( 'flipwork_publiek_aan', 1 ) ); ?>> Bezoekers zien anonieme kaarten van kandidaten die daar toestemming voor gaven</label></td>
+				</tr>
+				<tr>
+					<th scope="row">Wie staat erin</th>
+					<td><input type="hidden" name="flipwork_publiek_alle" value="0"><label><input type="checkbox" name="flipwork_publiek_alle" value="1" <?php checked( get_option( 'flipwork_publiek_alle', 0 ) ); ?>> Alle kandidaten die online staan, zonder vinkje per kandidaat</label>
+					<p class="description">Dan zien bezoekers zonder account op <em>Kandidaten zoeken</em> en bij <em>Uitgelichte profielen</em> iedereen die online staat, en kunnen ze elk profiel openen in de anonieme weergave: geen naam, profielcode, werkgevers, klanten, contactgegevens, cv of salaris, ervaring als band en regio als provincie. Kandidaten zien dit bij <em>Mijn profiel</em>. <strong>Pas ook je privacyverklaring aan</strong> (nu staat daar dat alleen bedrijven met een account het profiel zien) en laat kandidaten het weten. Uit = alleen kandidaten die het zelf aanzetten.</p></td>
 				</tr>
 				<tr>
 					<th scope="row">Profielen openen</th>

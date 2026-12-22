@@ -31,22 +31,22 @@ function flipwork_standaard_menus() {
 		'flipwork-bezoeker'          => array(
 			array( 'Kandidaten', 'pagina:zoeken' ),
 			array( 'Zo werkt het', 'pagina:werkwijze' ),
-			array( 'Privacy', '#privacy' ),
-			array( 'Prijzen', '#prijzen' ),
-			array( 'Vragen', '#vragen' ),
+			array( 'Privacy', 'pagina:privacy-uitleg' ),
+			array( 'Prijzen', 'pagina:prijzen' ),
+			array( 'Vragen', 'pagina:vragen' ),
 			array( 'Inloggen', 'pagina:inloggen' ),
 		),
 		'flipwork-kandidaat'         => array(
 			array( 'Home', 'pagina:home' ),
 			array( 'Aanbiedingen', 'pagina:dashboard' ),
 			array( 'Mijn profiel', 'pagina:profiel' ),
-			array( 'Vragen', '#vragen' ),
+			array( 'Vragen', 'pagina:vragen' ),
 		),
 		'flipwork-werkgever'         => array(
 			array( 'Home', 'pagina:home' ),
 			array( 'Overzicht', 'pagina:dashboard' ),
 			array( 'Kandidaten zoeken', 'pagina:zoeken' ),
-			array( 'Vragen', '#vragen' ),
+			array( 'Vragen', 'pagina:vragen' ),
 		),
 		'flipwork-account-kandidaat' => array(
 			array( 'Mijn profiel', 'pagina:profiel' ),
@@ -273,4 +273,59 @@ function flipwork_menu_items( $locatie ) {
 		}
 	}
 	return $items;
+}
+
+/**
+ * Update 4.3: menu-links naar secties op de homepage (#zo-werkt-het, #privacy, #prijzen, #vragen) worden
+ * links naar de gewone pagina's met die inhoud. Geldt voor alle Flipwork-menu's, één keer per site.
+ * De tekst van de link blijft zoals je hem had. Andere links blijven staan.
+ */
+function flipwork_installeer_menus_43() {
+	if ( get_option( 'flipwork_menus_43' ) ) {
+		return;
+	}
+	update_option( 'flipwork_menus_43', 1, false );
+	$map = array(
+		'zo-werkt-het' => 'werkwijze',
+		'privacy'      => 'privacy-uitleg',
+		'prijzen'      => 'prijzen',
+		'vragen'       => 'vragen',
+	);
+	$home = untrailingslashit( home_url( '/' ) );
+	foreach ( array_unique( array_filter( array_map( 'intval', get_nav_menu_locations() ) ) ) as $menu ) {
+		foreach ( (array) wp_get_nav_menu_items( $menu ) as $mi ) {
+			if ( 'custom' !== $mi->type ) {
+				continue;
+			}
+			$url = (string) $mi->url;
+			$pos = strpos( $url, '#' );
+			if ( false === $pos ) {
+				continue;
+			}
+			$voor  = untrailingslashit( substr( $url, 0, $pos ) );
+			$anker = substr( $url, $pos + 1 );
+			if ( ( '' !== $voor && $voor !== $home ) || ! isset( $map[ $anker ] ) ) {
+				continue;
+			}
+			$pid = flipwork_page_id( $map[ $anker ] );
+			if ( ! $pid || 'publish' !== get_post_status( $pid ) ) {
+				continue;
+			}
+			wp_update_nav_menu_item(
+				$menu,
+				$mi->ID,
+				array(
+					'menu-item-title'     => $mi->title,
+					'menu-item-status'    => 'publish',
+					'menu-item-type'      => 'post_type',
+					'menu-item-object'    => 'page',
+					'menu-item-object-id' => $pid,
+					'menu-item-position'  => (int) $mi->menu_order,
+					'menu-item-parent-id' => (int) $mi->menu_item_parent,
+					'menu-item-classes'   => implode( ' ', array_filter( (array) $mi->classes ) ),
+					'menu-item-target'    => $mi->target,
+				)
+			);
+		}
+	}
 }

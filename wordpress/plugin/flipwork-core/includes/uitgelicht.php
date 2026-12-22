@@ -72,11 +72,7 @@ function flipwork_uitgelicht_kaarten( $aantal, $codes = '' ) {
 }
 
 function flipwork_uitgelicht_voorbeelden() {
-	return array(
-		array( 'titel' => 'Allround hovenier', 'vak' => 'Groen en buitenruimte', 'regio' => 'Utrecht', 'band' => '5 tot 10 jaar ervaring', 'besch' => 'Binnen een maand beschikbaar', 'tools' => array( 'Bestrating', 'Snoeien' ) ),
-		array( 'titel' => 'Webdesigner', 'vak' => 'ICT en webdesign', 'regio' => 'Gelderland', 'band' => '2 tot 5 jaar ervaring', 'besch' => 'Open voor een goed aanbod', 'tools' => array( 'Figma', 'WordPress' ) ),
-		array( 'titel' => 'Accountant', 'vak' => 'Financiën en administratie', 'regio' => 'Noord-Holland', 'band' => '5 tot 10 jaar ervaring', 'besch' => 'Binnen drie maanden beschikbaar', 'tools' => array( 'Exact Online' ) ),
-	);
+	return flipwork_publiek_voorbeelden();
 }
 
 flipwork_blok(

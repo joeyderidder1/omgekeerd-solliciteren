@@ -197,6 +197,12 @@ Bezoekers zonder account zien op *Kandidaten zoeken* een greep uit de kandidaten
 
 Zolang er weinig kandidaten zijn, staan er dus maar een paar kaarten (of geen). Dat is de bedoeling.
 
+### Alle profielen openbaar en gewone pagina's in het menu (4.3)
+
+- **Instellingen > Flipwork > Wie staat erin**: met het vinkje *Alle kandidaten die online staan* hoeft een kandidaat niets meer aan te zetten. Bezoekers zonder account zien op *Kandidaten zoeken* en bij *Uitgelichte profielen* iedereen die online staat, en openen elk profiel in de anonieme weergave (geen naam, profielcode, werkgevers, klanten, contactgegevens, cv of salaris). De kaarten worden dan niet meer veralgemeend. **Pas je privacyverklaring aan** en laat kandidaten het weten; bij *Mijn profiel* zien ze het meteen.
+- **Nog niemand online?** Dan staan er vier kaarten met het label *Voorbeeld*, in plaats van een lege pagina.
+- **Menu**: *Privacy*, *Prijzen* en *Vragen* zijn nu gewone pagina's (`/jouw-privacy/`, `/prijzen/`, `/vragen/`), net als *Zo werkt het* (`/werkwijze/`). Menu-links naar `#zo-werkt-het`, `#privacy`, `#prijzen` en `#vragen` worden bij de update één keer omgezet naar die pagina's, in alle Flipwork-menu's. De tekst van je links blijft staan.
+
 ### Uitgelichte profielen en een compacte homepage (4.1)
 
 - **Blok *Homepage: uitgelichte profielen***: drie (instelbaar) kandidaten met een openbaar profiel, elke dag in een andere volgorde, met een knop *Bekijk alle kandidaten*. Wil je iemand vast tonen, vul dan de profielcode in (bijvoorbeeld K-1040). Zijn er te weinig openbare profielen, dan vult het blok aan met anonieme kaarten, en als er nog niets is met voorbeeldkaarten (uit te zetten in het blok).
