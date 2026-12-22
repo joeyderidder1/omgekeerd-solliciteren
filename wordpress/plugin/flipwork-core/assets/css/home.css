@@ -1,4 +1,8 @@
 /* Flipwork: blokken van de homepage. Animaties alleen met JavaScript (klasse .js op <html>), zodat de editor alles stil en zichtbaar toont. */
+/* Letter voor tekst met alleen een omlijning (lopende band, oude prijs). De variabele letter heeft overlappende
+   contouren; met een rand erom zie je die lijnen door elkaar lopen. Dit is dezelfde letter (vet, 700) met de
+   overlappen samengevoegd. Instrument Sans, SIL Open Font License (zie assets/fonts/OFL.txt). */
+@font-face { font-family: "Flipwork Omlijnd"; src: url(../fonts/flipwork-outline.woff2) format("woff2"); font-weight: 700; font-style: normal; font-display: swap; }
 .mega { font-weight: 700; font-size: clamp(3rem, 9.6vw, 9.5rem); line-height: .9; letter-spacing: -0.045em; text-wrap: initial; }
 @media (max-width: 600px) {
   .hero .mega { font-size: 15.5vw; }
@@ -50,6 +54,7 @@
 .run { display: flex; width: max-content; animation: run 38s linear infinite; }
 .run ul { display: flex; flex: none; }
 .run li { flex: none; display: inline-flex; align-items: center; gap: .4em; padding-right: .4em; font-weight: 700; font-size: clamp(2.5rem, 6vw, 5.5rem); letter-spacing: -0.04em; line-height: 1.05; white-space: nowrap; }
+.run li:nth-child(even), .prices li.ref .amt { font-family: "Flipwork Omlijnd", var(--wp--preset--font-family--instrument-sans, sans-serif); font-weight: 700; font-variation-settings: normal; }
 .run li:nth-child(even) { color: transparent; -webkit-text-stroke: 2px var(--ink); }
 .run li::after { content: ""; width: .5em; height: .17em; background: var(--accent); border-radius: 2px; }
 .band-run:hover .run, .band-run.is-paused .run { animation-play-state: paused; }
@@ -66,10 +71,11 @@
 .pause { position: absolute; right: max(16px, env(safe-area-inset-right)); bottom: 10px; }
 .how .rond-pauze { background: transparent; color: inherit; border-color: color-mix(in srgb, currentColor 40%, transparent); }
 .how .rond-pauze:hover { border-color: currentColor; background: color-mix(in srgb, currentColor 10%, transparent); }
-.sec { padding-block: clamp(64px, 9vw, 128px); }
-.big-h { font-weight: 700; font-size: clamp(2.5rem, 1rem + 6vw, 6.5rem); line-height: .95; letter-spacing: -0.04em; }
+.sec { padding-block: clamp(56px, 7vw, 104px); }
+/* Grote koppen: nog steeds groot, maar een stap kleiner dan eerst (was tot 6.5rem). */
+.big-h { font-weight: 700; font-size: clamp(2.25rem, 1rem + 4.2vw, 5rem); line-height: .95; letter-spacing: -0.04em; }
 .big-h .soft { color: var(--muted); }
-.sec-head { display: flex; flex-direction: column; gap: 18px; margin-bottom: clamp(32px, 5vw, 64px); max-width: 60rem; }
+.sec-head { display: flex; flex-direction: column; gap: 16px; margin-bottom: clamp(24px, 3.5vw, 44px); max-width: 60rem; }
 .profiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
 @media (max-width: 900px) {
   .profiles { grid-template-columns: 1fr; }
@@ -87,20 +93,25 @@
 .kv { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 8px 14px; font-size: .9375rem; align-items: center; }
 .kv dt { color: var(--muted); }
 .kv dd { font-weight: 650; }
-.how { background: var(--night); color: var(--night-ink); border-radius: clamp(28px, 5vw, 64px); margin-inline: clamp(8px, 1.5vw, 24px); padding-block: clamp(64px, 8vw, 112px); }
+.how { background: var(--night); color: var(--night-ink); border-radius: clamp(28px, 5vw, 64px); margin-inline: clamp(8px, 1.5vw, 24px); padding-block: clamp(48px, 5.5vw, 80px); }
 .how .big-h .soft { color: var(--night-muted); }
 .how .seg { background: var(--night-2); border-color: var(--night-line); }
 .how .seg button { color: var(--night-muted); }
 .how .seg [aria-pressed="true"] { background: var(--night-ink); color: var(--night); }
-.how-grid { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: clamp(32px, 6vw, 96px); align-items: center; }
+.how-grid { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: clamp(32px, 6vw, 96px); align-items: center; }
+.how-links { min-width: 0; }
+.how .big-h { font-size: clamp(2.25rem, 1rem + 3.4vw, 4.25rem); }
+.how-voet { margin-top: 20px; gap: 8px 20px; }
+.how-voet .link-btn { font-weight: 650; font-size: 1rem; }
 @media (max-width: 860px) {
   .how-grid { grid-template-columns: 1fr; }
-  .phone { margin-inline: auto; }
+  .phone { margin-inline: auto; width: 240px; }
 }
 .steps-list { display: flex; flex-direction: column; gap: 6px; }
-.steps-list button { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 4px 16px; text-align: left; padding: 14px 16px; border-radius: 16px; border: 1px solid var(--night-line); background: transparent; color: var(--night-ink); }
+.steps-list button { width: 100%; }
+.steps-list button { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 2px 14px; text-align: left; padding: 10px 14px; border-radius: 16px; border: 1px solid var(--night-line); background: transparent; color: var(--night-ink); }
 .steps-list button[aria-current="step"] { background: var(--night-2); border-color: var(--night-accent); }
-.steps-list .n { grid-row: span 2; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--night-ink); color: var(--night); font-weight: 700; }
+.steps-list .n { grid-row: span 2; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--night-ink); color: var(--night); font-weight: 700; }
 .steps-list [aria-current="step"] .n { background: var(--night-accent); }
 .steps-list strong { font-size: 1.125rem; }
 .steps-list .d { color: var(--night-muted); font-size: .9375rem; display: none; }
@@ -110,7 +121,7 @@
 .steps-list .bar i { display: block; height: 100%; background: var(--night-accent); transform-origin: left; animation: fill var(--dur, 5s) linear both; }
 .how.is-paused .steps-list .bar i { animation-play-state: paused; }
 @keyframes fill { from { transform: scaleX(0); } }
-.phone { width: 300px; max-width: 100%; aspect-ratio: 9 / 18.5; border-radius: 44px; border: 10px solid #000; background: var(--wp--preset--color--achtergrond, #F5F7FC); color: var(--wp--preset--color--inkt, #0F1A3D); box-shadow: 0 40px 80px -30px rgba(0, 0, 0, .8); overflow: hidden; position: relative; --ink: var(--wp--preset--color--inkt, #0F1A3D); --muted: var(--wp--preset--color--gedempt, #4A5578); --bg-alt: var(--wp--preset--color--achtergrond-2, #EBEFFA); --redact: var(--wp--preset--color--inkt, #0F1A3D); --line: var(--wp--preset--color--lijn, #D5DBEE); --surface: #fff; --accent: var(--wp--preset--color--accent, #2842E0); --accent-ink: #fff; --ok: var(--wp--preset--color--groen, #0B7A4F); --ok-soft: var(--wp--preset--color--groen-zacht, #DDF3E8); }
+.phone { width: 280px; max-width: 100%; aspect-ratio: 9 / 18; border-radius: 44px; border: 10px solid #000; background: var(--wp--preset--color--achtergrond, #F5F7FC); color: var(--wp--preset--color--inkt, #0F1A3D); box-shadow: 0 40px 80px -30px rgba(0, 0, 0, .8); overflow: hidden; position: relative; --ink: var(--wp--preset--color--inkt, #0F1A3D); --muted: var(--wp--preset--color--gedempt, #4A5578); --bg-alt: var(--wp--preset--color--achtergrond-2, #EBEFFA); --redact: var(--wp--preset--color--inkt, #0F1A3D); --line: var(--wp--preset--color--lijn, #D5DBEE); --surface: #fff; --accent: var(--wp--preset--color--accent, #2842E0); --accent-ink: #fff; --ok: var(--wp--preset--color--groen, #0B7A4F); --ok-soft: var(--wp--preset--color--groen-zacht, #DDF3E8); }
 .phone .scr { position: absolute; inset: 0; padding: 44px 16px 16px; display: flex; flex-direction: column; gap: 10px; font-size: .875rem; line-height: 1.4; }
 .phone .scr[hidden] { display: none; }
 .js .phone .scr:not([hidden]) { animation: scr-in .5s cubic-bezier(.2, .8, .2, 1); }
@@ -125,7 +136,7 @@
 .phone .chat.me { align-self: flex-end; border-radius: 14px 14px 4px 14px; background: var(--wp--preset--color--accent, #2842E0); color: #fff; border: 0; }
 .phone .kvs { display: grid; grid-template-columns: max-content 1fr; gap: 4px 10px; }
 .phone .kvs span:nth-child(odd) { color: var(--wp--preset--color--gedempt, #4A5578); }
-.tl { position: relative; display: flex; flex-direction: column; gap: clamp(28px, 4vw, 44px); padding-left: 64px; max-width: 760px; }
+.tl { position: relative; display: flex; flex-direction: column; gap: clamp(18px, 2.6vw, 28px); padding-left: 64px; max-width: 760px; }
 .tl::before, .tl::after { content: ""; position: absolute; left: 21px; top: 8px; bottom: 8px; width: 3px; border-radius: 3px; background: var(--line); }
 .tl::after { background: var(--accent); transform-origin: top; transform: scaleY(var(--tl, 0)); }
 .tl li { position: relative; display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 4px 24px; color: var(--muted); transition: color .4s; }
@@ -135,7 +146,7 @@
 .tl li::before { content: ""; position: absolute; left: -51px; top: 6px; width: 20px; height: 20px; border-radius: 50%; background: var(--surface); border: 3px solid var(--line-strong); transition: background .4s, border-color .4s, transform .4s; z-index: 1; }
 .tl li.on { color: var(--ink); }
 .tl li.on::before { background: var(--accent); border-color: var(--accent); transform: scale(1.15); }
-.tl .day { font-weight: 700; font-size: clamp(1.5rem, 1rem + 1.6vw, 2.25rem); letter-spacing: -0.03em; line-height: 1; }
+.tl .day { font-weight: 700; font-size: clamp(1.375rem, 1rem + 1.2vw, 1.875rem); letter-spacing: -0.03em; line-height: 1; }
 .tl li.on .day { color: var(--accent); }
 .tl strong { font-size: 1.25rem; display: block; }
 .quick { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 24px; align-items: stretch; }
@@ -143,7 +154,7 @@
   .quick { grid-template-columns: 1fr; }
 }
 .quick .result { background: var(--wp--preset--color--inkt, #0F1A3D); color: var(--wp--preset--color--nacht-tekst, #EEF1FF); border-radius: 28px; padding: clamp(24px, 3vw, 36px); display: flex; flex-direction: column; gap: 16px; justify-content: space-between; }
-.quick .num { font-weight: 700; font-size: clamp(5rem, 3rem + 8vw, 10rem); line-height: .85; letter-spacing: -0.06em; font-variant-numeric: tabular-nums; }
+.quick .num { font-weight: 700; font-size: clamp(4rem, 2.5rem + 5vw, 7rem); line-height: .85; letter-spacing: -0.06em; font-variant-numeric: tabular-nums; }
 .quick .result .cta-pill { --c-bg: #FFFFFF; --c-fg: var(--wp--preset--color--inkt, #0F1A3D); }
 .cbs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; border-top: 2px solid var(--ink); padding-top: 24px; }
 @media (max-width: 860px) {
@@ -171,7 +182,7 @@
 .priv-photo { position: relative; aspect-ratio: 1 / 1.05; border-radius: 34% 30% 32% 36% / 30% 34% 30% 34%; overflow: hidden; transform: rotate(-4deg); box-shadow: 10px 12px 0 var(--accent); }
 .priv-photo img { width: 100%; height: 100%; object-fit: cover; }
 .priv-block { background: var(--accent); color: var(--accent-ink); border-radius: clamp(36px, 7vw, 96px); padding: clamp(28px, 5vw, 64px); display: flex; flex-direction: column; gap: 22px; }
-.priv-block .big-h { font-size: clamp(2.5rem, 1rem + 5vw, 5.5rem); }
+.priv-block .big-h { font-size: clamp(2.25rem, 1rem + 3.8vw, 4.5rem); }
 .priv-block p { font-size: 1.125rem; max-width: 34em; }
 .priv-block .seg { background: color-mix(in srgb, var(--accent-ink) 14%, transparent); border-color: transparent; align-self: flex-start; }
 .priv-block .seg button { color: var(--accent-ink); }
@@ -226,7 +237,7 @@
 .kpis strong { font-size: 1.0625rem; margin-right: 4px; }
 .wacts { display: flex; flex-wrap: wrap; gap: 8px; }
 .wacts .btn { flex: 1 1 auto; min-height: 44px; padding: 0 14px; font-size: .9375rem; }
-.blk { margin: clamp(24px, 4vw, 48px) clamp(8px, 1.5vw, 24px); border-radius: clamp(28px, 5vw, 64px); padding-block: clamp(56px, 8vw, 112px) !important; }
+.blk { margin: clamp(24px, 4vw, 48px) clamp(8px, 1.5vw, 24px); border-radius: clamp(28px, 5vw, 64px); padding-block: clamp(48px, 6vw, 88px) !important; }
 .blk--soft { background: var(--accent-soft); }
 .blk--soft .pcard { border-color: transparent; }
 .blk--ink { background: var(--wp--preset--color--inkt, #0F1A3D); color: var(--wp--preset--color--nacht-tekst, #EEF1FF); --ink: var(--wp--preset--color--nacht-tekst, #EEF1FF); --muted: #B4BEE6; --line: #2A3570; --line-strong: #46549A; --accent: var(--wp--preset--color--nacht-accent, #8EA2FF); --accent-ink: var(--wp--preset--color--nacht, #0B1130); --accent-soft: #1F2B66; --bg: var(--wp--preset--color--inkt, #0F1A3D); --focus: #B5C2FF; }
