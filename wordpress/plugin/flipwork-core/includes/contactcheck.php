@@ -2,7 +2,7 @@
 /**
  * Contactgegevens in vrije tekst tegenhouden.
  *
- * Bedrijven mogen een e-mailadres, telefoonnummer of LinkedIn-link pas zien na het ja van de kandidaat.
+ * Bedrijven mogen een e-mailadres, telefoonnummer, website of social-medianaam pas zien na het ja van de kandidaat.
  * Typt iemand die toch in een tekstveld dat iedereen ziet ("Over mij", werkervaring, projecten, een
  * "Ja, maar..."-bericht), dan:
  *  - halen we ze weg bij het opslaan en vervangen ze door "[contactgegevens verwijderd]", met een melding;
@@ -15,13 +15,168 @@ defined( 'ABSPATH' ) || exit;
 
 define( 'FLIPWORK_CONTACT_WEG', '[contactgegevens verwijderd]' );
 
-/** De patronen: e-mail (ook "naam at domein punt nl"), Nederlandse en internationale telefoonnummers, LinkedIn en WhatsApp-links. */
+/**
+ * De patronen. Ze draaien op een "genormaliseerde" kopie van de tekst (zie flipwork_contact_normaal):
+ * cijfers in woorden ("nul zes een twee") zijn daar al cijfers en een letter O naast een cijfer is een nul.
+ *  - email:    naam@domein.nl, ook "naam at domein punt nl", "[at]" en "(dot)";
+ *  - email_los: e-mail met losse letters, "j a n @ g m a i l . c o m";
+ *  - email_dienst: "jan at gmail", "gmail: jandevries";
+ *  - handle:   @jandevries (Instagram, TikTok, X enzovoort);
+ *  - social:   "insta: jandevries", "tiktok = jan.devries";
+ *  - link:     http(s)://..., www...., en kale domeinen als jandevries.nl of linkedin.com/in/jan.
+ * Telefoonnummers zoeken we apart (flipwork_contact_telefoon_spans), omdat daar geteld moet worden.
+ */
 function flipwork_contact_patronen() {
+	$tld = 'nl|com|be|eu|net|org|io|dev|me|info|online|site|app|nu|de|co|uk|biz|tv|link|page|xyz|shop|design|studio|agency|email|website';
 	return array(
-		'email'    => '/[a-z0-9._%+\-]+\s*(?:@|\(at\)|\[at\]|\{at\}|\s(?:at|apenstaartje)\s)\s*[a-z0-9\-]+(?:\s*(?:\.|\(dot\)|\[dot\]|\s(?:dot|punt)\s)\s*[a-z0-9\-]+)*\s*(?:\.|\(dot\)|\[dot\]|\s(?:dot|punt)\s)\s*[a-z]{2,}\b/iu',
-		'telefoon' => '/(?<![\d\w])(?:(?:\+|00)\s?\d{2}[\s.\-]?(?:\(0\)[\s.\-]?)?[1-9](?:[\s.\-]{0,3}\d){7,9}|0[1-9](?:[\s.\-\/]{0,3}\d){8})(?!\d)/u',
-		'link'     => '#(?:https?://)?(?:[a-z]{2,3}\.)?(?:linkedin\.com/in|wa\.me|api\.whatsapp\.com|t\.me)/[^\s,;)]*#iu',
+		'email'        => '/[a-z0-9._%+\-]+\s*(?:@|\(at\)|\[at\]|\{at\}|\s(?:at|apenstaartje)\s)\s*[a-z0-9\-]+(?:\s*(?:\.|\(dot\)|\[dot\]|\s(?:dot|punt)\s)\s*[a-z0-9\-]+)*\s*(?:\.|\(dot\)|\[dot\]|\s(?:dot|punt)\s)\s*[a-z]{2,}\b/iu',
+		'email_los'    => '/(?<![a-z0-9])(?:[a-z0-9._\-]\s){2,}[a-z0-9]?\s*(?:@|\(at\)|\[at\])\s*(?:[a-z0-9\-]\s?){2,40}?\s*(?:\.|\s(?:punt|dot)\s)\s*(?:[a-z]\s?){2,4}(?![a-z])/iu',
+		'email_dienst' => '/(?:[a-z0-9._%+\-]+\s*(?:@|\(at\)|\[at\]|\s(?:at|apenstaartje)\s)\s*(?:gmail|g-mail|hotmail|outlook|icloud|yahoo|ziggo|kpnmail|kpnplanet|live|msn|proton(?:mail)?)\b|\b(?:gmail|g-mail|hotmail|outlook|icloud|yahoo|proton(?:mail)?)\s*[:=]\s*[a-z0-9._%+\-]{3,})/iu',
+		'handle'       => '/(?<![\w.@])@[a-z0-9_](?:[a-z0-9_.]{1,29})/iu',
+		'social'       => '/\b(?:instagram|insta|ig|tiktok|snapchat|snap|facebook|fb|twitter|x|telegram|signal|whatsapp|threads|bluesky|discord|github|youtube|linkedin|skype)\s*[:=]\s*@?[a-z0-9_.\-\/]{2,60}(?:\s+(?-i:[A-Z][\p{L}\-]*|van|de|der|den|ter|ten|het)){0,4}/iu',
+		'link'         => '#(?:\bhttps?://|\bwww\.)[^\s,;)<>"]+|(?<![\w.@/\-])(?!(?:asp|vb|ado)\.net\b)[a-z0-9][a-z0-9\-]{0,62}(?:\.[a-z0-9\-]{1,63})*\.(?:' . $tld . ')(?![\w\-])(?:/[^\s,;)<>"]*)?#iu',
 	);
+}
+
+/** Getallen in woorden die we in een telefoonnummer tegenkomen. */
+function flipwork_contact_getalwoorden() {
+	return array(
+		'nul'   => '0', 'één' => '1', 'een' => '1', 'twee' => '2', 'drie' => '3', 'vier' => '4', 'vijf' => '5',
+		'zes'   => '6', 'zeven' => '7', 'acht' => '8', 'negen' => '9',
+		'zero'  => '0', 'one' => '1', 'two' => '2', 'three' => '3', 'four' => '4', 'five' => '5',
+		'six'   => '6', 'seven' => '7', 'eight' => '8', 'nine' => '9',
+	);
+}
+
+/**
+ * Een kopie van de tekst om in te zoeken, plus per teken van die kopie waar het in de echte tekst staat.
+ * Getalwoorden worden één cijfer, een O of o naast een cijfer wordt een 0, een l of I naast een cijfer een 1.
+ * Geeft array( kopie, lijst van array( begin, eind ) in tekens van de echte tekst ).
+ */
+function flipwork_contact_normaal( $tekst ) {
+	$tekens = preg_split( '//u', $tekst, -1, PREG_SPLIT_NO_EMPTY );
+	if ( ! is_array( $tekens ) ) {
+		return array( $tekst, array() );
+	}
+	$n      = count( $tekens );
+	$laag   = array_map( 'mb_strtolower', $tekens );
+	$woorden = flipwork_contact_getalwoorden();
+	$is_letter = function ( $i ) use ( $tekens, $n ) {
+		return $i >= 0 && $i < $n && preg_match( '/\p{L}/u', $tekens[ $i ] );
+	};
+	$is_cijfer = function ( $i ) use ( $tekens, $n ) {
+		return $i >= 0 && $i < $n && ctype_digit( $tekens[ $i ] );
+	};
+	$uit  = array();
+	$map  = array();
+	$i    = 0;
+	while ( $i < $n ) {
+		$gevonden = false;
+		if ( ! $is_letter( $i - 1 ) && $is_letter( $i ) ) {
+			foreach ( $woorden as $woord => $cijfer ) {
+				$len = mb_strlen( $woord );
+				if ( implode( '', array_slice( $laag, $i, $len ) ) === $woord && ! $is_letter( $i + $len ) ) {
+					$uit[]    = $cijfer;
+					$map[]    = array( $i, $i + $len );
+					$i       += $len;
+					$gevonden = true;
+					break;
+				}
+			}
+		}
+		if ( $gevonden ) {
+			continue;
+		}
+		$t = $tekens[ $i ];
+		if ( ( $is_cijfer( $i - 1 ) || $is_cijfer( $i + 1 ) ) && in_array( $t, array( 'O', 'o' ), true ) ) {
+			$t = '0';
+		} elseif ( ( $is_cijfer( $i - 1 ) || $is_cijfer( $i + 1 ) ) && in_array( $t, array( 'l', 'I' ), true ) ) {
+			$t = '1';
+		}
+		$uit[] = $t;
+		$map[] = array( $i, $i + 1 );
+		++$i;
+	}
+	return array( implode( '', $uit ), $map );
+}
+
+/**
+ * Telefoonnummers in de genormaliseerde tekst. Geeft een lijst van array( begin, eind ) in bytes.
+ * We pakken elke reeks cijfers (met spaties, punten, streepjes, schuine strepen of haakjes ertussen) en tellen:
+ *  - begint met + of 00 en minstens 10 cijfers: internationaal nummer;
+ *  - begint met 0 en minstens 9 cijfers: Nederlands nummer (ook als er een cijfer ontbreekt, zoals "06 1876045");
+ *  - begint met 316 of 3197 en minstens 11 cijfers: nummer zonder + (zoals in WhatsApp-links).
+ * Datums ("01-02-2023") tellen niet mee, zodat "01-02-2023 - 01-03-2024" geen telefoonnummer wordt.
+ */
+function flipwork_contact_telefoon_spans( $kopie ) {
+	// Datums onschadelijk maken, met precies evenveel tekens zodat de posities kloppen.
+	$kopie = (string) preg_replace_callback(
+		'/(?<!\d)\d{1,2}\s?[\-\/.]\s?\d{1,2}\s?[\-\/.]\s?(?:19|20)\d{2}(?!\d)/u',
+		function ( $m ) {
+			return str_repeat( 'D', strlen( $m[0] ) );
+		},
+		$kopie
+	);
+	$spans = array();
+	if ( ! preg_match_all( '/(?<![\w+])(?:\+\s?)?\d(?:[\s.\-\/()\x{2013}]{0,3}\d)*/u', $kopie, $m, PREG_OFFSET_CAPTURE ) ) {
+		return $spans;
+	}
+	foreach ( $m[0] as $hit ) {
+		$cijfers = preg_replace( '/\D/', '', $hit[0] );
+		$aantal  = strlen( $cijfers );
+		$plus    = '+' === $hit[0][0];
+		$telefoon = ( $plus && $aantal >= 10 )
+			|| ( ! $plus && '0' === $cijfers[0] && $aantal >= 9 )
+			|| ( ! $plus && ( 0 === strpos( $cijfers, '316' ) || 0 === strpos( $cijfers, '3197' ) ) && $aantal >= 11 );
+		if ( $telefoon ) {
+			$spans[] = array( $hit[1], $hit[1] + strlen( $hit[0] ) );
+		}
+	}
+	return $spans;
+}
+
+/**
+ * Alle stukken met contactgegevens, als lijst van array( begin, eind ) in tekens van de echte tekst,
+ * gesorteerd en samengevoegd waar ze elkaar raken.
+ */
+function flipwork_contact_stukken( $tekst ) {
+	list( $kopie, $map ) = flipwork_contact_normaal( $tekst );
+	if ( ! $map ) {
+		return array();
+	}
+	$bytes = flipwork_contact_telefoon_spans( $kopie );
+	foreach ( flipwork_contact_patronen() as $p ) {
+		if ( preg_match_all( $p, $kopie, $m, PREG_OFFSET_CAPTURE ) ) {
+			foreach ( $m[0] as $hit ) {
+				$bytes[] = array( $hit[1], $hit[1] + strlen( $hit[0] ) );
+			}
+		}
+	}
+	$stukken = array();
+	foreach ( $bytes as $b ) {
+		$van = mb_strlen( substr( $kopie, 0, $b[0] ) );
+		$tot = mb_strlen( substr( $kopie, 0, $b[1] ) );
+		if ( $tot <= $van ) {
+			continue;
+		}
+		$stukken[] = array( $map[ $van ][0], $map[ $tot - 1 ][1] );
+	}
+	usort(
+		$stukken,
+		function ( $a, $b ) {
+			return $a[0] - $b[0];
+		}
+	);
+	$samen = array();
+	foreach ( $stukken as $s ) {
+		$laatste = count( $samen ) - 1;
+		if ( $laatste >= 0 && $s[0] <= $samen[ $laatste ][1] ) {
+			$samen[ $laatste ][1] = max( $samen[ $laatste ][1], $s[1] );
+		} else {
+			$samen[] = $s;
+		}
+	}
+	return $samen;
 }
 
 /** Staan er contactgegevens in deze tekst? */
@@ -30,23 +185,23 @@ function flipwork_heeft_contact( $tekst ) {
 	if ( '' === trim( $tekst ) ) {
 		return false;
 	}
-	foreach ( flipwork_contact_patronen() as $p ) {
-		if ( preg_match( $p, $tekst ) ) {
-			return true;
-		}
-	}
-	return false;
+	return (bool) flipwork_contact_stukken( $tekst );
 }
 
 /** Contactgegevens vervangen door "[contactgegevens verwijderd]". */
 function flipwork_zonder_contact( $tekst ) {
-	if ( ! is_string( $tekst ) || '' === $tekst ) {
+	if ( ! is_string( $tekst ) || '' === trim( $tekst ) ) {
 		return $tekst;
 	}
-	foreach ( flipwork_contact_patronen() as $p ) {
-		$tekst = (string) preg_replace( $p, FLIPWORK_CONTACT_WEG, $tekst );
+	$stukken = flipwork_contact_stukken( $tekst );
+	if ( ! $stukken ) {
+		return $tekst;
 	}
-	return $tekst;
+	$tekens = preg_split( '//u', $tekst, -1, PREG_SPLIT_NO_EMPTY );
+	foreach ( array_reverse( $stukken ) as $s ) {
+		array_splice( $tekens, $s[0], $s[1] - $s[0], array( FLIPWORK_CONTACT_WEG ) );
+	}
+	return implode( '', $tekens );
 }
 
 /** Hetzelfde voor een lijst (werkervaring, projecten), behalve de sleutels die pas na een ja zichtbaar zijn. */
@@ -216,7 +371,7 @@ function flipwork_contactcheck_pagina() {
 	if ( isset( $_GET['opgeschoond'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification
 		echo '<div class="notice notice-success"><p>' . (int) $_GET['opgeschoond'] . ' profiel(en) opgeschoond.</p></div>'; // phpcs:ignore WordPress.Security.NonceVerification
 	}
-	echo '<p>Profielen waarin een e-mailadres, telefoonnummer of LinkedIn-link staat in een veld dat bedrijven zien vóór het ja van de kandidaat. Bedrijven zien die gegevens al niet meer: de plugin verbergt ze bij het tonen. Met opschonen haal je ze ook uit de database. Nieuwe profielen worden bij het opslaan vanzelf opgeschoond.</p>';
+	echo '<p>Profielen waarin een e-mailadres, telefoonnummer, website of social-medianaam staat (ook in woorden, zoals "nul zes een twee") in een veld dat bedrijven zien vóór het ja van de kandidaat. Bedrijven zien die gegevens al niet meer: de plugin verbergt ze bij het tonen. Met opschonen haal je ze ook uit de database. Nieuwe profielen worden bij het opslaan vanzelf opgeschoond.</p>';
 	if ( ! $lijst ) {
 		echo '<p><strong>Geen profielen gevonden. Alles in orde.</strong></p></div>';
 		return;

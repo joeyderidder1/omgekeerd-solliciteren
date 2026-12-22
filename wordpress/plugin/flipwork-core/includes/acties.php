@@ -101,7 +101,7 @@ function flipwork_melding_tekst( $key ) {
 		'bevestigd'        => array( 'Je e-mailadres is bevestigd. Log in om verder te gaan.', 'success' ),
 		'link_verlopen'    => array( 'Deze link werkt niet meer. Log in met je e-mailadres en wachtwoord, dan sturen we een nieuwe link.', 'error' ),
 		'uitgelogd'        => array( 'Je bent uitgelogd.', 'info' ),
-		'contact_verwijderd' => array( 'Opgeslagen, maar zonder je contactgegevens: we haalden een e-mailadres, telefoonnummer of LinkedIn-link weg uit een tekst die bedrijven zien. Ze staan er nu als "[contactgegevens verwijderd]". Bedrijven krijgen je contactgegevens pas na jouw ja, uit de velden bij Persoonlijk.', 'warn' ),
+		'contact_verwijderd' => array( 'Opgeslagen, maar zonder je contactgegevens: we haalden een e-mailadres, telefoonnummer, website of social-medianaam weg uit een tekst die bedrijven zien. Ze staan er nu als "[contactgegevens verwijderd]". Bedrijven krijgen je contactgegevens pas na jouw ja, uit de velden bij Persoonlijk.', 'warn' ),
 	);
 	return isset( $teksten[ $key ] ) ? $teksten[ $key ] : null;
 }
@@ -410,6 +410,12 @@ function flipwork_handle_profiel() {
 		flipwork_set_field( $id, 'projecten', $rows );
 	}
 
+	// Contactgegevens in tekst die bedrijven vóór het ja zien: meteen weghalen, vóór alles wat nog met een
+	// foutmelding kan stoppen (zoals een cv dat niet past). Anders blijft de tekst ongeschoond staan.
+	if ( flipwork_contact_opschonen( $id ) ) {
+		$contact_weg = true;
+	}
+
 	// Blokkeerlijst.
 	if ( isset( $_POST['blokkeerlijst'] ) ) {
 		flipwork_save_blokkeerlijst( $id, flipwork_post( 'blokkeerlijst', 'textarea' ) );
@@ -472,11 +478,6 @@ function flipwork_handle_profiel() {
 		if ( $oud_cv && $oud_cv !== $cv && 'attachment' === get_post_type( $oud_cv ) && (int) get_post_field( 'post_author', $oud_cv ) === get_current_user_id() ) {
 			wp_delete_attachment( $oud_cv, true );
 		}
-	}
-
-	// Contactgegevens in tekst die bedrijven vóór het ja zien: weghalen (zie contactcheck.php).
-	if ( flipwork_contact_opschonen( $id ) ) {
-		$contact_weg = true;
 	}
 
 	update_post_meta( $id, 'bevestigd_op', time() );
