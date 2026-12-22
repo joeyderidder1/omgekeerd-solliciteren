@@ -140,61 +140,47 @@ flipwork_blok(
 	)
 );
 
-/* ---------- Compacte homepage ---------- */
+/* ---------- Homepage herstellen ---------- */
 
-/** Blokken die op de compacte homepage niet meer staan. Het blok Voorbeeldprofielen wordt Uitgelichte profielen. */
-function flipwork_home_weg_bij_inkorten() {
+/** De lange homepage-blokken die de knop "Homepage inkorten" (alleen in 4.1) weghaalde. */
+function flipwork_home_lange_blokken() {
 	return array( 'flipwork/grote-foto', 'flipwork/kandidaten-boog', 'flipwork/tekst-beeld', 'flipwork/tijdlijn', 'flipwork/cijfers', 'flipwork/verschil', 'flipwork/quotes' );
 }
 
+/** Heeft deze inhoud minstens één van de lange blokken? */
+function flipwork_home_heeft_lange_blokken( $inhoud ) {
+	foreach ( flipwork_home_lange_blokken() as $blok ) {
+		if ( has_block( $blok, (string) $inhoud ) ) {
+			return true;
+		}
+	}
+	return false;
+}
+
 /**
- * Haalt de lange blokken van de huidige homepage weg en zet Uitgelichte profielen op de plek van
- * Voorbeeldprofielen (of na de hero). Jouw teksten in de blokken die blijven, blijven staan.
- * De oude versie blijft als revisie bewaard (Pagina's > Home > Revisies).
+ * De nieuwste revisie van de homepage waar de lange blokken nog op stonden, of null.
+ * Alleen als de huidige homepage ze niet (meer) heeft: dan is er iets terug te zetten.
  */
-function flipwork_homepage_inkorten() {
+function flipwork_home_revisie_voor_inkorten() {
 	$front = 'page' === get_option( 'show_on_front' ) ? (int) get_option( 'page_on_front' ) : 0;
-	if ( ! $front || ! get_post_status( $front ) ) {
-		return false;
+	if ( ! $front || ! get_post_status( $front ) || flipwork_home_heeft_lange_blokken( get_post_field( 'post_content', $front ) ) ) {
+		return null;
 	}
-	$inhoud = (string) get_post_field( 'post_content', $front );
-	if ( ! has_blocks( $inhoud ) ) {
-		return false;
+	foreach ( wp_get_post_revisions( $front, array( 'orderby' => 'date ID', 'order' => 'DESC' ) ) as $rev ) {
+		if ( flipwork_home_heeft_lange_blokken( $rev->post_content ) ) {
+			return $rev;
+		}
 	}
-	$heeft_uitgelicht = has_block( 'flipwork/uitgelicht', $inhoud );
-	$nieuw            = array();
-	$geplaatst        = $heeft_uitgelicht;
-	foreach ( parse_blocks( $inhoud ) as $blok ) {
-		$naam = (string) $blok['blockName'];
-		if ( 'flipwork/profielen' === $naam ) {
-			if ( ! $geplaatst ) {
-				$nieuw[]   = parse_blocks( flipwork_blok_inhoud( 'flipwork/uitgelicht' ) )[0];
-				$geplaatst = true;
-			}
-			continue;
-		}
-		if ( in_array( $naam, flipwork_home_weg_bij_inkorten(), true ) ) {
-			continue;
-		}
-		if ( '' === $naam && '' === trim( $blok['innerHTML'] ) ) {
-			continue;
-		}
-		$nieuw[] = $blok;
-	}
-	// Geen Voorbeeldprofielen op de homepage: dan na de hero (en de lopende band).
-	if ( ! $geplaatst ) {
-		$plek = 0;
-		foreach ( $nieuw as $i => $blok ) {
-			if ( in_array( (string) $blok['blockName'], array( 'flipwork/welkom', 'flipwork/hero', 'flipwork/band' ), true ) ) {
-				$plek = $i + 1;
-			}
-		}
-		array_splice( $nieuw, $plek, 0, array( parse_blocks( flipwork_blok_inhoud( 'flipwork/uitgelicht' ) )[0] ) );
-	}
-	$nieuw = array_values( $nieuw );
-	$tekst = implode( "\n\n", array_map( 'serialize_block', $nieuw ) );
-	wp_update_post( array( 'ID' => $front, 'post_content' => $tekst ) );
-	return true;
+	return null;
+}
+
+/**
+ * Zet de homepage terug naar de versie van vóór "Homepage inkorten": de nieuwste revisie met de lange blokken.
+ * De huidige versie blijft als revisie bewaard.
+ */
+function flipwork_homepage_herstellen() {
+	$rev = flipwork_home_revisie_voor_inkorten();
+	return $rev ? (bool) wp_restore_post_revision( $rev->ID ) : false;
 }
 
 /* ---------- Menu voor bezoekers ---------- */
