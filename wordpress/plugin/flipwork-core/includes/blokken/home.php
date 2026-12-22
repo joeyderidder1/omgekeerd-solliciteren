@@ -346,6 +346,8 @@ flipwork_blok(
 			'stappen_w'    => array( 'type' => 'lijst', 'label' => 'Stappen voor werkgevers', 'velden' => $flipwork_stap_velden, 'standaard' => flipwork_standaard_stappen( 'w' ), 'groep' => 'Stappen voor werkgevers' ),
 			'seconden'     => array( 'type' => 'number', 'label' => 'Seconden per stap', 'standaard' => 5 ),
 			'voetnoot'     => array( 'type' => 'text', 'label' => 'Kleine tekst onderaan', 'standaard' => 'Voorbeeld met fictieve gegevens.' ),
+			'meer'         => array( 'type' => 'text', 'label' => 'Link naar de uitgebreide uitleg (leeg = geen)', 'standaard' => 'Lees de hele werkwijze' ),
+			'meer_link'    => array( 'type' => 'link', 'label' => 'Waar gaat die link heen?', 'standaard' => 'pagina:werkwijze' ),
 		),
 		'render'       => 'flipwork_render_zo_werkt_het',
 	)
@@ -362,15 +364,29 @@ function flipwork_render_zo_werkt_het( $a ) {
 		}
 	}
 	$h  = '<section class="how"' . flipwork_anker_attr( $a ) . ' aria-labelledby="' . $id . '" data-how-stappen="' . esc_attr( wp_json_encode( $data ) ) . '" data-how-duur="' . (int) max( 2, $a['seconden'] ) * 1000 . '" data-how-start="' . $start . '"><div class="wrap">';
+	// Kop en stappen links, telefoon rechts: zo past het blok op één scherm.
+	$h .= '<div class="how-grid"><div class="how-links">';
 	$h .= '<div class="sec-head"><h2 id="' . $id . '" class="big-h">' . flipwork_tekst( $a['kop'] ) . '</h2><div class="row">';
 	$h .= '<div class="seg" role="group" aria-label="Bekijk de stappen als"><button type="button" aria-pressed="' . ( 'k' === $start ? 'true' : 'false' ) . '" data-how="k">' . esc_html( $a['label_k'] ) . '</button><button type="button" aria-pressed="' . ( 'w' === $start ? 'true' : 'false' ) . '" data-how="w">' . esc_html( $a['label_w'] ) . '</button></div>';
 	$h .= flipwork_pauzeknop( 'how-pauze', 'data-how-pauze' ) . '</div></div>';
-	$h .= '<div class="how-grid"><ol class="steps-list" data-how-lijst>';
+	$h .= '<ol class="steps-list" data-how-lijst>';
 	// Zonder JavaScript: de stappen als gewone lijst.
 	foreach ( $data[ $start ] as $i => $s ) {
 		$h .= '<li><button type="button"' . ( 0 === $i ? ' aria-current="step"' : '' ) . '><span class="n">' . ( $i + 1 ) . '</span><strong>' . esc_html( $s[0] ) . '</strong><span class="d">' . esc_html( $s[1] ) . '</span></button></li>';
 	}
-	$h .= '</ol><div class="phone" role="img" aria-label="Telefoon die de huidige stap laat zien" data-how-phone><span class="notch" aria-hidden="true"></span>';
+	$h .= '</ol>';
+	$meer = isset( $a['meer'] ) ? trim( (string) $a['meer'] ) : '';
+	if ( $meer || $a['voetnoot'] ) {
+		$h .= '<p class="fine sec-foot how-voet">';
+		if ( $meer && ! empty( $a['meer_link'] ) ) {
+			$h .= '<a class="link-btn" href="' . esc_url( flipwork_link( $a['meer_link'] ) ) . '">' . esc_html( $meer ) . ' <span aria-hidden="true">→</span></a>';
+		}
+		if ( $a['voetnoot'] ) {
+			$h .= '<span>' . esc_html( $a['voetnoot'] ) . '</span>';
+		}
+		$h .= '</p>';
+	}
+	$h .= '</div><div class="phone" role="img" aria-label="Telefoon die de huidige stap laat zien" data-how-phone><span class="notch" aria-hidden="true"></span>';
 	foreach ( array( 'k', 'w' ) as $wie ) {
 		foreach ( array_values( $a[ 'stappen_' . $wie ] ) as $i => $s ) {
 			$key    = $wie . $i;
@@ -383,9 +399,6 @@ function flipwork_render_zo_werkt_het( $a ) {
 		}
 	}
 	$h .= '</div></div>';
-	if ( $a['voetnoot'] ) {
-		$h .= '<p class="fine sec-foot">' . esc_html( $a['voetnoot'] ) . '</p>';
-	}
 	return $h . '</div></section>';
 }
 
