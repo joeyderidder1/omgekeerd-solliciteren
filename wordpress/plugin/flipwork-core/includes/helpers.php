@@ -24,6 +24,10 @@ function flipwork_pagina_lijst() {
 		'landing'     => array( 'Vacatures waarbij het salaris al vaststaat', 'vacatures', 'inhoud', 'draft' ),
 		// Sinds 4.2: de uitgebreide uitleg van beide routes. De homepage toont de korte versie.
 		'werkwijze'   => array( 'Zo werkt het', 'werkwijze', 'inhoud' ),
+		// Sinds 4.3: gewone pagina's voor het menu, in plaats van links naar secties op de homepage.
+		'privacy-uitleg' => array( 'Privacy', 'jouw-privacy', 'inhoud' ),
+		'prijzen'        => array( 'Prijzen', 'prijzen', 'inhoud' ),
+		'vragen'         => array( 'Veelgestelde vragen', 'vragen', 'inhoud' ),
 	);
 }
 

@@ -38,7 +38,17 @@ function flipwork_publiek_aan() {
  * Alleen van kandidaten die daar zelf apart toestemming voor gaven, zie flipwork_publiek_profiel_mag().
  */
 function flipwork_publiek_profielen_aan() {
-	return flipwork_publiek_aan() && (bool) get_option( 'flipwork_publiek_profielen', 0 );
+	return flipwork_publiek_aan() && ( flipwork_publiek_alle() || (bool) get_option( 'flipwork_publiek_profielen', 0 ) );
+}
+
+/**
+ * Alle online profielen openbaar? (Instellingen > Flipwork > Wie staat erin.) Dan is er geen vinkje per
+ * kandidaat nodig: iedereen die online staat, staat in het overzicht en heeft een openbaar profiel
+ * (de strenge weergave zonder naam, code, werkgevers, klanten, contact, cv en salaris).
+ * Omdat het profiel zelf dan toch openbaar is, worden de kaarten niet meer veralgemeend (k = 1).
+ */
+function flipwork_publiek_alle() {
+	return flipwork_publiek_aan() && (bool) get_option( 'flipwork_publiek_alle', 0 );
 }
 
 /**
@@ -51,7 +61,10 @@ function flipwork_publiek_profiel_mag( $id ) {
 	if ( ! $id || ! flipwork_publiek_profielen_aan() || 'kandidaat' !== get_post_type( $id ) || 'publish' !== get_post_status( $id ) ) {
 		return false;
 	}
-	if ( ! get_post_meta( $id, 'profiel_zichtbaar', true ) || ! get_post_meta( $id, 'publiek_overzicht', true ) || ! get_post_meta( $id, 'publiek_profiel', true ) || flipwork_beheer_verborgen( $id ) ) {
+	if ( ! get_post_meta( $id, 'profiel_zichtbaar', true ) || flipwork_beheer_verborgen( $id ) ) {
+		return false;
+	}
+	if ( ! flipwork_publiek_alle() && ( ! get_post_meta( $id, 'publiek_overzicht', true ) || ! get_post_meta( $id, 'publiek_profiel', true ) ) ) {
 		return false;
 	}
 	$dagen = (int) get_option( 'flipwork_actueel_dagen', 0 );
@@ -77,6 +90,9 @@ function flipwork_publiek_profiel_weergave( $id ) {
 
 /** Minimale groepsgrootte (k). */
 function flipwork_publiek_k() {
+	if ( flipwork_publiek_alle() ) {
+		return 1;
+	}
 	return max( 2, min( 20, (int) get_option( 'flipwork_publiek_k', 3 ) ) );
 }
 
@@ -138,9 +154,11 @@ function flipwork_publiek_ids() {
 	$meta = array(
 		'relation' => 'AND',
 		array( 'key' => 'profiel_zichtbaar', 'value' => '1' ),
-		array( 'key' => 'publiek_overzicht', 'value' => '1' ),
 		array( 'key' => 'beheer_verborgen', 'compare' => 'NOT EXISTS' ),
 	);
+	if ( ! flipwork_publiek_alle() ) {
+		$meta[] = array( 'key' => 'publiek_overzicht', 'value' => '1' );
+	}
 	$dagen = (int) get_option( 'flipwork_actueel_dagen', 0 );
 	if ( $dagen > 0 ) {
 		$meta[] = array( 'key' => 'bevestigd_op', 'value' => time() - $dagen * DAY_IN_SECONDS, 'compare' => '>=', 'type' => 'NUMERIC' );
@@ -322,8 +340,16 @@ add_action(
 	10,
 	3
 );
-add_action( 'update_option_flipwork_publiek_k', 'flipwork_publiek_cache_weg' );
-add_action( 'update_option_flipwork_actueel_dagen', 'flipwork_publiek_cache_weg' );
+// Bij een instelling: altijd legen (de eerste parameter is dan de oude waarde, geen bericht-ID).
+foreach ( array( 'flipwork_publiek_k', 'flipwork_publiek_alle', 'flipwork_publiek_aan', 'flipwork_actueel_dagen' ) as $flipwork_optie ) {
+	add_action( 'update_option_' . $flipwork_optie, function () {
+		delete_transient( 'flipwork_publiek_kaarten' );
+	} );
+	add_action( 'add_option_' . $flipwork_optie, function () {
+		delete_transient( 'flipwork_publiek_kaarten' );
+	} );
+}
+unset( $flipwork_optie );
 
 /** Hoe staat deze kandidaat in het overzicht? Voor het voorbeeld in Mijn profiel. */
 function flipwork_publiek_kaart_van( $kandidaat_id ) {
@@ -459,9 +485,26 @@ function flipwork_publiek_voor_bezoeker( $vak = '', $regio = '' ) {
 	return array( 'kaarten' => $kaarten, 'vakken' => $vakken, 'vak' => $vak, 'regios' => $regios, 'regio' => $regio );
 }
 
+/** Voorbeeldkaarten met fictieve gegevens, voor als er nog niemand in het overzicht staat. */
+function flipwork_publiek_voorbeelden() {
+	$v = array(
+		array( 'titel' => 'Allround hovenier', 'vak' => 'Groen en buitenruimte', 'regio' => 'Utrecht', 'band' => '5 tot 10 jaar ervaring', 'besch' => 'Binnen een maand beschikbaar', 'tools' => array( 'Bestrating', 'Snoeien' ) ),
+		array( 'titel' => 'Webdesigner', 'vak' => 'ICT en webdesign', 'regio' => 'Gelderland', 'band' => '2 tot 5 jaar ervaring', 'besch' => 'Open voor een goed aanbod', 'tools' => array( 'Figma', 'WordPress' ) ),
+		array( 'titel' => 'Accountant', 'vak' => 'Financiën en administratie', 'regio' => 'Noord-Holland', 'band' => '5 tot 10 jaar ervaring', 'besch' => 'Binnen drie maanden beschikbaar', 'tools' => array( 'Exact Online' ) ),
+		array( 'titel' => 'Elektricien', 'vak' => 'Bouw en techniek', 'regio' => 'Noord-Brabant', 'band' => 'Meer dan 10 jaar ervaring', 'besch' => 'Binnen een maand beschikbaar', 'tools' => array( 'NEN 3140' ) ),
+	);
+	foreach ( $v as $i => $c ) {
+		$v[ $i ]['voorbeeld'] = true;
+	}
+	return $v;
+}
+
 /** Eén kaart: alleen tekst uit vaste lijsten, geen ID, code of link naar een kandidaat. */
 function flipwork_publiek_kaart_html( $c, $knop = true ) {
 	$inner  = '<span class="pub-ico" aria-hidden="true">' . flipwork_icon( 'user', 24 ) . '</span>';
+	if ( ! empty( $c['voorbeeld'] ) ) {
+		$inner = '<span class="pub-kop-rij">' . $inner . '<span class="tag">Voorbeeld</span></span>';
+	}
 	if ( $c['vak'] !== $c['titel'] ) {
 		$inner .= '<span class="pub-vak">' . esc_html( $c['vak'] ) . '</span>';
 	}
@@ -544,7 +587,16 @@ function flipwork_publiek_overzicht_html( $a = array() ) {
 	}
 
 	if ( ! $res['kaarten'] ) {
-		return $h . '<div class="card stack-s"><p class="fine">' . esc_html( $a['leeg'] ) . '</p>' . flipwork_publiek_knoppen() . '</div></div>';
+		if ( $res['vak'] || $res['regio'] ) {
+			return $h . '<div class="card stack-s"><p class="fine">Geen kandidaten met deze filters. <a href="' . esc_url( $basis ) . '">Toon alles</a></p></div></div>';
+		}
+		// Nog niemand: voorbeeldkaarten (duidelijk zo genoemd) in plaats van een lege pagina.
+		$h .= '<p class="fine pub-voorbeeld-uitleg" role="status">' . esc_html( $a['leeg'] ) . ' Zo gaan de kaarten eruitzien:</p>';
+		$h .= '<ul class="pub-grid pub-grid--voorbeeld" aria-label="Voorbeelden">';
+		foreach ( flipwork_publiek_voorbeelden() as $c ) {
+			$h .= '<li>' . flipwork_publiek_kaart_html( $c, false ) . '</li>';
+		}
+		return $h . '</ul><div class="pub-slot">' . flipwork_publiek_knoppen() . '</div></div>';
 	}
 
 	$per     = flipwork_publiek_per_pagina();

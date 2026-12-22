@@ -765,6 +765,12 @@ function flipwork_pagina_inhoud( $key ) {
 			return $b( 'flipwork/paginakop', array( 'kop' => 'Neem contact op', 'lead' => 'Een vraag over je profiel, een aanbod of je account? Stuur een bericht of kijk eerst bij de veelgestelde vragen.' ) ) . "\n\n" . $b( 'flipwork/contact' );
 		case 'over-ons':
 			return $b( 'flipwork/paginakop', array( 'kop' => 'We draaien het solliciteren om.', 'lead' => 'Flipwork is gebouwd voor vakmensen die liever gevonden worden dan zelf zoeken. Jij houdt de regie, bedrijven doen de eerste stap.' ) ) . "\n\n" . $b( 'flipwork/tekst-beeld' ) . "\n\n" . $b( 'flipwork/punten', array( 'achtergrond' => 'zacht' ) );
+		case 'privacy-uitleg':
+			return $b( 'flipwork/paginakop', array( 'kop' => 'Privacy', 'lead' => 'Hoe Flipwork je naam, je gegevens en je huidige baan beschermt. De volledige regels staan in de privacyverklaring.' ) ) . "\n\n" . $b( 'flipwork/privacy', array( 'anker' => '' ) );
+		case 'prijzen':
+			return $b( 'flipwork/paginakop', array( 'kop' => 'Prijzen', 'lead' => 'Gratis voor werkzoekenden. Bedrijven zoeken gratis en betalen pas bij resultaat.' ) ) . "\n\n" . $b( 'flipwork/prijzen', array( 'anker' => '' ) ) . "\n\n" . $b( 'flipwork/vragen', array( 'anker' => '' ) );
+		case 'vragen':
+			return $b( 'flipwork/paginakop', array( 'kop' => 'Veelgestelde vragen', 'lead' => 'Staat je vraag er niet bij? Stuur ons een bericht via de contactpagina.' ) ) . "\n\n" . $b( 'flipwork/vragen', array( 'anker' => '', 'schema' => true ) );
 		case 'blog':
 			return $b( 'flipwork/paginakop', array( 'kop' => 'Blog', 'lead' => 'Praktische artikelen voor werkzoekenden en werkgevers: profielen, salaris, privacy en het eerste gesprek.' ) ) . "\n\n" . $b( 'flipwork/berichten' );
 		case 'nieuws':

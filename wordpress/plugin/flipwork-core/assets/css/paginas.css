@@ -203,3 +203,5 @@ a.pub-kaart { text-decoration: none; }
 dialog.modal--smal { width: min(520px, calc(100vw - 24px)); }
 @media (prefers-reduced-motion: reduce) { .pub-kaart, .pg-post, .pg-pil-ico { transition: none; } .pub-kaart:hover, .pg-post:hover { transform: none; } }
 .uitgelicht-voet { margin-top: 24px; }
+.pub-kop-rij { display: flex; width: 100%; justify-content: space-between; align-items: flex-start; }
+.pub-voorbeeld-uitleg { margin-bottom: 16px; }

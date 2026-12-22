@@ -331,7 +331,16 @@ $geblokkeerd = array_values( array_filter( array_map( 'trim', preg_split( '/\r\n
 					<div class="field" data-blok-tekst><label for="p-blokkeerlijst">Eén bedrijf per regel</label><textarea id="p-blokkeerlijst" name="blokkeerlijst" rows="4"><?php echo esc_textarea( implode( "\n", $geblokkeerd ) ); ?></textarea></div>
 				</div>
 
-				<?php if ( flipwork_publiek_aan() ) : wp_enqueue_style( 'flipwork-paginas' ); ?>
+				<?php if ( flipwork_publiek_alle() ) : wp_enqueue_style( 'flipwork-paginas' ); ?>
+				<div class="card stack" id="openbaar-overzicht">
+					<h3>Openbaar profiel <span class="tag who-sees">Voor iedereen</span></h3>
+					<p class="fine">Zolang je profiel online staat, kunnen ook bezoekers zonder account het zien op <a href="<?php echo esc_url( flipwork_page_url( 'zoeken' ) ); ?>">Kandidaten zoeken</a>. Ze zien je functie, vakgebied, provincie, ervaring in een band, vaardigheden, je eigen teksten, werkervaring zonder werkgevers en projecten zonder klanten. Nooit je naam, profielcode, werkgevers, klanten, contactgegevens, cv of salaris. Zoekmachines nemen het niet op.</p>
+					<p class="fine"><strong>Let op:</strong> bedrijven op je blokkeerlijst zien je profiel niet als ze zijn ingelogd, maar wel als ze uitgelogd kijken. Wil je dat niet, zet je profiel dan offline.</p>
+					<?php if ( $k['zichtbaar'] && flipwork_publiek_profiel_mag( $k['id'] ) ) : ?>
+						<p class="fine"><a href="<?php echo esc_url( $k['url'] ); ?>">Bekijk je profiel</a> en kies bovenaan "Zo ziet iedereen het".</p>
+					<?php endif; ?>
+				</div>
+				<?php elseif ( flipwork_publiek_aan() ) : wp_enqueue_style( 'flipwork-paginas' ); ?>
 				<div class="card stack" id="openbaar-overzicht">
 					<h3>Openbaar overzicht <span class="tag who-sees">Optioneel</span></h3>
 					<p class="fine">Bezoekers zonder account zien op Flipwork een kort overzicht van kandidaten. Daar sta je alleen in als je dat hier aanzet. Je kaart toont je vakgebied en functie, je provincie of landsdeel, je ervaring in een ruime band (bijvoorbeeld 5 tot 10 jaar), hooguit drie veelvoorkomende vaardigheden en je beschikbaarheid. Nooit je naam, profielcode, werkgevers, salaris of eigen teksten<?php echo flipwork_publiek_profielen_aan() ? '. Een pagina die alleen over jou gaat, komt er alleen als je dat hieronder apart aanzet' : ', en er is geen pagina die alleen over jou gaat'; ?>.</p>
