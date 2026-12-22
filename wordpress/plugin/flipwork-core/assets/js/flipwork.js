@@ -20,7 +20,12 @@
      toets. Staat er een fout, dan verdwijnt die live zodra het klopt.
    - Een verzoek dat blijft hangen stopt na een tijd en geeft een melding met "Opnieuw proberen".
    - Meldingen (toasts) pauzeren met de muis erop en als het tabblad verborgen is.
-   - Ankerlinks landen onder de vaste kop: de hoogte van de kop staat in --fw-kop-h. */
+   - Ankerlinks landen onder de vaste kop: de hoogte van de kop staat in --fw-kop-h.
+   Foutenbalk en vinkjes (versie 4.5):
+   - Klopt er iets niet in een formulier, dan staat onderin een vaste melding met elke fout. Een klik op een
+     fout brengt je naar dat veld (ook in een andere stap of een dichtgeklapt blok) en zet de cursor erin.
+   - Achter een veld dat goed is ingevuld staat een groen vinkje (met de tekst "Klopt" voor schermlezers).
+     Lege optionele velden krijgen geen vinkje. */
 (function () {
   'use strict';
   var minder = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -204,8 +209,16 @@
   }
   function toonFouten(form, errors) {
     var box = form.querySelector('[data-fouten]');
-    var lijst = [];
-    Object.keys(errors || {}).forEach(function (k) { lijst.push(errors[k]); });
+    var lijst = [], eerste = null;
+    // Fouten die bij een veld horen, komen bij dat veld en in de foutenbalk. De rest komt bovenin.
+    Object.keys(errors || {}).forEach(function (k) {
+      var el = veldBijSleutel(form, k);
+      if (el) { toonVeldFout(el, tekstVan(errors[k])); if (!eerste) eerste = el; } else lijst.push(errors[k]);
+    });
+    form._losseFouten = lijst.map(tekstVan);
+    if (eerste || lijst.length) { form._gecontroleerd = true; vinkjesNa(form); }
+    werkBalkBij(form);
+    if (!lijst.length && eerste) { if (box) { box.innerHTML = ''; box.hidden = true; } gaNaarVeld(eerste); return; }
     if (!box) { if (lijst.length) alertRegio(lijst.join(' ')); return; }
     box.innerHTML = '';
     if (!lijst.length) { box.hidden = true; return; }
@@ -301,7 +314,9 @@
         if (f && f.hasAttribute('data-ajax')) {
           var box = f.querySelector('[data-fouten]'); if (box) box.hidden = true;
           // Opnieuw geopend: oude meldingen weg, en velden tellen pas weer als je erin typt.
-          Array.prototype.forEach.call(f.elements, function (el) { el._aangeraakt = false; if (el.getAttribute('aria-invalid')) toonVeldFout(el, ''); });
+          f._gecontroleerd = false; f._losseFouten = [];
+          Array.prototype.forEach.call(f.elements, function (el) { el._aangeraakt = false; if (el.getAttribute('aria-invalid')) toonVeldFout(el, ''); zetVinkje(el, false); });
+          if (d._balk) { d._balk.hidden = true; d._balk._form = null; d._balk._n = 0; }
         }
         vulFormulier(d, json(open, 'data-vul'));
         vulTekst(d, json(open, 'data-tekst-vul'));
@@ -460,7 +475,9 @@
     span.id = (el.id || el.name || 'veld').replace(/[^\w-]/g, '-') + '-fout-js';
     var label = (el.type === 'checkbox') && el.closest('label');
     var veld = el.closest('.field');
-    if (label) label.insertAdjacentElement('afterend', span);
+    var groep = (el.type === 'checkbox' || el.type === 'radio') && el.closest('.chips');
+    if (groep) groep.insertAdjacentElement('afterend', span);
+    else if (label) label.insertAdjacentElement('afterend', span);
     else if (veld) veld.appendChild(span);
     else (el.closest('.euro') || el).insertAdjacentElement('afterend', span);
     el.setAttribute('aria-describedby', (ids.join(' ') + ' ' + span.id).trim());
@@ -476,6 +493,8 @@
       el.removeAttribute('aria-invalid');
       if (vak) { vak.textContent = ''; vak.hidden = true; }
     }
+    if (tekst) zetVinkje(el, false);
+    if (el.form) werkBalkBij(el.form);
   }
   /* Tesler: "www.bedrijf.nl" is gewoon een link. Ontbreekt https://, dan zetten wij het ervoor, in plaats van
      een foutmelding te geven. */
@@ -483,7 +502,7 @@
     var v = el.type === 'url' ? el.value.trim() : '';
     if (v && !/^[a-z][a-z0-9+.-]*:/i.test(v) && /^[^\s]+\.[a-z]{2,}(\/|$)/i.test(v)) el.value = 'https://' + v;
   }
-  function controleerVeld(el) { if (telt(el)) { vulAan(el); toonVeldFout(el, veldFout(el)); } }
+  function controleerVeld(el) { if (telt(el)) { vulAan(el); toonVeldFout(el, veldFout(el)); zetVinkje(el); } }
   document.addEventListener('focusout', function (e) {
     var el = e.target;
     if (!el.form || !controleert(el.form) || !el._aangeraakt) return;
@@ -495,11 +514,15 @@
       if (!el.form || !controleert(el.form)) return;
       el._aangeraakt = true;
       if (el.getAttribute('aria-invalid') === 'true') controleerVeld(el);
+      // Een vinkje blijft alleen staan zolang het veld klopt; een nieuwe fout zie je pas als je het veld verlaat.
+      else if (el.classList.contains('is-ok')) zetVinkje(el);
     });
   });
   /** Alle velden nalopen. Geeft het eerste foute veld terug, of null. */
   function controleerFormulier(form) {
     var eerste = null;
+    form._gecontroleerd = true;
+    form._losseFouten = [];
     Array.prototype.forEach.call(form.elements, function (el) {
       if (!telt(el)) return;
       vulAan(el);
@@ -507,20 +530,263 @@
       toonVeldFout(el, t);
       if (t && !eerste) eerste = el;
     });
+    vinkjesNa(form);
     if (eerste) {
       var box = form.querySelector('[data-fouten]');
       if (box) box.hidden = true;
-      // In de profielwizard kan het foute veld in een andere stap staan: eerst die stap tonen.
-      var stap = eerste.closest('.stap');
-      if (stap && !stap.classList.contains('is-actief') && stap.id.indexOf('stap-') === 0) {
-        location.hash = stap.id.slice(5);
-        setTimeout(function () { eerste.focus(); }, 80);
-      } else {
-        eerste.focus();
-      }
+      werkBalkBij(form, true);
+      gaNaarVeld(eerste);
     }
     return eerste;
   }
+
+  /** Naar een veld gaan: de stap van de profielwizard tonen, dichtgeklapte blokken openen, en de cursor erin. */
+  function gaNaarVeld(el) {
+    var d = el.parentNode;
+    for (; d && d !== document; d = d.parentNode) { if (d.tagName === 'DETAILS' && !d.open) d.open = true; }
+    function zet() {
+      var doel = el.closest('.field, .check, .check-label, fieldset') || el;
+      if (doel.scrollIntoView) doel.scrollIntoView({ block: 'center', behavior: minder ? 'auto' : 'smooth' });
+      try { el.focus({ preventScroll: true }); } catch (e) { el.focus(); }
+    }
+    // In de profielwizard kan het foute veld in een andere stap staan: eerst die stap tonen.
+    var stap = el.closest('.stap');
+    if (stap && !stap.classList.contains('is-actief') && stap.id.indexOf('stap-') === 0) {
+      location.hash = stap.id.slice(5);
+      setTimeout(zet, 80);
+    } else {
+      zet();
+    }
+  }
+
+  /* ---------- Foutenbalk: een vaste melding onderin met elke fout, en een knop naar het veld ----------
+     Blijft staan zolang er iets niet klopt, ook als je wegscrolt of naar een andere stap gaat. In een pop-up
+     staat hij boven de knoppen. Is alles opgelost, dan zegt hij dat even en verdwijnt hij. */
+  function tekstVan(html) { var t = document.createElement('div'); t.innerHTML = String(html); return t.textContent.trim(); }
+  function veldBijSleutel(form, k) {
+    var extra = /^fw_extra_(.+)$/.exec(k);
+    var namen = extra ? ['fw_extra[' + extra[1] + ']', 'fw_extra[' + extra[1] + '][]'] : [k, k + '[]', k + '_min'];
+    if (k === 'tegen_salaris') namen.unshift('tegen_min');
+    for (var i = 0; i < namen.length; i++) {
+      var el = form.querySelector('[name="' + namen[i].replace(/"/g, '') + '"]:not([type="hidden"])');
+      if (el && !el.closest('[hidden]')) return el;
+    }
+    return null;
+  }
+  function veldNaam(el) {
+    var l = el.id && document.querySelector('label[for="' + el.id + '"]');
+    if (!l && (el.type === 'checkbox' || el.type === 'radio')) {
+      var fs = el.closest('fieldset');
+      l = (fs && fs.querySelector('legend')) || el.closest('label');
+    }
+    if (!l) l = el.closest('label');
+    var t = '';
+    if (l) {
+      var c = l.cloneNode(true);
+      c.querySelectorAll('.tag, .fine, .va-opt, .visually-hidden, input, a.tag').forEach(function (x) { x.remove(); });
+      t = c.textContent.replace(/\s+/g, ' ').trim();
+    }
+    t = t || el.getAttribute('aria-label') || el.placeholder || el.name;
+    return t.length > 60 ? t.slice(0, 57).trim() + '…' : t;
+  }
+  function foutTekst(el) {
+    var vak = foutVak(el, false);
+    if (!vak && (el.type === 'checkbox' || el.type === 'radio')) {
+      var fs = el.closest('fieldset'), fv = fs && fs.querySelector('.field-error');
+      if (fv) vak = fv;
+    }
+    return vak && !vak.hidden ? vak.textContent.trim() : '';
+  }
+  function foutenVan(form) {
+    var uit = [], gezien = {};
+    Array.prototype.forEach.call(form.elements, function (el) {
+      if (el.getAttribute('aria-invalid') !== 'true' || el.closest('[hidden]') || el.type === 'hidden') return;
+      var sleutel = el.type === 'checkbox' || el.type === 'radio' ? 'n:' + el.name : 'e:' + (el.id || el.name);
+      if (gezien[sleutel]) return;
+      gezien[sleutel] = 1;
+      uit.push({ el: el, naam: veldNaam(el), tekst: foutTekst(el) || 'Controleer wat je hebt ingevuld.' });
+    });
+    (form._losseFouten || []).forEach(function (t) { if (t) uit.push({ el: null, naam: '', tekst: t }); });
+    return uit;
+  }
+  var paginaBalk = null;
+  function maakBalk(inPopup) {
+    var b = document.createElement('div');
+    b.className = 'fw-foutbalk' + (inPopup ? ' fw-foutbalk--popup' : '');
+    b.setAttribute('role', 'region');
+    b.setAttribute('aria-label', 'Wat er nog niet klopt');
+    b.hidden = true;
+    b.innerHTML = '<div class="fw-foutbalk-kop"><span class="fw-foutbalk-ico" aria-hidden="true"></span><strong class="fw-foutbalk-titel"></strong>' +
+      '<button type="button" class="fw-foutbalk-klap" aria-expanded="true">Verberg</button></div>' +
+      '<ul class="fw-foutbalk-lijst"></ul><span class="visually-hidden" role="status" aria-live="polite" aria-atomic="true"></span>';
+    var lijstId = 'fw-foutbalk-' + Math.random().toString(36).slice(2, 8);
+    b.querySelector('.fw-foutbalk-lijst').id = lijstId;
+    var klap = b.querySelector('.fw-foutbalk-klap');
+    klap.setAttribute('aria-controls', lijstId);
+    klap.addEventListener('click', function () {
+      var open = klap.getAttribute('aria-expanded') !== 'true';
+      klap.setAttribute('aria-expanded', String(open));
+      klap.textContent = open ? 'Verberg' : 'Toon';
+      b.classList.toggle('is-ingeklapt', !open);
+      balkHoogte();
+    });
+    b.addEventListener('click', function (e) {
+      var k = e.target.closest('[data-naar-veld]');
+      if (k && k._el) gaNaarVeld(k._el);
+    });
+    return b;
+  }
+  function balkVoor(form) {
+    var d = form.closest('dialog');
+    if (d) {
+      if (!d._balk) {
+        d._balk = maakBalk(true);
+        var voet = d.querySelector('.modal-foot');
+        if (voet && voet.closest('form') === form) voet.insertBefore(d._balk, voet.firstChild); else form.appendChild(d._balk);
+      }
+      return d._balk;
+    }
+    if (!paginaBalk) {
+      paginaBalk = maakBalk(false);
+      document.body.appendChild(paginaBalk);
+      if (window.ResizeObserver) new ResizeObserver(balkHoogte).observe(paginaBalk);
+    }
+    return paginaBalk;
+  }
+  function balkHoogte() {
+    var aan = paginaBalk && !paginaBalk.hidden;
+    document.body.classList.toggle('heeft-foutbalk', !!aan);
+    document.documentElement.style.setProperty('--fw-balk-h', aan ? paginaBalk.offsetHeight + 'px' : '0px');
+  }
+  function aantalTekst(n) { return n === 1 ? '1 ding klopt nog niet' : n + ' dingen kloppen nog niet'; }
+  /** De foutenbalk van dit formulier bijwerken (een keer per beurt, ook als veel velden tegelijk veranderen). */
+  function werkBalkBij(form, aankondigen) {
+    if (!form || !controleert(form) && !form.hasAttribute('data-ajax')) return;
+    if (aankondigen) form._aankondigen = true;
+    if (form._balkGepland) return;
+    form._balkGepland = true;
+    Promise.resolve().then(function () { form._balkGepland = false; tekenBalk(form); });
+  }
+  function tekenBalk(form) {
+    var b = balkVoor(form);
+    var fouten = document.contains(form) && !form.hidden ? foutenVan(form) : [];
+    var hoort = b._form === form;
+    var meld = b.querySelector('[role="status"]');
+    clearTimeout(b._weg);
+    if (!fouten.length) {
+      if (!hoort || b.hidden) { if (hoort) b._n = 0; return; }
+      b._n = 0;
+      if (form._verstuurd || !document.contains(form) || form.hidden) { b.hidden = true; b._form = null; balkHoogte(); return; }
+      b.classList.add('is-klaar');
+      b.querySelector('.fw-foutbalk-titel').textContent = 'Alles klopt nu.';
+      b.querySelector('.fw-foutbalk-lijst').innerHTML = '';
+      clearTimeout(b._meldT);
+      meld.textContent = 'Alles klopt nu.';
+      b._weg = setTimeout(function () { b.hidden = true; b._form = null; b.classList.remove('is-klaar'); balkHoogte(); }, 2500);
+      balkHoogte();
+      return;
+    }
+    if (!hoort && b._form && b._form !== form && b._n && !form._aankondigen && !form._gecontroleerd) return; // Ander formulier heeft voorrang.
+    b._form = form;
+    b.classList.remove('is-klaar');
+    b.querySelector('.fw-foutbalk-titel').textContent = aantalTekst(fouten.length);
+    var ul = b.querySelector('.fw-foutbalk-lijst');
+    ul.innerHTML = '';
+    fouten.forEach(function (f) {
+      var li = document.createElement('li');
+      if (f.el) {
+        var k = document.createElement('button');
+        k.type = 'button';
+        k.className = 'fw-foutbalk-item';
+        k.setAttribute('data-naar-veld', '');
+        k._el = f.el;
+        k.innerHTML = '<span class="fw-foutbalk-naam"></span><span class="fw-foutbalk-tekst"></span><span class="fw-foutbalk-ga">Ga naar veld</span>';
+        k.querySelector('.fw-foutbalk-naam').textContent = f.naam;
+        k.querySelector('.fw-foutbalk-tekst').textContent = f.tekst;
+        li.appendChild(k);
+      } else {
+        li.className = 'fw-foutbalk-los';
+        li.textContent = f.tekst;
+      }
+      ul.appendChild(li);
+    });
+    var was = b.hidden;
+    b.hidden = false;
+    if (was || b._n !== fouten.length || form._aankondigen) {
+      meld.textContent = '';
+      var tekst = aantalTekst(fouten.length) + '. De lijst staat onderaan' + (form.closest('dialog') ? ', boven de knoppen.' : ' het scherm.');
+      clearTimeout(b._meldT);
+      b._meldT = setTimeout(function () { meld.textContent = tekst; }, 60);
+    }
+    form._aankondigen = false;
+    b._n = fouten.length;
+    balkHoogte();
+  }
+
+  /* ---------- Vinkjes achter velden die goed zijn ingevuld ----------
+     Alleen in formulieren die we zelf controleren, na het verlaten van een veld of na versturen. Niet bij
+     lege velden, aanvinkvakjes, keuzelijsten, bestanden of het inlogformulier (daar weten we het niet). */
+  function kanVinkje(el) {
+    if (!el.form || !controleert(el.form) || el.form.hasAttribute('data-geen-vinkjes') || el.closest('[data-geen-vinkje]')) return false;
+    if (el.readOnly || el.disabled || !telt(el)) return false;
+    return el.tagName === 'TEXTAREA' || (el.tagName === 'INPUT' && /^(text|email|url|tel|number|password|search)$/.test(el.type));
+  }
+  function okVak(el, maak) {
+    var id = (el.id || el.name || 'veld').replace(/[^\w-]/g, '-') + '-ok';
+    var s = document.getElementById(id);
+    if (!s && maak) {
+      s = document.createElement('span');
+      s.id = id;
+      s.className = 'visually-hidden fw-ok-tekst';
+      s.textContent = 'Klopt.';
+      (el.closest('.field') || el.parentNode).appendChild(s);
+    }
+    return s;
+  }
+  /** Vinkje zetten als het veld klopt en iets bevat; aan = false haalt het altijd weg. */
+  function zetVinkje(el, aan) {
+    if (!el || !el.classList || el.tagName === 'FORM') return;
+    var ok = aan !== false && kanVinkje(el) && String(el.value).trim() !== '' && el.getAttribute('aria-invalid') !== 'true' && !veldFout(el);
+    var had = el.classList.contains('is-ok');
+    if (ok === had) return;
+    el.classList.toggle('is-ok', ok);
+    var vak = okVak(el, ok);
+    var ids = (el.getAttribute('aria-describedby') || '').split(/\s+/).filter(function (x) { return x && (!vak || x !== vak.id); });
+    if (ok) ids.push(vak.id);
+    if (ids.length) el.setAttribute('aria-describedby', ids.join(' ')); else el.removeAttribute('aria-describedby');
+  }
+  function vinkjesNa(form) {
+    Array.prototype.forEach.call(form.elements, function (el) { zetVinkje(el); });
+  }
+
+  /* Na een gewone POST met fouten (zonder JavaScript gecontroleerd door de server): velden met een rode tekst
+     koppelen, de foutenbalk tonen en vinkjes zetten bij wat wel klopt. */
+  function foutenVanServer(root) {
+    (root || document).querySelectorAll('form').forEach(function (form) {
+      if (!controleert(form)) return;
+      var gevonden = false;
+      form.querySelectorAll('.field-error').forEach(function (s, i) {
+        if (s.hidden || !s.textContent.trim()) return;
+        var el = null;
+        var veld = s.closest('.field');
+        if (veld) el = veld.querySelector('input:not([type="hidden"]), select, textarea');
+        if (!el) { var vorig = s.previousElementSibling; el = vorig && (vorig.matches('input, select, textarea') ? vorig : vorig.querySelector('input:not([type="hidden"]), select, textarea')); }
+        if (!el) { var fs = s.closest('fieldset'); el = fs && fs.querySelector('input:not([type="hidden"]), select, textarea'); }
+        if (!el) return;
+        if (!s.id) s.id = (el.id || el.name || 'veld').replace(/[^\w-]/g, '-') + '-fout-' + i;
+        var ids = (el.getAttribute('aria-describedby') || '').split(/\s+/).filter(Boolean);
+        if (ids.indexOf(s.id) < 0) { ids.push(s.id); el.setAttribute('aria-describedby', ids.join(' ')); }
+        el.setAttribute('aria-invalid', 'true');
+        gevonden = true;
+      });
+      if (!gevonden && !form.querySelector('[aria-invalid="true"]')) return;
+      form._gecontroleerd = true;
+      vinkjesNa(form);
+      werkBalkBij(form, true);
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { foutenVanServer(); });
+  else foutenVanServer();
 
   /* Versturen: eerst controleren. Gewone formulieren (zonder data-ajax) maar één keer versturen; de server
      vangt de rest op met de sleutel. */
