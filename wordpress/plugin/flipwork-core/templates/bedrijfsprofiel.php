@@ -61,7 +61,7 @@ $termen = function ( $tax ) {
 		<?php endif; ?>
 	</div>
 
-	<form class="stack" method="post" enctype="multipart/form-data" action="<?php echo esc_url( flipwork_page_url( 'profiel' ) ); ?>">
+	<form class="stack" method="post" enctype="multipart/form-data" action="<?php echo esc_url( flipwork_page_url( 'profiel' ) ); ?>" novalidate>
 		<input type="hidden" name="flipwork_action" value="bedrijf">
 		<?php echo flipwork_nonce_field( 'flipwork_bedrijf' ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
 		<input type="hidden" name="zoek_aanwezig" value="1">
