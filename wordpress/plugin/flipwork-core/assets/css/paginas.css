@@ -45,6 +45,39 @@
 .pg-kop .pg-kruimel a { text-decoration: none; color: var(--muted); }
 .pg-kruimel [aria-current] { color: var(--ink); font-weight: 600; }
 
+/* ---------- Werkwijze (pagina Zo werkt het) ---------- */
+.ww-kop h1 { max-width: 18ch; }
+.ww-keuzes { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); max-width: 52rem; }
+.ww-keuze { display: flex; align-items: center; gap: 16px; padding: 18px 20px; border-radius: 18px; background: var(--surface); border: 1px solid var(--line); color: var(--ink); text-decoration: none; box-shadow: 0 1px 0 var(--line), 0 18px 40px -32px rgba(15, 26, 61, .45); transition: border-color .15s, transform .15s; }
+.ww-keuze:hover { border-color: var(--accent); transform: translateY(-2px); }
+.ww-keuze-ico { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); }
+.ww-keuze-ico svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.ww-keuze-tekst { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.ww-keuze-tekst strong { font-size: 1.125rem; letter-spacing: -0.01em; }
+.ww-keuze-tekst span { color: var(--muted); font-size: .9375rem; }
+.ww-keuze-pijl { margin-left: auto; font-weight: 700; color: var(--accent); }
+.ww-route { scroll-margin-top: 80px; }
+.ww-raster { display: grid; gap: clamp(28px, 4vw, 48px); }
+@media (min-width: 960px) {
+  .ww-raster { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(48px, 6vw, 96px); align-items: start; }
+  .ww-intro { position: sticky; top: 112px; }
+}
+.ww-intro { display: flex; flex-direction: column; gap: 16px; align-items: flex-start; }
+.ww-h2 { font-size: clamp(2rem, 1.2rem + 2.8vw, 3.25rem); line-height: 1.02; letter-spacing: -0.035em; }
+.ww-h2 .soft { color: var(--muted); }
+.ww-knop { margin-top: 6px; }
+.ww-stappen { list-style: none; margin: 0; padding: 0; position: relative; display: flex; flex-direction: column; gap: clamp(24px, 3vw, 36px); }
+.ww-stappen::before { content: ""; position: absolute; left: 21px; top: 22px; bottom: 22px; width: 2px; background: var(--line); }
+.ww-stap { position: relative; display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 20px; }
+.ww-nr { position: relative; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--accent); color: var(--accent-ink); font-weight: 700; font-size: 1.0625rem; font-variant-numeric: tabular-nums; box-shadow: 0 0 0 6px var(--bg); }
+.blk--soft .ww-nr { box-shadow: 0 0 0 6px var(--accent-soft); }
+.ww-stap-tekst { display: flex; flex-direction: column; gap: 10px; padding-top: 8px; min-width: 0; }
+.ww-stap-tekst h3 { font-size: 1.3125rem; line-height: 1.2; letter-spacing: -0.015em; }
+.ww-stap-tekst p { color: var(--muted); max-width: 40rem; }
+.ww-stap-tekst p strong { color: var(--ink); }
+.ww-tip { margin-top: 4px; padding: 12px 14px; border-radius: 12px; background: var(--bg-alt); border-left: 3px solid var(--marker, #FFE14D); font-size: .9375rem; }
+.blk--soft .ww-tip { background: var(--surface); }
+
 /* ---------- Punten ---------- */
 .pg-punten { list-style: none; padding: 0; margin: 0; display: grid; gap: 20px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); }
 .pg-punten li { display: flex; flex-direction: column; gap: 10px; min-width: 0; }

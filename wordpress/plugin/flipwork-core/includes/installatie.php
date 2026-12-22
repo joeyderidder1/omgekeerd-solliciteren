@@ -30,7 +30,8 @@ function flipwork_create_pages() {
 				'post_status'  => isset( $p[3] ) ? $p[3] : 'publish',
 				'post_title'   => $p[0],
 				'post_name'    => $p[1],
-				'post_content' => 'inhoud' === $p[2] ? flipwork_pagina_inhoud( $key ) : flipwork_blok_inhoud( $p[2] ),
+				// wp_insert_post haalt backslashes weg; zonder wp_slash breken \n en \" in de blokinstellingen.
+				'post_content' => wp_slash( 'inhoud' === $p[2] ? flipwork_pagina_inhoud( $key ) : flipwork_blok_inhoud( $p[2] ) ),
 			)
 		);
 		if ( $id && ! is_wp_error( $id ) ) {
@@ -220,5 +221,50 @@ function flipwork_migreer_v1() {
 		if ( ! get_post_meta( $id, 'werkplekken', true ) && $oud ) {
 			update_post_meta( $id, 'werkplekken', array( $oud ) );
 		}
+	}
+}
+
+/**
+ * Update 4.2: de menulink "Zo werkt het" (naar #zo-werkt-het op de homepage) gaat naar de nieuwe pagina
+ * Zo werkt het (/werkwijze/), met de uitgebreide uitleg van beide routes. Eén keer per site.
+ * Alleen in het bezoekersmenu en alleen als de link nog naar het anker op de homepage wijst.
+ */
+function flipwork_installeer_werkwijze_42() {
+	if ( get_option( 'flipwork_werkwijze_42' ) ) {
+		return;
+	}
+	$pid = flipwork_page_id( 'werkwijze' );
+	if ( ! $pid || 'publish' !== get_post_status( $pid ) ) {
+		return;
+	}
+	update_option( 'flipwork_werkwijze_42', 1, false );
+	$locaties = get_nav_menu_locations();
+	if ( empty( $locaties['flipwork-bezoeker'] ) ) {
+		return;
+	}
+	$menu = (int) $locaties['flipwork-bezoeker'];
+	foreach ( (array) wp_get_nav_menu_items( $menu ) as $mi ) {
+		if ( (int) $mi->object_id === $pid ) {
+			return;
+		}
+	}
+	foreach ( (array) wp_get_nav_menu_items( $menu ) as $mi ) {
+		if ( 'custom' !== $mi->type || ! preg_match( '~#zo-werkt-het$~', (string) $mi->url ) ) {
+			continue;
+		}
+		wp_update_nav_menu_item(
+			$menu,
+			(int) $mi->ID,
+			array(
+				'menu-item-title'     => $mi->title,
+				'menu-item-status'    => 'publish',
+				'menu-item-position'  => (int) $mi->menu_order,
+				'menu-item-parent-id' => (int) $mi->menu_item_parent,
+				'menu-item-type'      => 'post_type',
+				'menu-item-object'    => 'page',
+				'menu-item-object-id' => $pid,
+			)
+		);
+		return;
 	}
 }
