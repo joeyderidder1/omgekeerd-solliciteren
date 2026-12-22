@@ -346,7 +346,8 @@ function flipwork_render_inloggen( $a ) {
 	}
 	$reg      = flipwork_flash( 'registreren' );
 	$login    = flipwork_flash( 'inloggen' );
-	$data     = $reg && isset( $reg['data'] ) ? $reg['data'] : array( 'rol' => isset( $_GET['rol'] ) && 'werkgever' === $_GET['rol'] ? 'werkgever' : 'kandidaat', 'naam' => '', 'email' => '' ); // phpcs:ignore WordPress.Security.NonceVerification
+	$data     = $reg && isset( $reg['data'] ) ? $reg['data'] : array( 'rol' => isset( $_GET['rol'] ) && 'werkgever' === $_GET['rol'] ? 'werkgever' : 'kandidaat', 'naam' => '', 'email' => '', 'kvk_nummer' => '' ); // phpcs:ignore WordPress.Security.NonceVerification
+	$data    += array( 'kvk_nummer' => '' );
 	$err      = $reg && isset( $reg['errors'] ) ? $reg['errors'] : array();
 	$redirect = isset( $_GET['redirect_to'] ) ? esc_url_raw( wp_unslash( $_GET['redirect_to'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification
 	$wg       = 'werkgever' === $data['rol'];
@@ -386,6 +387,9 @@ function flipwork_render_inloggen( $a ) {
 	$h .= '<label><input type="radio" name="rol" value="kandidaat"' . checked( ! $wg, true, false ) . '>' . esc_html( $a['label_k'] ) . '</label>';
 	$h .= '<label><input type="radio" name="rol" value="werkgever"' . checked( $wg, true, false ) . '>' . esc_html( $a['label_w'] ) . '</label></div></fieldset>';
 	$h .= '<div class="field"><label for="a-naam" data-naam-label>' . ( $wg ? 'Bedrijfsnaam' : 'Je voornaam' ) . '</label><input id="a-naam" name="naam" autocomplete="' . ( $wg ? 'organization' : 'given-name' ) . '" required value="' . esc_attr( $data['naam'] ) . '"' . ( isset( $err['naam'] ) ? ' aria-invalid="true" aria-describedby="fout-naam"' : '' ) . '><span class="hint" data-naam-hint>' . esc_html( $wg ? $a['hint_w'] : $a['hint_k'] ) . '</span>' . $fout( 'naam' ) . '</div>';
+	// KvK-nummer: alleen voor werkgevers (app.js toont en verbergt het veld bij de keuze "Ik ben").
+	$kvk_desc = 'a-kvk-hint' . ( isset( $err['kvk_nummer'] ) ? ' fout-kvk_nummer' : '' );
+	$h .= '<div class="field" data-fw-rol="werkgever"' . ( $wg ? '' : ' hidden' ) . '><label for="a-kvk">KvK-nummer</label><input id="a-kvk" name="kvk_nummer" inputmode="numeric" autocomplete="off" maxlength="12" required value="' . esc_attr( $data['kvk_nummer'] ) . '" aria-describedby="' . $kvk_desc . '"' . ( isset( $err['kvk_nummer'] ) ? ' aria-invalid="true"' : '' ) . ( $wg ? '' : ' disabled' ) . '><span class="hint" id="a-kvk-hint">8 cijfers. Hiermee controleren we je bedrijf.</span>' . $fout( 'kvk_nummer' ) . '</div>';
 	$h .= '<div class="field"><label for="a-mail">E-mailadres</label><input id="a-mail" name="email" type="email" autocomplete="email" required value="' . esc_attr( $data['email'] ) . '"' . ( isset( $err['email'] ) ? ' aria-invalid="true" aria-describedby="fout-email"' : '' ) . '>' . $fout( 'email' ) . '</div>';
 	$h .= '<div class="field"><label for="a-ww">Wachtwoord</label><input id="a-ww" name="wachtwoord" type="password" autocomplete="new-password" minlength="8" required' . ( isset( $err['wachtwoord'] ) ? ' aria-invalid="true" aria-describedby="fout-wachtwoord"' : '' ) . '><span class="hint">Minstens 8 tekens.</span>' . $fout( 'wachtwoord' ) . '</div>';
 	$privacy = flipwork_privacy_url();

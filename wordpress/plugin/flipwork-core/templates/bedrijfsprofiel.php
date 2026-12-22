@@ -20,10 +20,14 @@ if ( ! $b ) {
 	return;
 }
 
-$veld = function ( $name, $label, $value, $extra = array() ) {
-	$e = wp_parse_args( $extra, array( 'type' => 'text', 'hint' => '', 'ph' => '', 'textarea' => false, 'required' => false, 'euro' => false, 'auto' => '' ) );
+$fout_b = flipwork_flash( 'bedrijf' );
+$fout_b = $fout_b && ! empty( $fout_b['errors'] ) ? $fout_b['errors'] : array();
+$veld   = function ( $name, $label, $value, $extra = array() ) use ( $fout_b ) {
+	$e = wp_parse_args( $extra, array( 'type' => 'text', 'hint' => '', 'ph' => '', 'textarea' => false, 'required' => false, 'euro' => false, 'auto' => '', 'attr' => '' ) );
 	$id   = 'b-' . $name;
-	$attr = ' id="' . $id . '" name="' . esc_attr( $name ) . '"' . ( $e['ph'] ? ' placeholder="' . esc_attr( $e['ph'] ) . '"' : '' ) . ( $e['required'] ? ' required' : '' ) . ( $e['auto'] ? ' autocomplete="' . esc_attr( $e['auto'] ) . '"' : '' ) . ( $e['hint'] ? ' aria-describedby="' . $id . '-hint"' : '' );
+	$fout = isset( $fout_b[ $name ] ) ? $fout_b[ $name ] : '';
+	$desc = trim( ( $e['hint'] ? $id . '-hint' : '' ) . ( $fout ? ' ' . $id . '-fout' : '' ) );
+	$attr = ' id="' . $id . '" name="' . esc_attr( $name ) . '"' . ( $e['ph'] ? ' placeholder="' . esc_attr( $e['ph'] ) . '"' : '' ) . ( $e['required'] ? ' required' : '' ) . ( $e['auto'] ? ' autocomplete="' . esc_attr( $e['auto'] ) . '"' : '' ) . ( $desc ? ' aria-describedby="' . $desc . '"' : '' ) . ( $fout ? ' aria-invalid="true"' : '' ) . $e['attr'];
 	$h    = '<div class="field"><label for="' . $id . '">' . esc_html( $label ) . '</label>';
 	if ( $e['textarea'] ) {
 		$h .= '<textarea' . $attr . '>' . esc_textarea( $value ) . '</textarea>';
@@ -33,6 +37,9 @@ $veld = function ( $name, $label, $value, $extra = array() ) {
 	}
 	if ( $e['hint'] ) {
 		$h .= '<span class="hint" id="' . $id . '-hint">' . esc_html( $e['hint'] ) . '</span>';
+	}
+	if ( $fout ) {
+		$h .= '<span class="field-error" id="' . $id . '-fout">' . esc_html( $fout ) . '</span>';
 	}
 	return $h . '</div>';
 };
@@ -80,7 +87,7 @@ $termen = function ( $tax ) {
 					<?php echo $veld( 'medewerkers', 'Aantal medewerkers', $b['medewerkers'], array( 'ph' => '25 tot 50' ) ); // phpcs:ignore ?>
 				</div>
 				<div class="fields">
-					<?php echo $veld( 'kvk_nummer', 'KvK-nummer', $b['kvk_nummer'], array( 'hint' => 'Hiermee controleren we je bedrijf.' ) ); // phpcs:ignore ?>
+					<?php echo $veld( 'kvk_nummer', 'KvK-nummer', isset( $fout_b['kvk_nummer'] ) && isset( flipwork_flash( 'bedrijf' )['data']['kvk_nummer'] ) ? flipwork_flash( 'bedrijf' )['data']['kvk_nummer'] : $b['kvk_nummer'], array( 'required' => true, 'hint' => '8 cijfers. Hiermee controleren we je bedrijf.', 'attr' => ' inputmode="numeric" maxlength="12"' ) ); // phpcs:ignore ?>
 					<?php echo $veld( 'contactpersoon', 'Contactpersoon', $b['contactpersoon'], array( 'auto' => 'name' ) ); // phpcs:ignore ?>
 				</div>
 				<?php echo $veld( 'telefoon', 'Telefoon', $b['telefoon'], array( 'type' => 'tel', 'auto' => 'tel' ) ); // phpcs:ignore ?>

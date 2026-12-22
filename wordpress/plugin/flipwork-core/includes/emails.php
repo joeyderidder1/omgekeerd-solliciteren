@@ -88,16 +88,26 @@ function flipwork_mail_admin_new_werkgever( $user_id ) {
 	if ( ! $user ) {
 		return false;
 	}
+	$profiel = flipwork_profile_id( $user_id, 'bedrijf' );
+	$kvk     = flipwork_kvk_schoon( get_post_meta( $profiel, 'kvk_nummer', true ) );
+	$ctx     = array( 'gebruiker' => $user_id );
+	// Een eigen mailtekst van vóór het KvK-veld mist {kvk}: dan zetten we het nummer er zelf onder.
+	$tekst = flipwork_mailtekst( 'beheer_nieuwe_werkgever' );
+	if ( $tekst && false === strpos( $tekst['tekst'], '{kvk}' ) ) {
+		$tekst['tekst'] .= "\n\nKvK-nummer: {kvk}";
+		$ctx['tekst']    = $tekst;
+	}
 	return flipwork_mail_sjabloon(
 		'beheer_nieuwe_werkgever',
 		get_option( 'admin_email' ),
 		array(
-			'bedrijf'      => get_the_title( flipwork_profile_id( $user_id, 'bedrijf' ) ),
+			'bedrijf'      => get_the_title( $profiel ),
+			'kvk'          => '' === $kvk ? 'niet ingevuld' : '<a href="' . esc_url( flipwork_kvk_url( $kvk ) ) . '" style="color:#2842E0">' . esc_html( $kvk ) . '</a>',
 			'email'        => $user->user_email,
 			'link'         => admin_url( 'users.php?role=flipwork_werkgever' ),
 			'extra_velden' => function_exists( 'flipwork_formulier_extra_html' ) ? flipwork_formulier_extra_html( 'registreren', get_user_meta( $user_id, 'flipwork_extra_registratie', true ) ) : '',
 		),
-		array( 'gebruiker' => $user_id )
+		$ctx
 	);
 }
 

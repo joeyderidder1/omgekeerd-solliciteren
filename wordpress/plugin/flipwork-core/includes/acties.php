@@ -162,13 +162,20 @@ function flipwork_handle_register() {
 		'rol'        => 'werkgever' === flipwork_post( 'rol' ) ? 'werkgever' : 'kandidaat',
 		'naam'       => flipwork_post( 'naam' ),
 		'email'      => flipwork_post( 'email', 'email' ),
+		'kvk_nummer' => flipwork_kvk_schoon( flipwork_post( 'kvk_nummer' ) ),
 		'wachtwoord' => flipwork_post( 'wachtwoord', 'raw' ),
 		'akkoord'    => ! empty( $_POST['akkoord'] ),
 	);
+	if ( 'werkgever' !== $data['rol'] ) {
+		$data['kvk_nummer'] = '';
+	}
 
 	$errors = array();
 	if ( '' === $data['naam'] ) {
 		$errors['naam'] = 'werkgever' === $data['rol'] ? 'Vul de naam van je bedrijf in.' : 'Vul je voornaam in.';
+	}
+	if ( 'werkgever' === $data['rol'] && flipwork_kvk_fout( $data['kvk_nummer'] ) ) {
+		$errors['kvk_nummer'] = flipwork_kvk_fout( $data['kvk_nummer'] );
 	}
 	$bevestigen = flipwork_email_bevestigen_aan();
 	if ( ! is_email( $data['email'] ) ) {
@@ -226,6 +233,7 @@ function flipwork_handle_register() {
 		$profile_id = flipwork_ensure_profile( $user_id, 'bedrijf' );
 		wp_update_post( array( 'ID' => $profile_id, 'post_title' => $data['naam'] ) );
 		update_post_meta( $profile_id, 'bedrijfsnaam', $data['naam'] );
+		update_post_meta( $profile_id, 'kvk_nummer', $data['kvk_nummer'] );
 		if ( ! get_option( 'flipwork_werkgever_goedkeuring', 1 ) ) {
 			update_user_meta( $user_id, 'flipwork_goedgekeurd', 1 );
 		} elseif ( ! $bevestigen ) {
@@ -522,12 +530,17 @@ function flipwork_handle_bedrijf() {
 		flipwork_fout( 'bedrijf', array( 'bedrijfsnaam' => 'Vul de naam van je bedrijf in.' ) );
 		return;
 	}
+	// KvK-nummer: verplicht en 8 cijfers. Klopt het niet, dan slaan we de rest wel op, zodat niemand werk kwijtraakt.
+	$kvk_fout = isset( $_POST['kvk_nummer'] ) ? flipwork_kvk_fout( flipwork_post( 'kvk_nummer' ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification
 	wp_update_post( array( 'ID' => $id, 'post_title' => $naam ) );
 	update_post_meta( $id, 'bedrijfsnaam', $naam );
-	foreach ( array( 'soort', 'plaats', 'medewerkers', 'kvk_nummer', 'contactpersoon', 'telefoon', 'zoek_uren' ) as $key ) {
+	foreach ( array( 'soort', 'plaats', 'medewerkers', 'contactpersoon', 'telefoon', 'zoek_uren' ) as $key ) {
 		if ( isset( $_POST[ $key ] ) ) {
 			flipwork_set_field( $id, $key, flipwork_post( $key ) );
 		}
+	}
+	if ( isset( $_POST['kvk_nummer'] ) && ! $kvk_fout ) {
+		flipwork_set_field( $id, 'kvk_nummer', flipwork_kvk_schoon( flipwork_post( 'kvk_nummer' ) ) );
 	}
 	if ( isset( $_POST['website'] ) ) {
 		flipwork_set_field( $id, 'website', flipwork_post( 'website', 'url' ) );
@@ -562,6 +575,10 @@ function flipwork_handle_bedrijf() {
 	}
 	if ( $logo ) {
 		update_post_meta( $id, 'logo', $logo );
+	}
+	if ( $kvk_fout ) {
+		flipwork_fout( 'bedrijf', array( 'form' => 'De andere gegevens zijn opgeslagen, het KvK-nummer nog niet.', 'kvk_nummer' => $kvk_fout ), array( 'kvk_nummer' => flipwork_post( 'kvk_nummer' ) ) );
+		return;
 	}
 	flipwork_klaar( flipwork_page_url( 'profiel' ), 'opgeslagen' );
 }
