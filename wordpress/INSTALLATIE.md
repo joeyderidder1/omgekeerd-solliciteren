@@ -203,7 +203,7 @@ Zolang er weinig kandidaten zijn, staan er dus maar een paar kaarten (of geen). 
 - ~~**Homepage inkorten**~~: deze knop haalde lange blokken weg en is in 4.2 vervangen (zie hieronder). Heb je erop geklikt, gebruik dan **Homepage van vóór het inkorten terugzetten**.
 - **Menu voor bezoekers**: *Kandidaten* (naar *Kandidaten zoeken*) wordt één keer vooraan toegevoegd.
 
-### Pagina Zo werkt het en een compactere homepage (4.2)
+### Pagina Zo werkt het en een compactere homepage (4.2 en 4.2.1)
 
 - **Nieuwe pagina *Zo werkt het*** (`/werkwijze/`): de uitgebreide uitleg van beide routes. Bovenaan twee kaarten (*Ik zoek werk*, *Ik zoek personeel*) die naar de route springen, dan per route zes stappen met uitleg en *Goed om te weten*, de tijdlijn *Van profiel tot kennismaking*, de vragen en de afsluiting. Alles pas je aan in de editor, met de blokken *Werkwijze: kop met de twee routes* en *Werkwijze: route met stappen*.
 - **Menu voor bezoekers**: de link *Zo werkt het* ging naar het blok op de homepage en gaat nu naar deze pagina (één keer, alleen als de link nog naar `#zo-werkt-het` wees). De footer linkt er ook naar.
