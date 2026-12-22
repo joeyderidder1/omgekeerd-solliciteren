@@ -55,8 +55,8 @@ add_action(
 			flipwork_installeer_menus( true );
 		} elseif ( 'home' === $wat ) {
 			flipwork_installeer_homepage( true );
-		} elseif ( 'inkorten' === $wat ) {
-			flipwork_homepage_inkorten();
+		} elseif ( 'terug' === $wat ) {
+			flipwork_homepage_herstellen();
 		}
 		wp_safe_redirect( admin_url( 'options-general.php?page=flipwork&flipwork_hersteld=' . $wat ) );
 		exit;
@@ -174,19 +174,22 @@ function flipwork_settings_page() {
 		<h2>Standaard opnieuw klaarzetten</h2>
 		<p>Handig als je iets kwijt bent. Bestaande pagina's en menu-items blijven staan, tenzij hieronder anders staat.</p>
 		<?php
-		foreach (
-			array(
-				'paginas' => array( 'Ontbrekende pagina\'s aanmaken', 'Maakt alleen pagina\'s aan die er niet (meer) zijn.' ),
-				'menus'   => array( 'Ontbrekende menu\'s aanmaken', 'Maakt de menu\'s per rol aan als ze er niet zijn en koppelt ze aan hun plek.' ),
-				'inkorten' => array( 'Homepage inkorten', 'Haalt de lange blokken weg (grote foto, kandidatenboog, foto\'s met tekst, tijdlijn, cijfers, anders dan een vacaturesite, quotes) en zet Uitgelichte profielen op de plek van Voorbeeldprofielen. Jouw teksten in de andere blokken blijven staan. De oude versie blijft als revisie bewaard.' ),
-				'home'    => array( 'Homepage opnieuw vullen', 'Let op: zet alle homepage-blokken terug met de standaardteksten. De oude versie blijft als revisie bewaard.' ),
-			) as $wat => $tekst
-		) :
+		$knoppen = array(
+			'paginas' => array( 'Ontbrekende pagina\'s aanmaken', 'Maakt alleen pagina\'s aan die er niet (meer) zijn.' ),
+			'menus'   => array( 'Ontbrekende menu\'s aanmaken', 'Maakt de menu\'s per rol aan als ze er niet zijn en koppelt ze aan hun plek.' ),
+			'terug'   => array( 'Homepage van vóór het inkorten terugzetten', 'Heb je in versie 4.1 op Homepage inkorten geklikt? Dit zet de laatste versie mét de lange blokken en jouw teksten terug. De huidige versie blijft als revisie bewaard.' ),
+			'home'    => array( 'Homepage opnieuw vullen', 'Let op: zet alle homepage-blokken terug met de standaardteksten. De oude versie blijft als revisie bewaard.' ),
+		);
+		// Terugzetten alleen tonen als er iets terug te zetten is.
+		if ( ! flipwork_home_revisie_voor_inkorten() ) {
+			unset( $knoppen['terug'] );
+		}
+		foreach ( $knoppen as $wat => $tekst ) :
 			?>
 			<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" style="margin:0 0 12px">
 				<input type="hidden" name="action" value="flipwork_herstel"><input type="hidden" name="wat" value="<?php echo esc_attr( $wat ); ?>">
 				<?php wp_nonce_field( 'flipwork_herstel' ); ?>
-				<button type="submit" class="button"<?php echo 'home' === $wat ? ' onclick="return confirm(\'Homepage terugzetten naar de standaard?\')"' : ( 'inkorten' === $wat ? ' onclick="return confirm(\'Lange blokken van de homepage weghalen?\')"' : '' ); ?>><?php echo esc_html( $tekst[0] ); ?></button>
+				<button type="submit" class="button"<?php echo 'home' === $wat ? ' onclick="return confirm(\'Homepage terugzetten naar de standaard?\')"' : ''; ?>><?php echo esc_html( $tekst[0] ); ?></button>
 				<span class="description"><?php echo esc_html( $tekst[1] ); ?></span>
 			</form>
 		<?php endforeach; ?>

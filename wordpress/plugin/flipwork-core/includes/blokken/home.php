@@ -436,7 +436,8 @@ flipwork_blok(
 		),
 		'render'       => function ( $a ) {
 			$id = flipwork_uid( 'h-tl' );
-			$h  = '<section class="sec' . flipwork_achtergrond_klasse( $a ) . '"' . flipwork_anker_attr( $a ) . ' aria-labelledby="' . $id . '"><div class="wrap">';
+			// Kop links, lijn rechts (op brede schermen): korter dan onder elkaar.
+			$h  = '<section class="sec' . flipwork_achtergrond_klasse( $a ) . '"' . flipwork_anker_attr( $a ) . ' aria-labelledby="' . $id . '"><div class="wrap tl-raster">';
 			$h .= flipwork_sec_head( $id, $a['kop'], $a['lead'] );
 			$h .= '<ol class="tl" data-tl>';
 			foreach ( $a['items'] as $i ) {

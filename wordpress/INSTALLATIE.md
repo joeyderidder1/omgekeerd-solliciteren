@@ -200,14 +200,17 @@ Zolang er weinig kandidaten zijn, staan er dus maar een paar kaarten (of geen). 
 ### Uitgelichte profielen en een compacte homepage (4.1)
 
 - **Blok *Homepage: uitgelichte profielen***: drie (instelbaar) kandidaten met een openbaar profiel, elke dag in een andere volgorde, met een knop *Bekijk alle kandidaten*. Wil je iemand vast tonen, vul dan de profielcode in (bijvoorbeeld K-1040). Zijn er te weinig openbare profielen, dan vult het blok aan met anonieme kaarten, en als er nog niets is met voorbeeldkaarten (uit te zetten in het blok).
-- **Instellingen > Flipwork > Homepage inkorten**: haalt de lange blokken van je bestaande homepage weg (grote foto, kandidatenboog, de twee foto's met tekst, tijdlijn, cijfers, *Anders dan een vacaturesite*, quotes) en zet *Uitgelichte profielen* op de plek van *Voorbeeldprofielen*. Je eigen teksten in de blokken die blijven, blijven staan. Spijt? **Pagina's > Home > Revisies** zet de vorige versie terug.
+- ~~**Homepage inkorten**~~: deze knop haalde lange blokken weg en is in 4.2 vervangen (zie hieronder). Heb je erop geklikt, gebruik dan **Homepage van vóór het inkorten terugzetten**.
 - **Menu voor bezoekers**: *Kandidaten* (naar *Kandidaten zoeken*) wordt één keer vooraan toegevoegd.
 
-### Pagina Zo werkt het en een compactere homepage (4.2)
+### Pagina Zo werkt het en een compactere homepage (4.2 en 4.2.1)
 
 - **Nieuwe pagina *Zo werkt het*** (`/werkwijze/`): de uitgebreide uitleg van beide routes. Bovenaan twee kaarten (*Ik zoek werk*, *Ik zoek personeel*) die naar de route springen, dan per route zes stappen met uitleg en *Goed om te weten*, de tijdlijn *Van profiel tot kennismaking*, de vragen en de afsluiting. Alles pas je aan in de editor, met de blokken *Werkwijze: kop met de twee routes* en *Werkwijze: route met stappen*.
 - **Menu voor bezoekers**: de link *Zo werkt het* ging naar het blok op de homepage en gaat nu naar deze pagina (één keer, alleen als de link nog naar `#zo-werkt-het` wees). De footer linkt er ook naar.
-- **Homepage compacter**: grote koppen een stap kleiner (nog steeds groot), minder witruimte tussen de blokken. *Zo werkt het, stap voor stap* staat nu met kop en stappen links en de telefoon rechts, zodat het op één scherm past, met onderaan de link *Lees de hele werkwijze*. Ook *Snel kandidaten zoeken* en de tijdlijn zijn compacter.
+- **Homepage compacter, zonder iets weg te halen**: alle blokken blijven staan. Grote koppen een stap kleiner (nog steeds groot, ook de bewegende kop bovenaan en *Laat je vinden*), minder witruimte tussen de blokken, de grote foto scrollt korter mee. *Zo werkt het, stap voor stap* staat nu met kop en stappen links en de telefoon rechts, zodat het op één scherm past, met onderaan de link *Lees de hele werkwijze*. Ook *Snel kandidaten zoeken* is compacter, en de tijdlijn *Van profiel tot kennismaking* staat met de kop links en de lijn rechts.
+- **Homepage van vóór het inkorten terugzetten** (Instellingen > Flipwork, onderaan): verschijnt alleen als je in 4.1 op *Homepage inkorten* hebt geklikt. Zet de laatste versie met de lange blokken en je eigen teksten terug. De knop *Homepage inkorten* is weg.
+- **Nieuwe installaties** krijgen weer alle homepage-blokken, met *Uitgelichte profielen* op de plek van *Voorbeeldprofielen*.
+- **Fix**: alinea's in de blokken *Tekst met foto* op de homepage werden bij het automatisch vullen "nn" in plaats van een witregel. Opgelost.
 - **Lopende band**: de woorden met alleen een omlijning (zoals *Elektricien*) hadden lijnen dwars door de letters. Ze gebruiken nu een eigen versie van de letter zonder overlappende vormen, dus de omlijning is overal netjes. Hetzelfde geldt voor het omlijnde vergelijkingsbedrag bij *Prijzen*.
 
 ## Instellingen > Flipwork

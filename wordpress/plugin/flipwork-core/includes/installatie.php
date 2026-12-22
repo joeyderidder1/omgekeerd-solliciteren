@@ -44,8 +44,8 @@ function flipwork_create_pages() {
 
 /** De blokken van de homepage, in de volgorde van het ontwerp. */
 function flipwork_home_inhoud() {
-	// Compact (vanaf 4.1). De andere homepage-blokken staan nog in de editor, voor wie ze terug wil.
-	$blokken = array( 'welkom', 'hero', 'band', 'uitgelicht', 'zo-werkt-het', 'snel-zoeken', 'privacy', 'prijzen', 'vragen', 'slot' );
+	// Alle blokken, compact opgemaakt (4.2). Uitgelichte profielen staat op de plek van Voorbeeldprofielen.
+	$blokken = array( 'welkom', 'hero', 'grote-foto', 'band', 'kandidaten-boog', 'uitgelicht', 'foto:kandidaat', 'zo-werkt-het', 'tijdlijn', 'snel-zoeken', 'foto:werkgever', 'cijfers', 'verschil', 'quotes', 'privacy', 'prijzen', 'vragen', 'slot' );
 	$fotos   = flipwork_home_fotoblokken();
 	$out     = array();
 	foreach ( $blokken as $b ) {
@@ -136,7 +136,7 @@ function flipwork_installeer_fotoblokken_33() {
 		}
 		array_splice( $blokken, $plek, 0, array( $nieuw ) );
 	}
-	wp_update_post( array( 'ID' => $front, 'post_content' => serialize_blocks( $blokken ) ) );
+	wp_update_post( array( 'ID' => $front, 'post_content' => wp_slash( serialize_blocks( $blokken ) ) ) );
 }
 
 /**
@@ -153,7 +153,7 @@ function flipwork_installeer_homepage( $forceer = false ) {
 		if ( ! $forceer && has_blocks( $inhoud ) ) {
 			return;
 		}
-		wp_update_post( array( 'ID' => $front, 'post_content' => flipwork_home_inhoud() ) );
+		wp_update_post( array( 'ID' => $front, 'post_content' => wp_slash( flipwork_home_inhoud() ) ) );
 		update_post_meta( $front, '_wp_page_template', 'volle-breedte' );
 		return;
 	}
@@ -163,7 +163,7 @@ function flipwork_installeer_homepage( $forceer = false ) {
 			'post_status'  => 'publish',
 			'post_title'   => 'Home',
 			'post_name'    => 'home',
-			'post_content' => flipwork_home_inhoud(),
+			'post_content' => wp_slash( flipwork_home_inhoud() ),
 		)
 	);
 	if ( $id && ! is_wp_error( $id ) ) {
