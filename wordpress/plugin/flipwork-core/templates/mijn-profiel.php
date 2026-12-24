@@ -15,7 +15,7 @@ if ( flipwork_in_editor() && ! flipwork_is_kandidaat() ) {
 } else {
 	$id = flipwork_ensure_profile( get_current_user_id(), 'kandidaat' );
 }
-$k     = $id ? flipwork_kandidaat( $id ) : null;
+$k     = $id ? flipwork_kandidaat( $id ) : ( flipwork_is_voorbeeld() ? flipwork_voorbeeld_kandidaat() : null );
 if ( ! $k ) {
 	echo '<div class="wrap page"><p class="flipwork-editor-leeg">Nog geen kandidaten. Maak een account als kandidaat om dit blok te zien.</p></div>';
 	return;
