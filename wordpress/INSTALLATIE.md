@@ -269,3 +269,12 @@ Alles is getest in een lokale WordPress 6.6 met alle rollen: account maken, prof
 - **Grens van zes**: zie *Menu's aanpassen* hierboven. Geldt ook voor de menu's van kandidaten en werkgevers (die hebben er standaard vier).
 - **Footer**: de standaardkolom *Platform* heeft er *Jouw privacy* en *Vragen* bij, zodat alles uit de uitklapmenu's ook onderaan staat.
 
+
+### KvK-nummer bij werkgevers (4.7)
+
+- **Account maken**: kies je *Werkgever*, dan verschijnt het veld *KvK-nummer*. Het is verplicht en moet 8 cijfers zijn (spaties en punten mogen, die halen we weg). Werkzoekenden zien het veld niet.
+- **Goedkeuren**: bij **Gebruikers** staat in de kolom *Flipwork* het KvK-nummer als link naar het KvK-register op KVK.nl. Ook op de pagina van de gebruiker en in het *Bedrijfsprofiel* in wp-admin. Ontbreekt het nummer (oudere accounts), dan staat er in rood *Geen KvK-nummer ingevuld*.
+- **Mail aan jou**: de mail *Nieuwe werkgever om goed te keuren* noemt het KvK-nummer, met dezelfde link. Heb je die mailtekst zelf aangepast, dan komt de regel *KvK-nummer: …* er vanzelf onder. Je kunt ook `{kvk}` in je eigen tekst zetten.
+- **Bedrijfsprofiel**: het KvK-nummer is verplicht en kan de werkgever zelf wijzigen. Klopt het niet, dan wordt de rest wel opgeslagen. Kandidaten zien het nummer nooit.
+- **Vooraanmelding**: werkgevers vullen ook hier hun KvK-nummer in. In het blok kun je het veld uitzetten of optioneel maken. Het nummer staat in **Aanmeldingen** (met link) en in de CSV.
+- **Privacyverklaring**: de standaardtekst noemt nu het KvK-nummer. Een privacyverklaring die al op je site staat, past de update niet aan. Zet daar zelf bij *Als werkgever* in de regel over je account: *bedrijfsnaam, KvK-nummer, e-mailadres en wachtwoord (versleuteld). Het KvK-nummer is verplicht: daarmee controleren we in het openbare Handelsregister van de KVK of je bedrijf bestaat. Kandidaten zien je KvK-nummer niet.*

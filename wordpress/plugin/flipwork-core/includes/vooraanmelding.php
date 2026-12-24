@@ -1,7 +1,7 @@
 <?php
 /**
  * Vooraanmelding: een tijdelijk aanmeldformulier zonder account (werkzoekende of werkgever, naam, e-mail,
- * optioneel bedrijf en functie) en een overzicht in wp-admin onder "Aanmeldingen" met aantallen,
+ * optioneel bedrijf, KvK-nummer en functie) en een overzicht in wp-admin onder "Aanmeldingen" met aantallen,
  * "uitgenodigd ja/nee", verwijderen en export naar CSV.
  *
  * Gegevens staan in een eigen tabel ({prefix}flipwork_aanmeldingen). Er wordt geen IP-adres bewaard.
@@ -10,7 +10,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'FLIPWORK_AANMELDINGEN_DB', '1' );
+define( 'FLIPWORK_AANMELDINGEN_DB', '2' ); // 2: kolom kvk
 
 function flipwork_aanmeldingen_tabel() {
 	global $wpdb;
@@ -31,6 +31,7 @@ function flipwork_aanmeldingen_installeer() {
 			naam varchar(190) NOT NULL default '',
 			email varchar(190) NOT NULL default '',
 			bedrijf varchar(190) NOT NULL default '',
+			kvk varchar(20) NOT NULL default '',
 			functie varchar(190) NOT NULL default '',
 			toestemming datetime NOT NULL,
 			toestemming_tekst text NOT NULL,
@@ -137,6 +138,8 @@ flipwork_blok(
 				'help'      => 'Een link met ?voor=werkgever of ?voor=kandidaat zet de keuze ook goed.',
 			),
 			'bedrijf_tonen'   => array( 'type' => 'toggle', 'label' => 'Vraag naar de bedrijfsnaam (werkgevers)', 'groep' => 'Formulier', 'standaard' => true ),
+			'kvk_tonen'       => array( 'type' => 'toggle', 'label' => 'Vraag naar het KvK-nummer (werkgevers)', 'groep' => 'Formulier', 'standaard' => true ),
+			'kvk_verplicht'   => array( 'type' => 'toggle', 'label' => 'KvK-nummer is verplicht', 'groep' => 'Formulier', 'standaard' => true, 'help' => 'Uit: werkgevers mogen het leeg laten. Vullen ze het in, dan moet het wel 8 cijfers zijn.' ),
 			'functie_tonen'   => array( 'type' => 'toggle', 'label' => 'Vraag naar functie of vak', 'groep' => 'Formulier', 'standaard' => true ),
 			'knop'            => array( 'type' => 'text', 'label' => 'Tekst op de knop', 'groep' => 'Formulier', 'standaard' => 'Aanmelden' ),
 			'toestemming'     => array( 'type' => 'textarea', 'label' => 'Tekst bij het toestemmingsvakje', 'groep' => 'Formulier', 'standaard' => 'Ik geef Flipwork toestemming om mijn naam en e-mailadres te bewaren en mij te mailen over de test. Je gegevens worden niet gedeeld en na de test verwijderd. Lees de {privacyverklaring}.', 'help' => '{privacyverklaring} wordt een link naar je privacyverklaring (Instellingen > Privacy).' ),
@@ -163,9 +166,11 @@ function flipwork_render_vooraanmelding( $a ) {
 		'naam'      => '',
 		'email'     => '',
 		'bedrijf'   => '',
+		'kvk'       => '',
 		'functie'   => '',
 		'akkoord'   => false,
 	);
+	$data   += array( 'kvk' => '' );
 	$wg      = 'werkgever' === $data['doelgroep'];
 	$fout    = function ( $key ) use ( $err ) {
 		return isset( $err[ $key ] ) ? '<span class="field-error" id="va-fout-' . esc_attr( $key ) . '">' . esc_html( $err[ $key ] ) . '</span>' : '';
@@ -207,6 +212,11 @@ function flipwork_render_vooraanmelding( $a ) {
 	if ( $a['bedrijf_tonen'] ) {
 		$h .= '<div class="field" data-va-voor="werkgever"><label for="va-bedrijf">Bedrijf <span class="va-opt">(optioneel)</span></label><input id="va-bedrijf" name="bedrijf" autocomplete="organization" maxlength="190" value="' . esc_attr( $data['bedrijf'] ) . '"></div>';
 	}
+	if ( $a['kvk_tonen'] ) {
+		$kvk_req = ! empty( $a['kvk_verplicht'] );
+		$h .= '<input type="hidden" name="va_kvk" value="' . ( $kvk_req ? 'verplicht' : 'optioneel' ) . '">';
+		$h .= '<div class="field" data-va-voor="werkgever"><label for="va-kvk">KvK-nummer' . ( $kvk_req ? '' : ' <span class="va-opt">(optioneel)</span>' ) . '</label><input id="va-kvk" name="kvk" inputmode="numeric" autocomplete="off" maxlength="12"' . ( $kvk_req ? ' aria-required="true"' : '' ) . ' value="' . esc_attr( $data['kvk'] ) . '" aria-describedby="va-kvk-hint' . ( isset( $err['kvk'] ) ? ' va-fout-kvk" aria-invalid="true"' : '"' ) . '><span class="hint" id="va-kvk-hint">8 cijfers. Zo weten we dat je bedrijf bestaat.</span>' . $fout( 'kvk' ) . '</div>';
+	}
 	if ( $a['functie_tonen'] ) {
 		$h .= '<div class="field"><label for="va-functie"><span data-va-label="kandidaat"' . ( $wg ? ' hidden' : '' ) . '>Je vak</span><span data-va-label="werkgever"' . ( $wg ? '' : ' hidden' ) . '>Je functie</span> <span class="va-opt">(optioneel)</span></label><input id="va-functie" name="functie" maxlength="190" value="' . esc_attr( $data['functie'] ) . '" aria-describedby="va-functie-hint"><span class="hint" id="va-functie-hint"><span data-va-label="kandidaat"' . ( $wg ? ' hidden' : '' ) . '>Bijvoorbeeld hovenier, accountant of webdesigner.</span><span data-va-label="werkgever"' . ( $wg ? '' : ' hidden' ) . '>Bijvoorbeeld HR-manager of eigenaar.</span></span></div>';
 	}
@@ -246,11 +256,13 @@ function flipwork_handle_vooraanmelden() {
 		'naam'      => mb_substr( flipwork_post( 'naam' ), 0, 190 ),
 		'email'     => mb_substr( flipwork_post( 'email', 'email' ), 0, 190 ),
 		'bedrijf'   => mb_substr( flipwork_post( 'bedrijf' ), 0, 190 ),
+		'kvk'       => mb_substr( flipwork_kvk_schoon( flipwork_post( 'kvk' ) ), 0, 20 ),
 		'functie'   => mb_substr( flipwork_post( 'functie' ), 0, 190 ),
 		'akkoord'   => ! empty( $_POST['akkoord'] ), // phpcs:ignore WordPress.Security.NonceVerification
 	);
 	if ( 'kandidaat' === $data['doelgroep'] ) {
 		$data['bedrijf'] = '';
+		$data['kvk']     = '';
 	}
 
 	$errors = array();
@@ -259,6 +271,15 @@ function flipwork_handle_vooraanmelden() {
 	}
 	if ( ! is_email( $data['email'] ) ) {
 		$errors['email'] = 'Dit e-mailadres klopt niet. Bijvoorbeeld: naam@voorbeeld.nl';
+	}
+	// KvK-nummer (werkgevers): verplicht als het blok dat zo instelt, en altijd 8 cijfers als het is ingevuld.
+	if ( 'werkgever' === $data['doelgroep'] && isset( $_POST['kvk'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification
+		if ( '' !== $data['kvk'] || 'optioneel' !== flipwork_post( 'va_kvk' ) ) {
+			$kvk_fout = flipwork_kvk_fout( $data['kvk'] );
+			if ( $kvk_fout ) {
+				$errors['kvk'] = $kvk_fout;
+			}
+		}
 	}
 	if ( ! $data['akkoord'] ) {
 		$errors['akkoord'] = 'Zet een vinkje als je toestemming geeft. Zonder toestemming kunnen we je niet uitnodigen.';
@@ -285,6 +306,7 @@ function flipwork_handle_vooraanmelden() {
 		'doelgroep'         => $data['doelgroep'],
 		'naam'              => $data['naam'],
 		'bedrijf'           => $data['bedrijf'],
+		'kvk'               => $data['kvk'],
 		'functie'           => $data['functie'],
 		'toestemming'       => $nu,
 		'toestemming_tekst' => flipwork_vooraanmelding_toestemming_tekst(),
@@ -426,7 +448,7 @@ function flipwork_aanmeldingen_export( $doelgroep = '', $zoek = '' ) {
 	header( 'Content-Disposition: attachment; filename="aanmeldingen-' . ( $doelgroep ? $doelgroep . '-' : '' ) . wp_date( 'Y-m-d' ) . '.csv"' );
 	$out = fopen( 'php://output', 'w' );
 	fwrite( $out, "\xEF\xBB\xBF" ); // phpcs:ignore WordPress.WP.AlternativeFunctions
-	fputcsv( $out, array( 'Aangemeld', 'Doelgroep', 'Naam', 'E-mail', 'Bedrijf', 'Functie of vak', 'Uitgenodigd', 'Toestemming gegeven', 'Toestemmingstekst', 'Pagina' ), ';' );
+	fputcsv( $out, array( 'Aangemeld', 'Doelgroep', 'Naam', 'E-mail', 'Bedrijf', 'KvK-nummer', 'Functie of vak', 'Uitgenodigd', 'Toestemming gegeven', 'Toestemmingstekst', 'Pagina' ), ';' );
 	foreach ( $rijen as $r ) {
 		$rij = array(
 			wp_date( 'Y-m-d H:i', strtotime( $r['aangemeld'] . ' UTC' ) ),
@@ -434,6 +456,7 @@ function flipwork_aanmeldingen_export( $doelgroep = '', $zoek = '' ) {
 			$r['naam'],
 			$r['email'],
 			$r['bedrijf'],
+			$r['kvk'],
 			$r['functie'],
 			$r['uitgenodigd'] ? 'ja' : 'nee',
 			wp_date( 'Y-m-d H:i', strtotime( $r['toestemming'] . ' UTC' ) ),
@@ -540,7 +563,7 @@ function flipwork_aanmeldingen_pagina() {
 						<th scope="col">Naam</th>
 						<th scope="col">E-mail</th>
 						<th scope="col" class="col-wie">Doelgroep</th>
-						<th scope="col">Bedrijf / functie</th>
+						<th scope="col">Bedrijf / KvK / functie</th>
 						<th scope="col" class="col-uit">Uitgenodigd</th>
 						<th scope="col" class="col-acties"><span class="screen-reader-text">Acties</span></th>
 					</tr>
@@ -556,7 +579,13 @@ function flipwork_aanmeldingen_pagina() {
 						<td><strong><?php echo esc_html( $r['naam'] ); ?></strong></td>
 						<td><a href="mailto:<?php echo esc_attr( $r['email'] ); ?>"><?php echo esc_html( $r['email'] ); ?></a></td>
 						<td class="col-wie"><span class="flipwork-va-label flipwork-va-label--<?php echo esc_attr( $r['doelgroep'] ); ?>"><?php echo esc_html( flipwork_doelgroepen()[ $r['doelgroep'] ] ?? $r['doelgroep'] ); ?></span></td>
-						<td><?php echo esc_html( implode( ' · ', array_filter( array( $r['bedrijf'], $r['functie'] ) ) ) ); ?></td>
+						<td>
+							<?php echo esc_html( $r['bedrijf'] ); ?>
+							<?php if ( '' !== $r['kvk'] ) : ?>
+								<?php echo $r['bedrijf'] ? ' · ' : ''; ?>KvK <a href="<?php echo esc_url( flipwork_kvk_url( $r['kvk'] ) ); ?>" target="_blank" rel="noopener noreferrer" title="Opzoeken in het KvK-register"><?php echo esc_html( $r['kvk'] ); ?></a>
+							<?php endif; ?>
+							<?php echo esc_html( ( $r['functie'] && ( $r['bedrijf'] || '' !== $r['kvk'] ) ? ' · ' : '' ) . $r['functie'] ); ?>
+						</td>
 						<td class="col-uit">
 							<?php if ( $r['uitgenodigd'] ) : ?>
 								<a class="flipwork-va-jn is-ja" href="<?php echo esc_url( $actie( 'niet_uitgenodigd', $r['id'] ) ); ?>" title="Klik om terug te zetten naar nee">Ja</a>
@@ -633,7 +662,7 @@ add_filter(
 				$items = array();
 				foreach ( (array) $wpdb->get_results( $wpdb->prepare( "SELECT * FROM {$tabel} WHERE email = %s", $email ), ARRAY_A ) as $r ) { // phpcs:ignore WordPress.DB
 					$data = array();
-					foreach ( array( 'aangemeld' => 'Aangemeld', 'doelgroep' => 'Doelgroep', 'naam' => 'Naam', 'email' => 'E-mail', 'bedrijf' => 'Bedrijf', 'functie' => 'Functie', 'toestemming' => 'Toestemming gegeven', 'toestemming_tekst' => 'Toestemmingstekst' ) as $k => $label ) {
+					foreach ( array( 'aangemeld' => 'Aangemeld', 'doelgroep' => 'Doelgroep', 'naam' => 'Naam', 'email' => 'E-mail', 'bedrijf' => 'Bedrijf', 'kvk' => 'KvK-nummer', 'functie' => 'Functie', 'toestemming' => 'Toestemming gegeven', 'toestemming_tekst' => 'Toestemmingstekst' ) as $k => $label ) {
 						$data[] = array( 'name' => $label, 'value' => $r[ $k ] );
 					}
 					$items[] = array( 'group_id' => 'flipwork-aanmelding', 'group_label' => 'Vooraanmelding', 'item_id' => 'aanmelding-' . $r['id'], 'data' => $data );
@@ -667,7 +696,7 @@ add_action(
 		if ( function_exists( 'wp_add_privacy_policy_content' ) ) {
 			wp_add_privacy_policy_content(
 				'Flipwork vooraanmelding',
-				'<p>Als je je aanmeldt voor de test, bewaren we je naam, e-mailadres, of je werk of personeel zoekt en (als je die invult) je bedrijf en functie. We bewaren ook wanneer je toestemming gaf. We gebruiken dit alleen om je uit te nodigen voor de test en verwijderen het na de test, of eerder als je daarom vraagt. We bewaren geen IP-adres.</p>'
+				'<p>Als je je aanmeldt voor de test, bewaren we je naam, e-mailadres, of je werk of personeel zoekt en (als je die invult) je bedrijf, KvK-nummer en functie. We bewaren ook wanneer je toestemming gaf. We gebruiken dit alleen om je uit te nodigen voor de test en verwijderen het na de test, of eerder als je daarom vraagt. We bewaren geen IP-adres.</p>'
 			);
 		}
 	}

@@ -339,6 +339,33 @@ function flipwork_parse_int( $value ) {
 	return absint( preg_replace( '/[^\d]/', '', (string) $value ) );
 }
 
+/* ---------- KvK-nummer ---------- */
+
+/** KvK-nummer zonder spaties, punten of streepjes ("1234 5678" wordt "12345678"). */
+function flipwork_kvk_schoon( $value ) {
+	return preg_replace( '/[\s.\-]+/u', '', trim( (string) $value ) );
+}
+
+/** Een KvK-nummer bestaat uit precies 8 cijfers. */
+function flipwork_kvk_geldig( $value ) {
+	return (bool) preg_match( '/^\d{8}$/', flipwork_kvk_schoon( $value ) );
+}
+
+/** Foutmelding bij een leeg of verkeerd KvK-nummer, of '' als het klopt. */
+function flipwork_kvk_fout( $value ) {
+	$schoon = flipwork_kvk_schoon( $value );
+	if ( '' === $schoon ) {
+		return 'Vul het KvK-nummer van je bedrijf in.';
+	}
+	return flipwork_kvk_geldig( $schoon ) ? '' : 'Een KvK-nummer bestaat uit 8 cijfers, bijvoorbeeld 12345678.';
+}
+
+/** Link naar het KvK-register (zoeken op KVK.nl), om een nummer na te kijken. */
+function flipwork_kvk_url( $value ) {
+	$schoon = flipwork_kvk_schoon( $value );
+	return '' === $schoon ? '' : apply_filters( 'flipwork_kvk_url', 'https://www.kvk.nl/zoeken/?source=all&q=' . rawurlencode( $schoon ), $schoon );
+}
+
 /** Afgerond salaris dat bedrijven zien (op 100 euro naar beneden). */
 function flipwork_salaris_afgerond( $amount ) {
 	return (int) ( floor( (int) $amount / 100 ) * 100 );

@@ -52,6 +52,12 @@
         if (label) label.textContent = h[0];
         if (hint) hint.textContent = h[1];
         if (input) input.setAttribute('autocomplete', r.value === 'werkgever' ? 'organization' : 'given-name');
+        // Velden die bij één rol horen (zoals het KvK-nummer): tonen en meesturen alleen bij die rol.
+        $$('[data-fw-rol]', form).forEach(function (el) {
+          var aan = el.getAttribute('data-fw-rol') === r.value;
+          el.hidden = !aan;
+          $$('input, select, textarea', el).forEach(function (c) { c.disabled = !aan; });
+        });
       });
     });
   });

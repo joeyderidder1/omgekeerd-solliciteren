@@ -422,8 +422,8 @@ function flipwork_privacy_inhoud() {
 		flipwork_p( '<strong>Als werkgever</strong>' ),
 		flipwork_ul(
 			array(
-				'Je account: bedrijfsnaam, e-mailadres en wachtwoord (versleuteld).',
-				'Je bedrijfsprofiel: soort bedrijf, plaats, website, aantal medewerkers, KvK-nummer, contactpersoon, telefoon, logo en wie je zoekt.',
+				'Je account: bedrijfsnaam, KvK-nummer, e-mailadres en wachtwoord (versleuteld). Het KvK-nummer is verplicht: daarmee controleren we in het openbare Handelsregister van de KVK of je bedrijf bestaat. Kandidaten zien je KvK-nummer niet.',
+				'Je bedrijfsprofiel: soort bedrijf, plaats, website, aantal medewerkers, contactpersoon, telefoon, logo en wie je zoekt.',
 				'Je aanbiedingen, bewaarde kandidaten en de profielen die je bekeek.',
 			)
 		),
@@ -431,7 +431,7 @@ function flipwork_privacy_inhoud() {
 		flipwork_ul(
 			array(
 				'Als je het contactformulier gebruikt: je naam, e-mailadres en bericht.',
-				'Als je je aanmeldt voor de test: je naam, e-mailadres, of je werk of personeel zoekt en (als je die invult) je bedrijf of functie, en wanneer je toestemming gaf.',
+				'Als je je aanmeldt voor de test: je naam, e-mailadres, of je werk of personeel zoekt en (als je die invult) je bedrijf, KvK-nummer of functie, en wanneer je toestemming gaf.',
 			)
 		),
 		flipwork_h( 'Waarom we die gegevens gebruiken' ),
@@ -439,7 +439,7 @@ function flipwork_privacy_inhoud() {
 			array(
 				'Om het platform te laten werken: je account, je profiel, zoeken, het matchpercentage en aanbiedingen. Dat is nodig om de dienst te leveren waarvoor je een account maakte.',
 				'Om je te mailen over je account en je aanbiedingen.',
-				'Om misbruik te voorkomen: we controleren nieuwe werkgevers en beperken het aantal pogingen om in te loggen of een account te maken.',
+				'Om misbruik te voorkomen: we controleren nieuwe werkgevers (onder meer hun KvK-nummer in het Handelsregister) en beperken het aantal pogingen om in te loggen of een account te maken.',
 				'Om je vraag via het contactformulier te beantwoorden, en om je uit te nodigen voor de test als je je daarvoor aanmeldde (met jouw toestemming).',
 			)
 		),

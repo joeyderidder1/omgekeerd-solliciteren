@@ -220,6 +220,20 @@ function flipwork_settings_page() {
 
 /* ---------- Werkgevers goedkeuren ---------- */
 
+/** KvK-nummer van een werkgever als link naar het KvK-register, met een waarschuwing als het niet klopt (HTML). */
+function flipwork_admin_kvk_html( $user_id ) {
+	$profiel = flipwork_profile_id( $user_id, 'bedrijf' );
+	$kvk     = $profiel ? flipwork_kvk_schoon( get_post_meta( $profiel, 'kvk_nummer', true ) ) : '';
+	if ( '' === $kvk ) {
+		return '<span style="color:#b32d2e">Geen KvK-nummer ingevuld</span>';
+	}
+	$h = 'KvK <a href="' . esc_url( flipwork_kvk_url( $kvk ) ) . '" target="_blank" rel="noopener noreferrer" title="Opzoeken in het KvK-register">' . esc_html( $kvk ) . '</a>';
+	if ( ! flipwork_kvk_geldig( $kvk ) ) {
+		$h .= ' <span style="color:#b32d2e">(geen 8 cijfers)</span>';
+	}
+	return $h;
+}
+
 function flipwork_approve_werkgever( $user_id, $approved = true ) {
 	$was = (bool) get_user_meta( $user_id, 'flipwork_goedgekeurd', true );
 	update_user_meta( $user_id, 'flipwork_goedgekeurd', $approved ? 1 : 0 );
@@ -243,6 +257,7 @@ function flipwork_user_profile_fields( $user ) {
 			<th scope="row">Werkgever goedgekeurd</th>
 			<td>
 				<label><input type="checkbox" name="flipwork_goedgekeurd" value="1" <?php checked( get_user_meta( $user->ID, 'flipwork_goedgekeurd', true ) ); ?>> Mag kandidaten zoeken en aanbiedingen sturen</label>
+				<p class="description"><?php echo flipwork_admin_kvk_html( $user->ID ); // phpcs:ignore WordPress.Security.EscapeOutput ?> · Kijk het nummer na in het KvK-register voordat je goedkeurt.</p>
 				<?php if ( $profile ) : ?>
 					<p class="description"><a href="<?php echo esc_url( get_edit_post_link( $profile ) ); ?>">Bedrijfsprofiel bekijken</a></p>
 				<?php endif; ?>
@@ -282,10 +297,10 @@ add_filter(
 		}
 		if ( flipwork_is_werkgever( $user_id ) ) {
 			if ( get_user_meta( $user_id, 'flipwork_goedgekeurd', true ) || ! get_option( 'flipwork_werkgever_goedkeuring', 1 ) ) {
-				return 'Werkgever, goedgekeurd';
+				return 'Werkgever, goedgekeurd<br>' . flipwork_admin_kvk_html( $user_id );
 			}
 			$url = wp_nonce_url( admin_url( 'users.php?flipwork_goedkeuren=' . $user_id ), 'flipwork_goedkeuren_' . $user_id );
-			return 'Werkgever, <strong>wacht op goedkeuring</strong><br><a href="' . esc_url( $url ) . '">Goedkeuren</a>';
+			return 'Werkgever, <strong>wacht op goedkeuring</strong><br>' . flipwork_admin_kvk_html( $user_id ) . '<br><a href="' . esc_url( $url ) . '">Goedkeuren</a>';
 		}
 		return $output;
 	},
@@ -430,7 +445,7 @@ function flipwork_metabox_bedrijf( $post ) {
 	$b = flipwork_bedrijf( $post->ID );
 	$u = $b['user_id'] ? get_userdata( $b['user_id'] ) : null;
 	if ( $u ) {
-		echo '<p>Account: <a href="' . esc_url( get_edit_user_link( $u->ID ) ) . '">' . esc_html( $u->user_email ) . '</a> · ' . ( flipwork_werkgever_goedgekeurd( $u ) ? 'goedgekeurd' : '<strong>wacht op goedkeuring</strong> (keur goed bij Gebruikers)' ) . '</p>';
+		echo '<p>Account: <a href="' . esc_url( get_edit_user_link( $u->ID ) ) . '">' . esc_html( $u->user_email ) . '</a> · ' . ( flipwork_werkgever_goedgekeurd( $u ) ? 'goedgekeurd' : '<strong>wacht op goedkeuring</strong> (keur goed bij Gebruikers)' ) . ' · ' . flipwork_admin_kvk_html( $u->ID ) . '</p>'; // phpcs:ignore WordPress.Security.EscapeOutput
 	}
 	flipwork_admin_tabel(
 		array(
