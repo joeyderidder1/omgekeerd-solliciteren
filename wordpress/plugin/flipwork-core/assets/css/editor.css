@@ -24,3 +24,12 @@
 .flipwork-veld-item-kop .components-button { min-width: 0; padding: 0 6px; height: 28px; }
 .flipwork-veld-beeld img { max-width: 100%; height: auto; border-radius: 4px; display: block; margin-bottom: 8px; }
 .flipwork-uitleg { padding: 10px 12px; margin: 0 16px 16px; background: #f0f6fc; border-left: 3px solid #2842E0; font-size: 12px; line-height: 1.5; }
+/* Blokken met scrolleffecten: in de editor de eindstand, zonder vastzetten */
+.editor-styles-wrapper .omk, .editor-styles-wrapper .vak, .editor-styles-wrapper .nooit, .editor-styles-wrapper .lini { --p: 1 !important; --flip: 1; --a0: 1; --a1: 1; --a2: 1; --rev: 1; }
+.editor-styles-wrapper .vak { --p: .5 !important; }
+.editor-styles-wrapper .omk-baan { height: auto; }
+.editor-styles-wrapper .omk-pin { position: relative; top: 0; height: auto; padding-block: 56px; overflow: visible; }
+.editor-styles-wrapper .omk-stappen button:not([aria-current="step"]) { display: grid; }
+.editor-styles-wrapper .omk-stappen .d { max-height: none; }
+.editor-styles-wrapper .omk-toneel { height: 560px; }
+.editor-styles-wrapper .nooit-intro { position: static; }
