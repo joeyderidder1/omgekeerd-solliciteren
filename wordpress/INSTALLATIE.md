@@ -270,7 +270,7 @@ Alles is getest in een lokale WordPress 6.6 met alle rollen: account maken, prof
 - **Footer**: de standaardkolom *Platform* heeft er *Jouw privacy* en *Vragen* bij, zodat alles uit de uitklapmenu's ook onderaan staat.
 
 
-### KvK-nummer bij werkgevers (4.5)
+### KvK-nummer bij werkgevers (4.7)
 
 - **Account maken**: kies je *Werkgever*, dan verschijnt het veld *KvK-nummer*. Het is verplicht en moet 8 cijfers zijn (spaties en punten mogen, die halen we weg). Werkzoekenden zien het veld niet.
 - **Goedkeuren**: bij **Gebruikers** staat in de kolom *Flipwork* het KvK-nummer als link naar het KvK-register op KVK.nl. Ook op de pagina van de gebruiker en in het *Bedrijfsprofiel* in wp-admin. Ontbreekt het nummer (oudere accounts), dan staat er in rood *Geen KvK-nummer ingevuld*.

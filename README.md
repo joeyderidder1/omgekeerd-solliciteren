@@ -11,7 +11,7 @@ Flipwork is een platform waar bedrijven zelf hun nieuwe medewerkers kiezen. Kand
   - `werkgever-overzicht.html`, `kandidaten-zoeken.html` en `kandidaat.html`: de pagina's voor een ingelogde werkgever.
   - `profiel.html`: het aanmaken van een kandidaatprofiel (de eerste keer).
   - `prototype.html`: een klikbaar prototype van de hele site (oudere opzet).
-  - `index-v2.html` t/m `index-v9.html`: eerdere versies van de homepage, ter vergelijking.
+  - `index-v2.html` t/m `index-v10.html`: eerdere versies van de homepage, ter vergelijking.
   - `assets/menu.js` en `assets/menu.css`: het vaste menu per rol (bezoeker, kandidaat, werkgever). Pas je hier een menu aan, dan verandert het op alle pagina's van die rol.
   - `assets/flipwork.css` en `assets/flipwork.js`: de gedeelde huisstijl, knoppen en pop-ups.
   - `images/`: de foto's die de pagina's gebruiken.

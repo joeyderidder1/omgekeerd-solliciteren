@@ -358,7 +358,7 @@ function flipwork_render_inloggen( $a ) {
 
 	$h  = '<div class="wrap page flipwork-inloggen">' . flipwork_melding_html() . '<div class="auth">';
 	// Inloggen.
-	$h .= '<form class="card" id="login" method="post" novalidate>';
+	$h .= '<form class="card" id="login" method="post" novalidate data-geen-vinkjes>';
 	$h .= '<input type="hidden" name="flipwork_action" value="inloggen">' . flipwork_nonce_field( 'flipwork_inloggen' );
 	if ( $redirect ) {
 		$h .= '<input type="hidden" name="redirect_to" value="' . esc_attr( $redirect ) . '">';

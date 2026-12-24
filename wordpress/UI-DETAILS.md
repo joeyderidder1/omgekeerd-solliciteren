@@ -122,3 +122,13 @@ WordPress zelf kon in deze omgeving niet worden gedownload, dus de scripts en de
 - De Open Graph-tags en de afmetingen van de plaatjes zijn met PHP gecontroleerd, en alle PHP-bestanden zijn zonder fouten.
 
 Nog te doen op de echte site: na de update een link naar Flipwork in WhatsApp of LinkedIn plakken en kijken of het voorbeeld verschijnt (LinkedIn heeft daar de [Post Inspector](https://www.linkedin.com/post-inspector/) voor), en de profielwizard één keer doorlopen tot en met publiceren.
+
+## Foutenbalk en vinkjes in formulieren (plugin 4.5.0)
+
+Geldt voor aanmelden, contact, de voor-aanmelding, de profielwizard, het bedrijfsprofiel en de pop-ups *Aanbod sturen* en *Ja, maar...*.
+
+- **Foutenbalk.** Klopt er iets niet, dan staat onderin het scherm een vaste melding met elke fout: de naam van het veld en wat er precies mis is. Klik op een fout en je gaat naar dat veld: de juiste stap van de profielwizard opent, een dichtgeklapt blok klapt open en de cursor staat in het veld. De balk blijft staan als je wegscrolt of van stap wisselt, en werkt live mee: los je een fout op, dan verdwijnt hij uit de lijst. Is alles goed, dan staat er even *Alles klopt nu.* en gaat de balk weg. In een pop-up staat de balk boven de knoppen. Met *Verberg* klap je de lijst in.
+- De balk komt ook na een fout van de server (bijvoorbeeld als JavaScript het niet kon controleren) en bij fouten die pas na versturen blijken, zoals *Het salaris tot moet hoger zijn dan het salaris vanaf*.
+- **Vinkjes.** Een veld dat goed is ingevuld krijgt een groen vinkje achterin, zodra je het verlaat of na versturen. Lege optionele velden, aanvinkvakjes, keuzelijsten en het inlogformulier krijgen geen vinkje.
+- **Toegankelijk.** De fout staat altijd als tekst bij het veld, niet alleen als rode rand. Een schermlezer hoort hoeveel er nog niet klopt (rustige melding), bij een veld met vinkje hoort hij *Klopt.* Elke fout in de balk is een knop die met het toetsenbord werkt. Op de telefoon past de balk zich aan en blijft hij boven de thuisbalk.
+- Het bedrijfsprofiel gebruikt nu dezelfde controle als de andere formulieren in plaats van de standaardmeldingen van de browser.

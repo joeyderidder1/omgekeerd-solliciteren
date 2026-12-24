@@ -613,3 +613,53 @@ label.check + .field-error, .check-label + .field-error { margin-top: -4px; }
 .note--kosten strong { display: block; margin-bottom: 2px; }
 .note--waarschuwing { background: #FFF4CC; color: #3D3000; font-weight: 600; }
 .note + .note { margin-top: 10px; }
+
+/* 4.5: foutenbalk onderin en vinkjes achter goed ingevulde velden. */
+.fw-foutbalk { position: fixed; z-index: 190; left: 50%; bottom: max(16px, calc(env(safe-area-inset-bottom, 0px) + 8px)); transform: translateX(-50%); width: min(680px, calc(100vw - 24px)); padding: 12px 14px 12px 16px; border: 2px solid var(--danger); border-radius: 16px; background: var(--surface); color: var(--ink); box-shadow: var(--shadow); }
+.fw-foutbalk[hidden] { display: none; }
+.fw-foutbalk--popup { position: static; transform: none; flex: 1 1 100%; width: auto; box-shadow: none; padding: 10px 12px; }
+.fw-foutbalk-kop { display: flex; align-items: center; gap: 10px; min-height: 36px; }
+.fw-foutbalk-ico { flex: none; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--danger); color: #fff; font-weight: 800; font-size: .9375rem; line-height: 1; }
+.fw-foutbalk-ico::before { content: "!"; }
+.fw-foutbalk-titel { color: var(--danger); font-size: 1rem; }
+.fw-foutbalk-klap { margin-left: auto; min-height: 40px; padding: 0 12px; border: 1px solid var(--line-strong); border-radius: 10px; background: var(--surface); color: var(--ink); font-weight: 600; font-size: .9375rem; cursor: pointer; }
+.fw-foutbalk-klap:hover { border-color: var(--ink); }
+.fw-foutbalk-lijst { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 4px; max-height: min(34vh, 260px); overflow-y: auto; overscroll-behavior: contain; }
+.fw-foutbalk--popup .fw-foutbalk-lijst { max-height: min(22vh, 160px); }
+.fw-foutbalk.is-ingeklapt .fw-foutbalk-lijst { display: none; }
+.fw-foutbalk-item { display: grid; grid-template-columns: 1fr auto; gap: 0 12px; align-items: center; width: 100%; min-height: 44px; padding: 8px 10px; border: 0; border-radius: 10px; background: #FDE8E6; color: var(--ink); text-align: left; cursor: pointer; }
+.fw-foutbalk-item:hover { background: #FAD4D0; }
+.fw-foutbalk-naam { font-weight: 700; }
+.fw-foutbalk-tekst { grid-column: 1; color: var(--danger); font-weight: 600; font-size: .9375rem; }
+.fw-foutbalk-ga { grid-column: 2; grid-row: 1 / span 2; font-weight: 700; font-size: .875rem; text-decoration: underline; text-underline-offset: .2em; white-space: nowrap; }
+.fw-foutbalk-ga::after { content: " →"; }
+.fw-foutbalk-los { padding: 8px 10px; border-radius: 10px; background: #FDE8E6; color: var(--danger); font-weight: 600; }
+.fw-foutbalk.is-klaar { border-color: var(--ok); }
+.fw-foutbalk.is-klaar .fw-foutbalk-ico { background: var(--ok); }
+.fw-foutbalk.is-klaar .fw-foutbalk-ico::before { content: "✓"; }
+.fw-foutbalk.is-klaar .fw-foutbalk-titel { color: var(--ok); }
+.fw-foutbalk.is-klaar .fw-foutbalk-klap { display: none; }
+body.heeft-foutbalk { padding-bottom: calc(var(--fw-balk-h, 0px) + 24px); }
+html:has(body.heeft-foutbalk) { scroll-padding-bottom: calc(var(--fw-balk-h, 0px) + 24px); }
+body.heeft-foutbalk .fw-toast { bottom: calc(var(--fw-balk-h, 0px) + 28px); }
+@media (max-width: 560px) {
+  .fw-foutbalk:not(.fw-foutbalk--popup) { width: calc(100vw - 16px); bottom: max(8px, env(safe-area-inset-bottom, 0px)); padding: 10px 10px 10px 12px; }
+  .fw-foutbalk-item { grid-template-columns: 1fr; }
+  .fw-foutbalk-ga { display: none; }
+  .fw-foutbalk-item::after { content: "→"; position: absolute; right: 12px; top: 50%; transform: translateY(-50%); font-weight: 700; }
+  .fw-foutbalk-item { position: relative; padding-right: 32px; }
+  .fw-foutbalk-lijst { max-height: 28vh; }
+  .fw-foutbalk--popup .fw-foutbalk-lijst { max-height: 15vh; }
+  .fw-foutbalk--popup .fw-foutbalk-item { min-height: 44px; padding-block: 6px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .fw-foutbalk:not(.fw-foutbalk--popup):not([hidden]) { animation: fw-balk-in .25s cubic-bezier(.2, .8, .2, 1); }
+  @keyframes fw-balk-in { from { opacity: 0; transform: translate(-50%, 12px); } }
+}
+@media (forced-colors: active) {
+  .fw-foutbalk-ico, .fw-foutbalk-item { border: 1px solid CanvasText; }
+}
+/* Vinkje achter een veld dat klopt. De tekst "Klopt." staat voor schermlezers bij het veld (aria-describedby). */
+.field input.is-ok, .field textarea.is-ok { border-color: var(--ok); padding-right: 44px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='11' fill='%230B7A4F'/%3E%3Cpath d='M7 12.5l3.2 3.2L17 9' fill='none' stroke='%23fff' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-size: 22px 22px; background-position: right 14px center; }
+.field textarea.is-ok { background-position: right 14px top 14px; }
+.field input.is-ok:hover, .field textarea.is-ok:hover { border-color: var(--ok); }

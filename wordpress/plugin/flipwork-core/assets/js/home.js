@@ -326,4 +326,59 @@
     fotos.forEach(function (f) { f.addEventListener('click', function () { toon(+f.getAttribute('data-q-foto')); }); });
     toon(0);
   });
+  /* 13. Blokken met scrolleffecten: één scrollfunctie zet --p (0 tot 1) per blok.
+     Zo draait het om: het blok blijft staan, de voortgang bepaalt de omkering en de stap.
+     Losse blokken (data-fw-scroll): 0 als het blok onderin binnenkomt, 1 als het bovenin weggaat,
+     of met data-fw-scroll-modus="binnen": 1 zodra het blok goed in beeld is. */
+  var omks = $$('[data-omkering]'), losseBlokken = $$('[data-fw-scroll]');
+  if (omks.length || losseBlokken.length) {
+    var klem = function (v, a, b) { return Math.max(a, Math.min(b, v)); };
+    var stapPunt = [0.08, 0.3, 0.58, 0.92];
+    omks.forEach(function (sec) {
+      var knoppen = $$('[data-omk-stap]', sec);
+      sec._stap = 0;
+      sec._knoppen = knoppen;
+      if (minder) { knoppen.forEach(function (b) { b.setAttribute('aria-current', 'step'); }); return; }
+      knoppen.forEach(function (b, i) {
+        b.addEventListener('click', function () {
+          var baan = $('.omk-baan', sec), top = baan.getBoundingClientRect().top + scrollY;
+          scrollTo({ top: top + (baan.offsetHeight - innerHeight) * (stapPunt[i] !== undefined ? stapPunt[i] : 1), behavior: 'smooth' });
+        });
+      });
+    });
+    var zetOmk = function (sec, vh) {
+      var baan = $('.omk-baan', sec), r = baan.getBoundingClientRect();
+      if (r.top > vh || r.bottom < 0) return;
+      var p = klem(-r.top / Math.max(1, r.height - vh), 0, 1), st = sec.style;
+      st.setProperty('--p', p.toFixed(4));
+      st.setProperty('--flip', klem((p - .17) / .16, 0, 1).toFixed(4));
+      st.setProperty('--a0', klem((p - .42) / .1, 0, 1).toFixed(4));
+      st.setProperty('--a1', klem((p - .5) / .1, 0, 1).toFixed(4));
+      st.setProperty('--a2', klem((p - .58) / .1, 0, 1).toFixed(4));
+      st.setProperty('--rev', klem((p - .76) / .14, 0, 1).toFixed(4));
+      var n = Math.min(sec._knoppen.length - 1, p < .2 ? 0 : p < .4 ? 1 : p < .72 ? 2 : 3);
+      if (n !== sec._stap) {
+        sec._stap = n;
+        sec._knoppen.forEach(function (b, i) { if (i === n) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); });
+      }
+    };
+    var scrolBlokken = function () {
+      var vh = innerHeight;
+      omks.forEach(function (sec) { zetOmk(sec, vh); });
+      losseBlokken.forEach(function (el) {
+        var r = el.getBoundingClientRect();
+        if (r.bottom < -100 || r.top > vh + 100) return;
+        var p = el.getAttribute('data-fw-scroll-modus') === 'binnen'
+          ? klem((vh - r.top) / (Math.min(r.height, vh) * 1.1), 0, 1)
+          : klem((vh - r.top) / (vh + r.height), 0, 1);
+        el.style.setProperty('--p', p.toFixed(4));
+      });
+    };
+    if (!minder) {
+      var wachtB = false;
+      addEventListener('scroll', function () { if (!wachtB) { wachtB = true; requestAnimationFrame(function () { wachtB = false; scrolBlokken(); }); } }, { passive: true });
+      addEventListener('resize', scrolBlokken);
+      scrolBlokken();
+    }
+  }
 })();
