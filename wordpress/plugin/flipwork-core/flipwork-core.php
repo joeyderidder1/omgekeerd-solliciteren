@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       Flipwork Core
  * Description:       Het platform achter Flipwork: rollen (kandidaat en werkgever), inloggen, anonieme profielen, zoeken met matchpercentage, aanbiedingen met "Ja, maar..." en alle Flipwork-blokken voor de pagina's.
- * Version:           4.7.0
+ * Version:           4.8.0
  * Requires at least: 6.6
  * Requires PHP:      8.0
  * Author:            Flipwork
@@ -12,7 +12,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'FLIPWORK_VERSION', '4.7.0' );
+define( 'FLIPWORK_VERSION', '4.8.0' );
 define( 'FLIPWORK_FILE', __FILE__ );
 define( 'FLIPWORK_DIR', plugin_dir_path( __FILE__ ) );
 define( 'FLIPWORK_URL', plugin_dir_url( __FILE__ ) );
@@ -47,6 +47,7 @@ require_once FLIPWORK_DIR . 'includes/publiek.php';
 require_once FLIPWORK_DIR . 'includes/uitgelicht.php';
 require_once FLIPWORK_DIR . 'includes/paginas.php';
 require_once FLIPWORK_DIR . 'includes/vooraanmelding.php';
+require_once FLIPWORK_DIR . 'includes/voorbeelden.php';
 require_once FLIPWORK_DIR . 'includes/installatie.php';
 require_once FLIPWORK_DIR . 'includes/shortcodes.php';
 require_once FLIPWORK_DIR . 'includes/admin.php';

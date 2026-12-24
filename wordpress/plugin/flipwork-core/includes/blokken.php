@@ -222,6 +222,7 @@ function flipwork_registreer_blokken() {
 
 	$voor_js = array();
 	foreach ( flipwork_blok_defs() as $naam => $def ) {
+		$def = array_merge( flipwork_blok_voorbeeld( $naam ), $def );
 		$velden = array_merge( isset( $def['velden'] ) ? $def['velden'] : array(), flipwork_algemene_velden( $def ) );
 		$attrs  = array();
 		foreach ( $velden as $key => $veld ) {
@@ -230,6 +231,11 @@ function flipwork_registreer_blokken() {
 				$velden[ $key ]['nieuw'] = flipwork_leeg_item( $veld['velden'] );
 			}
 		}
+		// Alleen gezet in het voorbeeld van de blokkenkiezer (zie 'example' in editor.js), nooit opgeslagen.
+		$attrs['fw_voorbeeld'] = array(
+			'type'    => 'boolean',
+			'default' => false,
+		);
 		$stijl  = isset( $def['stijl'] ) ? $def['stijl'] : 'flipwork';
 		$script = isset( $def['script'] ) ? $def['script'] : 'flipwork';
 		register_block_type(
@@ -258,6 +264,9 @@ function flipwork_registreer_blokken() {
 			'velden'       => $velden,
 			'uitleg'       => isset( $def['uitleg'] ) ? $def['uitleg'] : '',
 			'varianten'    => isset( $def['varianten'] ) ? $def['varianten'] : array(),
+			// Voorbeeld bij het zweven in de blokkenkiezer: extra waarden bovenop de standaardteksten.
+			'voorbeeld'    => (object) ( isset( $def['voorbeeld'] ) ? $def['voorbeeld'] : array() ),
+			'breedte'      => isset( $def['voorbeeld_breedte'] ) ? (int) $def['voorbeeld_breedte'] : 1200,
 		);
 	}
 
@@ -287,7 +296,31 @@ function flipwork_link_opties() {
 	return $opties;
 }
 
+/**
+ * Wordt het blok nu getekend als voorbeeld in de blokkenkiezer (zweven over een blok)?
+ * Blokken die normaal echte gegevens nodig hebben (een bericht, een profiel) tonen dan voorbeeldinhoud.
+ */
+function flipwork_is_voorbeeld( $zet = null ) {
+	static $voorbeeld = false;
+	if ( null !== $zet ) {
+		$voorbeeld = (bool) $zet;
+	}
+	return $voorbeeld;
+}
+
 function flipwork_render_blok( $naam, $def, $a, $block ) {
+	if ( empty( $a['fw_voorbeeld'] ) || ! flipwork_in_editor() ) {
+		return flipwork_render_blok_echt( $naam, $def, $a, $block );
+	}
+	flipwork_is_voorbeeld( true );
+	$html = ! empty( $def['voorbeeld_render'] )
+		? call_user_func( $def['voorbeeld_render'], $a, $block )
+		: flipwork_render_blok_echt( $naam, $def, $a, $block );
+	flipwork_is_voorbeeld( false );
+	return $html;
+}
+
+function flipwork_render_blok_echt( $naam, $def, $a, $block ) {
 	$in_editor = flipwork_in_editor();
 	if ( $in_editor && ! empty( $a['voorbeeld_rol'] ) ) {
 		flipwork_rol_override( $a['voorbeeld_rol'] );
