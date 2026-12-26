@@ -278,3 +278,11 @@ Alles is getest in een lokale WordPress 6.6 met alle rollen: account maken, prof
 - **Bedrijfsprofiel**: het KvK-nummer is verplicht en kan de werkgever zelf wijzigen. Klopt het niet, dan wordt de rest wel opgeslagen. Kandidaten zien het nummer nooit.
 - **Vooraanmelding**: werkgevers vullen ook hier hun KvK-nummer in. In het blok kun je het veld uitzetten of optioneel maken. Het nummer staat in **Aanmeldingen** (met link) en in de CSV.
 - **Privacyverklaring**: de standaardtekst noemt nu het KvK-nummer. Een privacyverklaring die al op je site staat, past de update niet aan. Zet daar zelf bij *Als werkgever* in de regel over je account: *bedrijfsnaam, KvK-nummer, e-mailadres en wachtwoord (versleuteld). Het KvK-nummer is verplicht: daarmee controleren we in het openbare Handelsregister van de KVK of je bedrijf bestaat. Kandidaten zien je KvK-nummer niet.*
+
+### Voorbeelden in de blokkenkiezer (4.8)
+
+- Zweef je in de editor bij **+** (Blokken) over een Flipwork-blok, dan zie je rechts een voorbeeld van het blok met de standaardteksten in plaats van *Geen voorbeeld beschikbaar*. Dat geldt voor alle 42 blokken, ook de vier scrollblokken.
+- Blokken die normaal een echt bericht, profiel of ingevulde instellingen nodig hebben (*Artikel*, *Kandidaatprofiel*, *Mijn profiel*, *Bedrijfsgegevens*), tonen een fictief voorbeeld als er nog niets is. Staan er al profielen of gegevens op de site, dan zie je die.
+- Blokken voor één rol tonen het voorbeeld voor die rol: *Kandidaten voor bezoekers* als bezoeker, *Welkom*, *Overzicht* en *Mijn profiel* als werkzoekende.
+- Het voorbeeld wordt nooit opgeslagen. Voeg je het blok toe, dan krijg je gewoon de standaardteksten.
+- Voorbeeldwaarden aanpassen of toevoegen: `wordpress/plugin/flipwork-core/includes/voorbeelden.php`.

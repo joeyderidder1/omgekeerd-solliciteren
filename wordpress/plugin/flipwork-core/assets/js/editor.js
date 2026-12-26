@@ -128,6 +128,11 @@
       category: 'flipwork',
       icon: b.icoon,
       // Varianten (bijv. "Foto en tekst" en "Tekst en foto"): hetzelfde blok met andere beginwaarden.
+      // Voorbeeld als je in de blokkenkiezer over het blok zweeft: het echte blok met de standaardteksten.
+      example: {
+        attributes: Object.assign({ fw_voorbeeld: true }, b.voorbeeld || {}),
+        viewportWidth: b.breedte || 1200
+      },
       variations: (b.varianten || []).map(function (v) {
         var sleutels = Object.keys(v.attributes || {});
         return Object.assign({ scope: ['inserter', 'transform'] }, v, {
@@ -136,7 +141,12 @@
       }),
       edit: function (props) {
         var a = props.attributes;
-        var blockProps = be.useBlockProps({ className: 'flipwork-blok-editor' });
+        // In een voorbeeld (blokkenkiezer, patronen) geen label "klik en pas rechts aan".
+        var voorbeeld = wp.data.useSelect(function (select) {
+          var s = select('core/block-editor').getSettings();
+          return !!(s.isPreviewMode || s.__unstableIsPreviewMode);
+        }, []);
+        var blockProps = be.useBlockProps({ className: 'flipwork-blok-editor' + (voorbeeld ? ' is-voorbeeld' : '') });
         var postId = wp.data.select('core/editor') && wp.data.select('core/editor').getCurrentPostId ? wp.data.select('core/editor').getCurrentPostId() : null;
         var panelen = volgorde.map(function (g, i) {
           return el(c.PanelBody, { title: g, initialOpen: i === 0, key: g },
@@ -152,7 +162,7 @@
             panelen
           ),
           el('div', blockProps,
-            el('span', { className: 'flipwork-blok-label' }, b.titel + ' · klik en pas rechts aan'),
+            voorbeeld ? null : el('span', { className: 'flipwork-blok-label' }, b.titel + ' · klik en pas rechts aan'),
             el(SSR, {
               block: 'flipwork/' + b.naam,
               attributes: a,
