@@ -181,7 +181,7 @@ function flipwork_settings_page() {
 				<tr>
 					<th scope="row"><label for="flipwork-contact-email">Berichten naar</label></th>
 					<td><input id="flipwork-contact-email" type="email" name="flipwork_contact_email" value="<?php echo esc_attr( get_option( 'flipwork_contact_email', '' ) ); ?>" class="regular-text" placeholder="<?php echo esc_attr( get_option( 'admin_email' ) ); ?>">
-					<p class="description">Het contactformulier stuurt berichten naar dit adres. Leeg = het e-mailadres van de beheerder (Instellingen > Algemeen).</p></td>
+					<p class="description">Het contactformulier stuurt berichten naar dit adres. Leeg = het e-mailadres van de beheerder (Instellingen > Algemeen). Loopt het contactformulier via Contact Form 7, dan wordt de ontvanger daar ook aangepast (zolang je die in Contact Form 7 niet zelf hebt veranderd).</p></td>
 				</tr>
 			</table>
 			<?php flipwork_settings_juridisch(); ?>
