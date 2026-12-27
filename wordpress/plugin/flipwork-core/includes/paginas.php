@@ -118,6 +118,7 @@ flipwork_blok(
 		'beschrijving' => 'Formulier (naar Instellingen > Flipwork > Contact) met ernaast een foto en contactadressen.',
 		'icoon'        => 'email',
 		'stijl'        => 'flipwork-paginas',
+		'uitleg'       => 'Is Contact Form 7 actief, dan staat hier het formulier "Flipwork: contact" uit Contact > Contactformulieren. De velden, de keuzes bij "Ik ben", het vinkje, de knop en de mail pas je daar aan. De kop, de tekst na versturen en de zijkant komen uit dit blok.',
 		'velden'       => array(
 			'kop'         => array( 'type' => 'text', 'label' => 'Kop boven het formulier', 'standaard' => 'Stuur ons een bericht' ),
 			'rollen'      => array( 'type' => 'text', 'label' => 'Keuzes bij "Ik ben" (met komma\'s)', 'standaard' => 'Werkzoekende, Werkgever, Anders' ),
@@ -160,9 +161,16 @@ function flipwork_render_contact( $a ) {
 		return isset( $err[ $key ] ) ? ' aria-invalid="true" aria-describedby="ct-fout-' . esc_attr( $key ) . '"' : '';
 	};
 
+	$cf7 = function_exists( 'flipwork_cf7_html' ) ? flipwork_cf7_html( 'contact', 'stack' ) : '';
+
 	$h  = '<section class="pg-sec pg-contact"' . flipwork_anker_attr( $a ) . ' id="contact-formulier"><div class="wrap pg-twee">';
-	$h .= '<div class="card pg-formulier">';
-	if ( $klaar ) {
+	$h .= '<div class="card pg-formulier' . ( $cf7 ? ' flipwork-cf7' : '' ) . '">';
+	if ( $cf7 ) {
+		// Contact Form 7 (zie includes/cf7.php): velden, meldingen en mail staan in Contact > Contactformulieren.
+		$h .= '<div class="stack" data-fw-formdeel><h2>' . esc_html( $a['kop'] ) . '</h2>' . $cf7 . '</div>';
+		$h .= '<div class="modal-done" role="status" tabindex="-1" data-fw-klaar hidden><span class="ok-dot" aria-hidden="true">' . flipwork_icon( 'check', 28 ) . '</span><h2>' . esc_html( $a['bedankt_kop'] ) . '</h2><p>' . esc_html( $a['bedankt'] ) . '</p><button type="button" class="btn btn--ghost" data-fw-opnieuw>Nog een bericht sturen</button></div>';
+		$h .= flipwork_cf7_script();
+	} elseif ( $klaar ) {
 		$h .= '<div class="modal-done" role="status" tabindex="-1" data-focus><span class="ok-dot" aria-hidden="true">' . flipwork_icon( 'check', 28 ) . '</span><h2>' . esc_html( $a['bedankt_kop'] ) . '</h2><p>' . esc_html( $a['bedankt'] ) . '</p><a class="btn btn--ghost" href="' . esc_url( remove_query_arg( 'verstuurd' ) . '#contact-formulier' ) . '">Nog een bericht sturen</a></div>';
 	} else {
 		$h .= '<form class="stack" method="post" action="' . esc_url( remove_query_arg( array( 'verstuurd', 'flipwork_melding' ) ) . '#contact-formulier' ) . '" novalidate' . ( $err ? ' data-focus' : '' ) . '>';

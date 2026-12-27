@@ -112,7 +112,7 @@ flipwork_blok(
 		'stijl'        => 'flipwork-home',
 		'achtergrond'  => 'zacht',
 		'anker'        => 'vooraanmelden',
-		'uitleg'       => 'Aanmeldingen vind je in wp-admin onder Aanmeldingen. Daar zie je de aantallen, vink je aan wie je hebt uitgenodigd en download je alles als CSV.',
+		'uitleg'       => 'Aanmeldingen vind je in wp-admin onder Aanmeldingen. Daar zie je de aantallen, vink je aan wie je hebt uitgenodigd en download je alles als CSV. Is Contact Form 7 actief, dan staat hier het formulier "Flipwork: vooraanmelding" uit Contact > Contactformulieren: de velden, keuzes, het vinkje en de knop pas je daar aan. De teksten naast het formulier en na het aanmelden komen uit dit blok.',
 		'velden'       => array(
 			'kop'             => array( 'type' => 'text', 'label' => 'Kop', 'groep' => 'Teksten', 'standaard' => 'Doe mee met de *test*' ),
 			'inleiding'       => array( 'type' => 'textarea', 'label' => 'Inleiding', 'groep' => 'Teksten', 'standaard' => 'Flipwork is bijna klaar. Meld je aan, dan krijg je als een van de eersten een uitnodiging om het uit te proberen. Je maakt nu nog geen account.' ),
@@ -195,6 +195,16 @@ function flipwork_render_vooraanmelding( $a ) {
 	if ( $klaar ) {
 		$h .= '<div class="card va-card va-klaar" role="status" tabindex="-1" data-focus><span class="va-vink" aria-hidden="true">' . flipwork_icon( 'check', 28 ) . '</span><h3>' . esc_html( $a['bedankt_kop'] ) . '</h3><p>' . esc_html( $a['bedankt_tekst'] ) . '</p></div>';
 		return $h . flipwork_vooraanmelding_script() . '</div></section>';
+	}
+
+	// Contact Form 7 (zie includes/cf7.php): velden, meldingen en mail staan in Contact > Contactformulieren.
+	$cf7 = function_exists( 'flipwork_cf7_html' ) ? flipwork_cf7_html( 'vooraanmelding', 'va-form' ) : '';
+	if ( $cf7 ) {
+		$start = isset( flipwork_doelgroepen()[ $voor ] ) ? $voor : ( 'werkgever' === $a['start'] ? 'werkgever' : '' );
+		$h .= '<div class="card va-card flipwork-cf7" data-va-map="' . esc_attr( wp_json_encode( flipwork_cf7_doelgroep_map() ) ) . '"' . ( $start ? ' data-va-start="' . esc_attr( $start ) . '"' : '' ) . '>' . $cf7;
+		$h .= '<div class="va-klaar stack" role="status" tabindex="-1" data-fw-klaar hidden><span class="va-vink" aria-hidden="true">' . flipwork_icon( 'check', 28 ) . '</span><h3>' . esc_html( $a['bedankt_kop'] ) . '</h3><p>' . esc_html( $a['bedankt_tekst'] ) . '</p></div>';
+		$h .= flipwork_cf7_script() . '</div>';
+		return $h . '</div></section>';
 	}
 
 	$h .= '<form class="card va-card" method="post" action="' . esc_url( remove_query_arg( array( 'aangemeld', 'flipwork_melding' ) ) . '#vooraanmelden' ) . '" novalidate' . ( $err ? ' data-focus' : '' ) . '>';
@@ -448,7 +458,7 @@ function flipwork_aanmeldingen_export( $doelgroep = '', $zoek = '' ) {
 	header( 'Content-Disposition: attachment; filename="aanmeldingen-' . ( $doelgroep ? $doelgroep . '-' : '' ) . wp_date( 'Y-m-d' ) . '.csv"' );
 	$out = fopen( 'php://output', 'w' );
 	fwrite( $out, "\xEF\xBB\xBF" ); // phpcs:ignore WordPress.WP.AlternativeFunctions
-	fputcsv( $out, array( 'Aangemeld', 'Doelgroep', 'Naam', 'E-mail', 'Bedrijf', 'KvK-nummer', 'Functie of vak', 'Uitgenodigd', 'Toestemming gegeven', 'Toestemmingstekst', 'Pagina' ), ';' );
+	fputcsv( $out, array( 'Aangemeld', 'Doelgroep', 'Naam', 'E-mail', 'Bedrijf', 'KvK-nummer', 'Functie of vak', 'Uitgenodigd', 'Toestemming gegeven', 'Toestemmingstekst', 'Pagina' ), ';', '"', '' );
 	foreach ( $rijen as $r ) {
 		$rij = array(
 			wp_date( 'Y-m-d H:i', strtotime( $r['aangemeld'] . ' UTC' ) ),
@@ -470,7 +480,7 @@ function flipwork_aanmeldingen_export( $doelgroep = '', $zoek = '' ) {
 			},
 			$rij
 		);
-		fputcsv( $out, $rij, ';' );
+		fputcsv( $out, $rij, ';', '"', '' ); // PHP 8.4: escape expliciet meegeven.
 	}
 	fclose( $out ); // phpcs:ignore WordPress.WP.AlternativeFunctions
 	exit;

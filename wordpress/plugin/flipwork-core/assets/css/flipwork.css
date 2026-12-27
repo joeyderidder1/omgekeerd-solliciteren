@@ -663,3 +663,42 @@ body.heeft-foutbalk .fw-toast { bottom: calc(var(--fw-balk-h, 0px) + 28px); }
 .field input.is-ok, .field textarea.is-ok { border-color: var(--ok); padding-right: 44px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='11' fill='%230B7A4F'/%3E%3Cpath d='M7 12.5l3.2 3.2L17 9' fill='none' stroke='%23fff' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-size: 22px 22px; background-position: right 14px center; }
 .field textarea.is-ok { background-position: right 14px top 14px; }
 .field input.is-ok:hover, .field textarea.is-ok:hover { border-color: var(--ok); }
+
+/* Contact Form 7 in de blokken Contactformulier en Vooraanmelding (includes/cf7.php): dezelfde opmaak als de eigen formulieren. */
+.flipwork-cf7 .wpcf7 { margin: 0; }
+.flipwork-cf7 .wpcf7[hidden], .flipwork-cf7 [data-fw-klaar][hidden], .flipwork-cf7 [hidden] { display: none !important; }
+.flipwork-cf7 .hidden-fields-container { display: none; }
+.flipwork-cf7 .va-form { display: flex; flex-direction: column; gap: 18px; }
+.flipwork-cf7 fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+.flipwork-cf7 .wpcf7-form-control-wrap { display: block; }
+.flipwork-cf7 .wpcf7-not-valid-tip { display: block; margin-top: 6px; color: var(--danger); font-weight: 600; font-size: .9375rem; }
+.flipwork-cf7 .field .wpcf7-not-valid { border-color: var(--danger); }
+.flipwork-cf7 .wpcf7-list-item { margin: 0; }
+/* Keuzes als chips (contact: "Ik ben") */
+.flipwork-cf7 .wpcf7-radio { display: flex; flex-wrap: wrap; gap: 8px; }
+.flipwork-cf7 .wpcf7-radio label { position: relative; display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 999px; border: 2px solid var(--line-strong); background: var(--surface); color: var(--ink); font-weight: 600; font-size: .9375rem; cursor: pointer; user-select: none; }
+.flipwork-cf7 .wpcf7-radio label:hover { border-color: var(--ink); }
+.flipwork-cf7 .wpcf7-radio input { position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none; }
+.flipwork-cf7 .wpcf7-radio label:has(input:checked) { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+.flipwork-cf7 .wpcf7-radio label:has(input:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px; }
+/* Keuzes als twee grote knoppen (vooraanmelding: "Wat zoek je?") */
+.flipwork-cf7 .rolkeuze .wpcf7-radio { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
+.flipwork-cf7 .rolkeuze .wpcf7-radio label { display: flex; gap: 10px; min-height: 56px; padding: 0 14px; border-radius: 12px; font-weight: 650; font-size: 1rem; background: transparent; }
+.flipwork-cf7 .rolkeuze .wpcf7-radio input { position: static; opacity: 1; width: 20px; height: 20px; pointer-events: auto; accent-color: var(--accent); flex: none; }
+.flipwork-cf7 .rolkeuze .wpcf7-list-item { display: block; }
+.flipwork-cf7 .rolkeuze .wpcf7-list-item label { width: 100%; height: 100%; }
+@media (max-width: 480px) { .flipwork-cf7 .rolkeuze .wpcf7-radio label { padding: 0 12px; font-size: .9375rem; line-height: 1.25; } }
+@media (max-width: 340px) { .flipwork-cf7 .rolkeuze .wpcf7-radio { grid-template-columns: 1fr; } }
+/* Toestemming */
+.flipwork-cf7 .check .wpcf7-list-item label { display: flex; gap: 12px; align-items: flex-start; color: var(--muted); font-size: .9375rem; line-height: 1.45; cursor: pointer; }
+.flipwork-cf7 .check input[type="checkbox"] { width: 22px; height: 22px; margin: 1px 0 0; accent-color: var(--accent); flex: none; }
+.flipwork-cf7 .check a { color: var(--accent); font-weight: 600; }
+/* Knop en melding */
+.flipwork-cf7 .wpcf7-submit { cursor: pointer; }
+.flipwork-cf7 .wpcf7-spinner { vertical-align: middle; margin: 0 12px; }
+.flipwork-cf7 .wpcf7 form .wpcf7-response-output { margin: 0; padding: 14px 16px; border: 0; border-radius: 12px; background: var(--accent-soft); color: var(--ink); font-weight: 600; }
+.flipwork-cf7 .wpcf7 form.invalid .wpcf7-response-output, .flipwork-cf7 .wpcf7 form.unaccepted .wpcf7-response-output, .flipwork-cf7 .wpcf7 form.spam .wpcf7-response-output, .flipwork-cf7 .wpcf7 form.failed .wpcf7-response-output, .flipwork-cf7 .wpcf7 form.aborted .wpcf7-response-output { background: #FDE8E6; color: var(--danger); }
+.flipwork-cf7 .wpcf7 form.sent .wpcf7-response-output { background: var(--ok-soft); color: var(--ok); }
+.flipwork-cf7 .wpcf7 form.init .wpcf7-response-output, .flipwork-cf7 .wpcf7 form.resetting .wpcf7-response-output, .flipwork-cf7 .wpcf7 form.submitting .wpcf7-response-output { display: none; }
+.flipwork-cf7 .pg-formulier label, .pg-formulier.flipwork-cf7 .field > label { font-weight: 600; }
+.flipwork-vooraanmelding .flipwork-cf7 .rolkeuze, .flipwork-cf7 div.rolkeuze { display: block; }
