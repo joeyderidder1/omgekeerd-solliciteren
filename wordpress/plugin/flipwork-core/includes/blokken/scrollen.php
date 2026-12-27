@@ -83,6 +83,9 @@ flipwork_blok(
 					array( 'bedrijf' => 'Gemeente Zeist', 'wanneer' => 'dag 8', 'functie' => 'Groenbeheerder', 'salaris' => '€3.100–3.500', 'bericht' => '' ),
 				),
 			),
+			'aanbod_label' => array( 'type' => 'text', 'label' => 'Label boven elke aanbieding', 'groep' => 'Moment 3 en 4: de aanbiedingen', 'standaard' => 'Aanbod van werkgever', 'help' => 'Laat zien dat de kaarten aanbiedingen van bedrijven zijn. Leeg = geen label.' ),
+			'teller'     => array( 'type' => 'text', 'label' => 'Teller onder het profiel', 'groep' => 'Moment 3 en 4: de aanbiedingen', 'standaard' => '{n} aanbiedingen van werkgevers', 'help' => '{n} wordt het aantal aanbiedingen dat al binnen is. Leeg = geen teller.' ),
+			'teller_1'   => array( 'type' => 'text', 'label' => 'Teller bij één aanbieding', 'groep' => 'Moment 3 en 4: de aanbiedingen', 'standaard' => '1 aanbod van een werkgever' ),
 			'knop_ja'    => array( 'type' => 'text', 'label' => 'Knop ja', 'groep' => 'Moment 3 en 4: de aanbiedingen', 'standaard' => 'Ja' ),
 			'knop_maar'  => array( 'type' => 'text', 'label' => 'Knop ja, maar', 'groep' => 'Moment 3 en 4: de aanbiedingen', 'standaard' => 'Ja, maar...' ),
 			'knop_nee'   => array( 'type' => 'text', 'label' => 'Knop nee', 'groep' => 'Moment 3 en 4: de aanbiedingen', 'standaard' => 'Nee' ),
@@ -136,11 +139,27 @@ flipwork_blok(
 					$h .= '<span class="tag">' . esc_html( trim( $tag ) ) . '</span>';
 				}
 			}
-			$h .= '</div></div></div>';
+			$h .= '</div>';
+			// Teller onderaan het profiel: telt mee terwijl de aanbiedingen binnenkomen.
+			if ( $aanbod && '' !== trim( (string) $a['teller'] ) ) {
+				$h .= '<div class="omk-teller">' . flipwork_omk_post_icoon() . '<span class="omk-teller-tekst">';
+				foreach ( $aanbod as $i => $o ) {
+					$tekst = 0 === $i && '' !== trim( (string) $a['teller_1'] ) ? $a['teller_1'] : str_replace( '{n}', (string) ( $i + 1 ), $a['teller'] );
+					$h    .= '<span class="omk-teller--' . (int) $i . '">' . esc_html( $tekst ) . '</span>';
+				}
+				$h .= '</span></div>';
+			}
+			$h .= '</div></div>';
 
 			foreach ( $aanbod as $i => $o ) {
 				$o  = wp_parse_args( $o, array( 'bedrijf' => '', 'wanneer' => '', 'functie' => '', 'salaris' => '', 'bericht' => '' ) );
-				$h .= '<div class="omk-aanbod omk-aanbod--' . (int) $i . ' offer-demo"><div class="between fine"><strong>' . esc_html( $o['bedrijf'] ) . '</strong><span>' . esc_html( $o['wanneer'] ) . '</span></div>';
+				$h .= '<div class="omk-aanbod omk-aanbod--' . (int) $i . ' offer-demo">';
+				if ( '' !== trim( (string) $a['aanbod_label'] ) ) {
+					$h .= '<div class="between omk-aanbod-kop"><span class="omk-aanbod-label">' . flipwork_omk_post_icoon() . esc_html( $a['aanbod_label'] ) . '</span><span class="fine">' . esc_html( $o['wanneer'] ) . '</span></div>';
+					$h .= '<p class="omk-aanbod-van fine">van <strong>' . esc_html( $o['bedrijf'] ) . '</strong></p>';
+				} else {
+					$h .= '<div class="between fine"><strong>' . esc_html( $o['bedrijf'] ) . '</strong><span>' . esc_html( $o['wanneer'] ) . '</span></div>';
+				}
 				$h .= '<div class="t">' . esc_html( $o['functie'] ) . '</div>' . ( $o['salaris'] ? '<p><span class="salaris">' . esc_html( $o['salaris'] ) . '</span></p>' : '' );
 				if ( '' !== trim( $o['bericht'] ) ) {
 					$h .= '<p class="fine">“' . esc_html( $o['bericht'] ) . '”</p>';
@@ -157,6 +176,11 @@ flipwork_blok(
 		},
 	)
 );
+
+/** Klein envelopje voor het aanbod-label en de teller (versiering). */
+function flipwork_omk_post_icoon() {
+	return '<svg class="omk-icoon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="14" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="m4 7 8 6 8-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+}
 
 /* ---------- Voor elk vak ---------- */
 
