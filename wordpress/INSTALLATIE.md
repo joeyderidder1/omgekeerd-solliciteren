@@ -286,3 +286,9 @@ Alles is getest in een lokale WordPress 6.6 met alle rollen: account maken, prof
 - Blokken voor één rol tonen het voorbeeld voor die rol: *Kandidaten voor bezoekers* als bezoeker, *Welkom*, *Overzicht* en *Mijn profiel* als werkzoekende.
 - Het voorbeeld wordt nooit opgeslagen. Voeg je het blok toe, dan krijg je gewoon de standaardteksten.
 - Voorbeeldwaarden aanpassen of toevoegen: `wordpress/plugin/flipwork-core/includes/voorbeelden.php`.
+
+### Aanbiedingen duidelijker in "Zo draait het om" (4.8.1)
+
+- Elke kaart die binnenvliegt heeft nu bovenaan een blauw label **Aanbod van werkgever** met een envelopje, en daaronder *van Groenwerk Utrecht*. Zo zie je meteen dat het aanbiedingen van bedrijven zijn.
+- Onderaan het profiel telt een balk mee terwijl de kaarten binnenkomen: *1 aanbod van een werkgever*, *2 aanbiedingen van werkgevers*, *3 aanbiedingen van werkgevers*. Op mobiel staat alleen het label (er is geen ruimte voor de teller).
+- De teksten pas je aan in het blok, bij *Moment 3 en 4: de aanbiedingen*. Maak het label leeg om het weg te halen. Blokken die al op je site staan, krijgen het label en de teller vanzelf na de update.
