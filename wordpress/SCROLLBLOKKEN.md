@@ -4,7 +4,7 @@ Vier blokken uit het ontwerp van homepage versie 11. Ze gebruiken de huisstijl v
 
 | Blok | Wat het doet | Standaard achtergrond | Anker |
 | --- | --- | --- | --- |
-| Homepage: zo draait het om (scrollen) | Blijft staan terwijl je scrolt. Een vacature draait om naar een anoniem profiel, drie aanbiedingen komen binnen, en na ja gaan de balken over naam, contact en cv open. De stappen links zijn knoppen die naar dat moment scrollen. | Donker | `zo-werkt-het` |
+| Homepage: zo draait het om (scrollen) | Blijft staan terwijl je scrolt. Een vacature draait om naar een anoniem profiel, drie aanbiedingen komen binnen (elk met het label *Aanbod van werkgever* en onderaan het profiel een teller *3 aanbiedingen van werkgevers*), en na ja gaan de balken over naam, contact en cv open. De stappen links zijn knoppen die naar dat moment scrollen. | Donker | `zo-werkt-het` |
 | Homepage: voor elk vak (scrollen) | Twee rijen grote beroepen met foto's ertussen, die bij het scrollen tegen elkaar in schuiven. | Standaard | geen |
 | Homepage: je naam blijft van jou (scrollen) | Kop en blokkeerlijst links, rechts grote regels ("Je leeftijd", ...) die één voor één worden doorgestreept. | Donker | `privacy` |
 | Homepage: prijzen als liniaal (scrollen) | De prijzen als balken op een liniaal van 0 tot 25% van het jaarsalaris. Het bedrag per contact komt uit de instellingen van Flipwork. | Zacht blok | `prijzen` |
