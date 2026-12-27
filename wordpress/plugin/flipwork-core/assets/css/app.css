@@ -189,26 +189,70 @@
 
 /* kandidaat.html */
 .flipwork-kandidaat .topbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
-.flipwork-kandidaat .view-note { padding: 12px 16px; border-radius: 12px; background: var(--bg-alt); font-size: .9375rem; }
+.flipwork-kandidaat .view-note { padding: 12px 16px; border-radius: 12px; background: var(--surface); font-size: .9375rem; }
 .flipwork-kandidaat.is-shared .view-note { background: var(--accent-soft); }
-.flipwork-kandidaat .hero-k { display: flex; flex-direction: column; gap: 16px; padding-bottom: 28px; border-bottom: 2px solid var(--ink); }
-.flipwork-kandidaat .hero-k h1 { font-size: clamp(2.5rem, 1.4rem + 4vw, 4rem); }
-.flipwork-kandidaat .facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+/* Kandidaatprofiel: elk onderwerp in een eigen witte kaart op een iets donkerdere achtergrond. */
+.flipwork-kandidaat { position: relative; isolation: isolate; }
+.flipwork-kandidaat::before { content: ""; position: absolute; z-index: -1; inset: 0 calc(50% - 50vw); background: var(--bg-alt); }
+.flipwork-kandidaat .card { border-color: transparent; box-shadow: 0 1px 2px rgba(15, 26, 61, .05), 0 10px 28px -18px rgba(15, 26, 61, .22); }
+.flipwork-kandidaat .k-kolom { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+
+/* Kopkaart: gekleurde band, functietitel en de kerngegevens als cijferrij. */
+.flipwork-kandidaat .k-band { height: clamp(72px, 9vw, 112px); background:
+  radial-gradient(circle at 1px 1px, rgba(15, 26, 61, .14) 1px, transparent 1.5px) 0 0 / 14px 14px,
+  radial-gradient(120% 140% at 0% 0%, var(--marker) 0%, transparent 46%),
+  radial-gradient(100% 160% at 100% 0%, var(--accent) 0%, transparent 60%),
+  var(--accent-soft); opacity: .9; }
+.flipwork-kandidaat .k-kop-tekst { display: flex; flex-direction: column; gap: 12px; padding: clamp(20px, 2.6vw, 32px) clamp(20px, 2.6vw, 32px) 24px; }
+.flipwork-kandidaat .k-kop h1 { font-size: clamp(2.25rem, 1.4rem + 3.2vw, 3.5rem); }
+.flipwork-kandidaat .k-code { font-size: .9375rem; }
+.flipwork-kandidaat .k-naam { color: var(--muted); }
+.flipwork-kandidaat .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); border-top: 1px solid var(--line); background: var(--bg); }
+.flipwork-kandidaat .facts > div { padding: 18px clamp(20px, 2.6vw, 32px); border-left: 1px solid var(--line); margin-left: -1px; }
+.flipwork-kandidaat .facts dt { color: var(--muted); font-size: .875rem; }
+.flipwork-kandidaat .facts dd { font-weight: 700; font-size: 1.0625rem; line-height: 1.35; }
 @media (max-width: 640px) {
   .flipwork-kandidaat .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .flipwork-kandidaat .facts > div { border-top: 1px solid var(--line); margin-top: -1px; }
 }
-.flipwork-kandidaat .facts dt { color: var(--muted); font-size: .9375rem; }
-.flipwork-kandidaat .facts dd { font-weight: 700; font-size: 1.125rem; }
-.flipwork-kandidaat .blok { display: flex; flex-direction: column; gap: 16px; padding-block: 28px; border-bottom: 1px solid var(--line); }
-.flipwork-kandidaat .job { display: grid; grid-template-columns: 140px minmax(0, 1fr); gap: 8px 24px; padding-block: 14px; }
+
+/* Onderwerpkaarten */
+.flipwork-kandidaat .blok { display: flex; flex-direction: column; gap: 18px; }
+.flipwork-kandidaat .blok-kop { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding-bottom: 16px; border-bottom: 1px solid var(--line); }
+.flipwork-kandidaat .blok-kop h2 { font-size: 1.25rem; letter-spacing: -0.015em; }
+.flipwork-kandidaat .blok-ico { display: inline-grid; place-items: center; width: 36px; height: 36px; flex: none; border-radius: 10px; background: var(--accent-soft); color: var(--accent); }
+.flipwork-kandidaat .blok-meta { margin-left: auto; }
+.flipwork-kandidaat .blok-label { font-size: .8125rem; font-weight: 650; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+.flipwork-kandidaat .blok--contact .blok-ico { background: var(--ink); color: var(--surface); }
+
+/* Werkervaring als tijdlijn */
+.flipwork-kandidaat .tijdlijn { display: flex; flex-direction: column; }
+.flipwork-kandidaat .job { position: relative; display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: 6px 28px; padding: 0 0 22px; }
+.flipwork-kandidaat .job:last-child { padding-bottom: 0; }
+.flipwork-kandidaat .job::before { content: ""; position: absolute; left: 144px; top: 7px; width: 10px; height: 10px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); }
+.flipwork-kandidaat .job::after { content: ""; position: absolute; left: 148px; top: 22px; bottom: 4px; width: 2px; background: var(--line); }
+.flipwork-kandidaat .job:last-child::after { display: none; }
+.flipwork-kandidaat .job > .stack-s { padding-left: 14px; }
+.flipwork-kandidaat .job .when { color: var(--muted); font-weight: 600; font-size: .9375rem; }
 @media (max-width: 640px) {
-  .flipwork-kandidaat .job { grid-template-columns: 1fr; }
+  .flipwork-kandidaat .job { grid-template-columns: 1fr; padding-left: 26px; }
+  .flipwork-kandidaat .job::before { left: 0; }
+  .flipwork-kandidaat .job::after { left: 4px; }
+  .flipwork-kandidaat .job > .stack-s { padding-left: 0; }
 }
-.flipwork-kandidaat .job .when { color: var(--muted); font-weight: 600; }
-.flipwork-kandidaat .cases { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
-.flipwork-kandidaat .case .big { font-size: 2.25rem; font-weight: 700; letter-spacing: -0.03em; line-height: 1; }
+
+/* Projecten als lichte tegels binnen de kaart */
+.flipwork-kandidaat .cases { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+.flipwork-kandidaat .case { gap: 12px; padding: 18px; border-radius: 12px; background: var(--bg); border: 1px solid var(--line); }
+.flipwork-kandidaat .case .big { font-size: 2rem; font-weight: 700; letter-spacing: -0.03em; line-height: 1; color: var(--accent); }
 .flipwork-kandidaat .case .kv { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 6px 12px; font-size: .9375rem; }
 .flipwork-kandidaat .case .kv dt { color: var(--muted); }
+
+/* Opleiding en contact naast elkaar */
+.flipwork-kandidaat .k-duo { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; align-items: stretch; }
+.flipwork-kandidaat .opl-lijst li { position: relative; padding: 8px 0 8px 22px; border-bottom: 1px dashed var(--line); }
+.flipwork-kandidaat .opl-lijst li:last-child { border-bottom: 0; }
+.flipwork-kandidaat .opl-lijst li::before { content: ""; position: absolute; left: 2px; top: 17px; width: 8px; height: 8px; border-radius: 2px; background: var(--accent); }
 .flipwork-kandidaat .v-shared { display: none; }
 .flipwork-kandidaat.is-shared .v-shared { display: revert; }
 .flipwork-kandidaat.is-shared .v-pub { display: none; }
@@ -262,8 +306,6 @@
 .flipwork-kandidaat { gap: 24px; }
 .flipwork-kandidaat .v-plain { color: inherit; font-weight: 400; }
 .flipwork-kandidaat .lees { max-width: 40em; }
-.flipwork-kandidaat .blok--laatst { border-bottom: 0; }
-.flipwork-kandidaat .case { gap: 12px; }
 .flipwork-kandidaat .share-list .ok-ico { color: var(--ok); flex: none; }
 .flipwork-kandidaat .share-list > .fine { margin: 12px 0 4px; }
 .flipwork-kandidaat .why-kop { font-size: 1rem; }

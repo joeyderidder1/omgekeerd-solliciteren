@@ -286,3 +286,10 @@ Alles is getest in een lokale WordPress 6.6 met alle rollen: account maken, prof
 - Blokken voor één rol tonen het voorbeeld voor die rol: *Kandidaten voor bezoekers* als bezoeker, *Welkom*, *Overzicht* en *Mijn profiel* als werkzoekende.
 - Het voorbeeld wordt nooit opgeslagen. Voeg je het blok toe, dan krijg je gewoon de standaardteksten.
 - Voorbeeldwaarden aanpassen of toevoegen: `wordpress/plugin/flipwork-core/includes/voorbeelden.php`.
+
+### Overzichtelijker kandidaatprofiel (4.9)
+
+- Het profiel van een kandidaat staat nu op een iets donkerdere achtergrond, met elk onderwerp in een eigen witte kaart: de kop, *Over mij*, *Werkervaring*, *Projecten*, *Opleiding en certificaten* en *Contactgegevens*.
+- De kop heeft een gekleurde band (zonder profielfoto) en de kerngegevens (vakgebied, ervaring, regio, werkplek, beschikbaar) staan in een rij met scheidingslijntjes eronder.
+- Elke kaart heeft een kop met een icoon en een lijn eronder. Werkervaring staat als tijdlijn, projecten als lichte tegels en opleiding en contactgegevens naast elkaar.
+- Wat verborgen blijft tot een ja, is niet veranderd. Heb je `kandidaat.php` in je eigen thema overschreven, neem de nieuwe opzet dan over uit `wordpress/plugin/flipwork-core/templates/kandidaat.php`.

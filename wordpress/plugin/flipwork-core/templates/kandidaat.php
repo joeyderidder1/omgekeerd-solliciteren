@@ -56,26 +56,29 @@ $aanbod   = $bestaand ? flipwork_aanbod( $bestaand[0] ) : null;
 	</p>
 
 	<div class="split">
-		<article>
-			<section class="hero-k" aria-labelledby="h-k">
-				<div class="row">
-					<?php if ( ! $bezoeker ) : ?>
-						<strong><?php echo esc_html( $k['code'] ); ?></strong>
-					<?php endif; ?>
-					<span class="tag <?php echo 'actief' === $k['zoekstatus'] ? 'tag--ok' : 'tag--accent'; ?>"><?php echo esc_html( flipwork_label( 'zoekstatus', $k['zoekstatus'] ) ); ?></span>
-					<?php if ( ! empty( $match['ingevuld'] ) ) : ?>
-						<span class="match-tag"><?php echo (int) $match['procent']; ?>% match<?php echo $bedrijf && $bedrijf['naam'] ? ' met ' . esc_html( $bedrijf['naam'] ) : ''; ?></span>
-					<?php endif; ?>
-					<?php if ( $k['bevestigd_op'] ) : ?>
-						<span class="fine">Bevestigd <?php echo esc_html( flipwork_geleden( $k['bevestigd_op'] ) ); ?></span>
-					<?php endif; ?>
-					<?php if ( $eigen && ! $k['zichtbaar'] ) : ?>
-						<span class="tag">Nog niet online</span>
-					<?php endif; ?>
+		<article class="k-kolom">
+			<section class="card card--flush k-kop" aria-labelledby="h-k">
+				<div class="k-band" aria-hidden="true"></div>
+				<div class="k-kop-tekst">
+					<div class="row">
+						<?php if ( ! $bezoeker ) : ?>
+							<strong class="k-code"><?php echo esc_html( $k['code'] ); ?></strong>
+						<?php endif; ?>
+						<span class="tag <?php echo 'actief' === $k['zoekstatus'] ? 'tag--ok' : 'tag--accent'; ?>"><?php echo esc_html( flipwork_label( 'zoekstatus', $k['zoekstatus'] ) ); ?></span>
+						<?php if ( ! empty( $match['ingevuld'] ) ) : ?>
+							<span class="match-tag"><?php echo (int) $match['procent']; ?>% match<?php echo $bedrijf && $bedrijf['naam'] ? ' met ' . esc_html( $bedrijf['naam'] ) : ''; ?></span>
+						<?php endif; ?>
+						<?php if ( $k['bevestigd_op'] ) : ?>
+							<span class="fine">Bevestigd <?php echo esc_html( flipwork_geleden( $k['bevestigd_op'] ) ); ?></span>
+						<?php endif; ?>
+						<?php if ( $eigen && ! $k['zichtbaar'] ) : ?>
+							<span class="tag">Nog niet online</span>
+						<?php endif; ?>
+					</div>
+					<h1 id="h-k"><?php echo esc_html( $k['functietitel'] ? $k['functietitel'] : 'Kandidaat' ); ?></h1>
+					<p class="row k-naam">Naam <?php echo $v( flipwork_naam( $k ), 'l' ); // phpcs:ignore ?></p>
 				</div>
-				<h1 id="h-k"><?php echo esc_html( $k['functietitel'] ? $k['functietitel'] : 'Kandidaat' ); ?></h1>
-				<p class="row">Naam <?php echo $v( flipwork_naam( $k ), 'l' ); // phpcs:ignore ?></p>
-				<dl class="facts">
+				<dl class="facts k-feiten">
 					<?php if ( flipwork_vak_tekst( $k ) ) : ?>
 						<div><dt>Vakgebied</dt><dd><?php echo esc_html( flipwork_vak_tekst( $k ) ); ?></dd></div>
 					<?php endif; ?>
@@ -87,36 +90,53 @@ $aanbod   = $bestaand ? flipwork_aanbod( $bestaand[0] ) : null;
 			</section>
 
 			<?php if ( $k['samenvatting'] || $k['tools'] ) : ?>
-				<section class="blok" aria-labelledby="h-over">
-					<h2 id="h-over">Over mij</h2>
+				<section class="card blok" aria-labelledby="h-over">
+					<div class="blok-kop">
+						<span class="blok-ico"><?php echo flipwork_icon( 'user', 18 ); // phpcs:ignore ?></span>
+						<h2 id="h-over">Over mij</h2>
+					</div>
 					<?php if ( $k['samenvatting'] ) : ?>
 						<div class="lees"><?php echo wp_kses_post( wpautop( esc_html( $k['samenvatting'] ) ) ); ?></div>
 					<?php endif; ?>
-					<?php echo flipwork_tools_html( $k['tools'] ); // phpcs:ignore ?>
+					<?php if ( $k['tools'] ) : ?>
+						<div class="stack-s">
+							<p class="blok-label">Vaardigheden en tools</p>
+							<?php echo flipwork_tools_html( $k['tools'] ); // phpcs:ignore ?>
+						</div>
+					<?php endif; ?>
 				</section>
 			<?php endif; ?>
 
 			<?php if ( $k['werkervaring'] ) : ?>
-				<section class="blok" aria-labelledby="h-werk">
-					<div class="between"><h2 id="h-werk">Werkervaring</h2><span class="fine"><?php echo count( $k['werkervaring'] ); ?> <?php echo 1 === count( $k['werkervaring'] ) ? 'functie' : 'functies'; ?></span></div>
-					<?php foreach ( $k['werkervaring'] as $w ) : ?>
-						<?php $w = wp_parse_args( $w, array( 'functie' => '', 'werkgever' => '', 'soort' => '', 'periode' => '', 'tekst' => '' ) ); ?>
-						<div class="job">
-							<span class="when"><?php echo esc_html( $w['periode'] ); ?></span>
-							<div class="stack-s">
-								<span class="fine">Werkgever <?php echo $v( $w['werkgever'] ); // phpcs:ignore ?></span>
-								<strong><?php echo esc_html( $w['functie'] ); ?></strong>
-								<?php if ( $w['soort'] ) : ?><span class="fine"><?php echo esc_html( $w['soort'] ); ?></span><?php endif; ?>
-								<?php if ( $w['tekst'] ) : ?><p><?php echo esc_html( $w['tekst'] ); ?></p><?php endif; ?>
-							</div>
-						</div>
-					<?php endforeach; ?>
+				<section class="card blok" aria-labelledby="h-werk">
+					<div class="blok-kop">
+						<span class="blok-ico"><?php echo flipwork_icon( 'koffer', 18 ); // phpcs:ignore ?></span>
+						<h2 id="h-werk">Werkervaring</h2>
+						<span class="fine blok-meta"><?php echo count( $k['werkervaring'] ); ?> <?php echo 1 === count( $k['werkervaring'] ) ? 'functie' : 'functies'; ?></span>
+					</div>
+					<ol class="tijdlijn">
+						<?php foreach ( $k['werkervaring'] as $w ) : ?>
+							<?php $w = wp_parse_args( $w, array( 'functie' => '', 'werkgever' => '', 'soort' => '', 'periode' => '', 'tekst' => '' ) ); ?>
+							<li class="job">
+								<span class="when"><?php echo esc_html( $w['periode'] ); ?></span>
+								<div class="stack-s">
+									<strong><?php echo esc_html( $w['functie'] ); ?></strong>
+									<span class="fine">Werkgever <?php echo $v( $w['werkgever'] ); // phpcs:ignore ?><?php echo $w['soort'] ? ' · ' . esc_html( $w['soort'] ) : ''; ?></span>
+									<?php if ( $w['tekst'] ) : ?><p><?php echo esc_html( $w['tekst'] ); ?></p><?php endif; ?>
+								</div>
+							</li>
+						<?php endforeach; ?>
+					</ol>
 				</section>
 			<?php endif; ?>
 
 			<?php if ( $k['projecten'] ) : ?>
-				<section class="blok" aria-labelledby="h-cases">
-					<div class="between"><h2 id="h-cases">Projecten</h2><span class="fine">Klantnamen en links pas na een ja</span></div>
+				<section class="card blok" aria-labelledby="h-cases">
+					<div class="blok-kop">
+						<span class="blok-ico"><?php echo flipwork_icon( 'map', 18 ); // phpcs:ignore ?></span>
+						<h2 id="h-cases">Projecten</h2>
+						<span class="fine blok-meta">Klantnamen en links pas na een ja</span>
+					</div>
 					<div class="cases">
 						<?php foreach ( $k['projecten'] as $pr ) : ?>
 							<?php
@@ -124,7 +144,7 @@ $aanbod   = $bestaand ? flipwork_aanbod( $bestaand[0] ) : null;
 							$res    = array_values( (array) $pr['resultaten'] );
 							$eerste = $res ? array_shift( $res ) : null;
 							?>
-							<div class="card case stack-s">
+							<div class="case stack-s">
 								<?php if ( $eerste && $eerste['cijfer'] ) : ?><div class="big"><?php echo esc_html( $eerste['cijfer'] ); ?></div><?php endif; ?>
 								<p><strong><?php echo esc_html( $pr['titel'] ); ?></strong><?php echo $eerste && $eerste['tekst'] ? '<br>' . esc_html( $eerste['tekst'] ) : ''; ?></p>
 								<?php foreach ( $res as $r ) : ?>
@@ -144,29 +164,38 @@ $aanbod   = $bestaand ? flipwork_aanbod( $bestaand[0] ) : null;
 				</section>
 			<?php endif; ?>
 
-			<?php if ( $k['opleiding'] ) : ?>
-				<section class="blok" aria-labelledby="h-opl">
-					<h2 id="h-opl">Opleiding en certificaten</h2>
-					<ul class="stack-s">
-						<?php foreach ( array_filter( array_map( 'trim', preg_split( '/\r\n|\r|\n|;/', $k['opleiding'] ) ) ) as $regel ) : ?>
-							<li><?php echo esc_html( $regel ); ?></li>
-						<?php endforeach; ?>
-					</ul>
-				</section>
-			<?php endif; ?>
+			<div class="k-duo<?php echo $k['opleiding'] ? '' : ' k-duo--een'; ?>">
+				<?php if ( $k['opleiding'] ) : ?>
+					<section class="card blok" aria-labelledby="h-opl">
+						<div class="blok-kop">
+							<span class="blok-ico"><?php echo flipwork_icon( 'diploma', 18 ); // phpcs:ignore ?></span>
+							<h2 id="h-opl">Opleiding en certificaten</h2>
+						</div>
+						<ul class="opl-lijst">
+							<?php foreach ( array_filter( array_map( 'trim', preg_split( '/\r\n|\r|\n|;/', $k['opleiding'] ) ) ) as $regel ) : ?>
+								<li><?php echo esc_html( $regel ); ?></li>
+							<?php endforeach; ?>
+						</ul>
+					</section>
+				<?php endif; ?>
 
-			<section class="blok blok--laatst" aria-labelledby="h-contact">
-				<div class="between"><h2 id="h-contact">Contactgegevens</h2><span class="tag tag--ink">Alleen na ja</span></div>
-				<dl class="contact-kv">
-					<dt>Naam</dt><dd><?php echo $v( flipwork_naam( $k ) ); // phpcs:ignore ?></dd>
-					<dt>E-mail</dt><dd><span class="v-pub"><?php echo flipwork_redact( 'l' ); // phpcs:ignore ?></span><?php if ( $toegang ) : ?><span class="v-shared"><a href="mailto:<?php echo esc_attr( $k['email'] ); ?>"><?php echo esc_html( $k['email'] ); ?></a></span><?php endif; ?></dd>
-					<dt>Telefoon</dt><dd><?php echo $v( $k['telefoon'] ); // phpcs:ignore ?></dd>
-					<dt>LinkedIn</dt><dd><span class="v-pub"><?php echo flipwork_redact( 'l' ); // phpcs:ignore ?></span><?php if ( $toegang ) : ?><span class="v-shared"><?php echo $k['linkedin'] ? '<a href="' . esc_url( $k['linkedin'] ) . '" rel="noopener nofollow" target="_blank">' . esc_html( preg_replace( '#^https?://(www\.)?#', '', $k['linkedin'] ) ) . '</a>' : '<span class="fine">niet ingevuld</span>'; // phpcs:ignore ?></span><?php endif; ?></dd>
-					<?php if ( $toegang && $k['cv'] && ! flipwork_in_editor() ) : ?>
-						<dt class="v-shared">Cv</dt><dd class="v-shared"><a href="<?php echo esc_url( flipwork_cv_url( $k['id'] ) ); ?>">Download cv</a></dd>
-					<?php endif; ?>
-				</dl>
-			</section>
+				<section class="card blok blok--contact" aria-labelledby="h-contact">
+					<div class="blok-kop">
+						<span class="blok-ico"><?php echo flipwork_icon( 'slot', 18 ); // phpcs:ignore ?></span>
+						<h2 id="h-contact">Contactgegevens</h2>
+						<span class="tag tag--ink blok-meta">Alleen na ja</span>
+					</div>
+					<dl class="contact-kv">
+						<dt>Naam</dt><dd><?php echo $v( flipwork_naam( $k ) ); // phpcs:ignore ?></dd>
+						<dt>E-mail</dt><dd><span class="v-pub"><?php echo flipwork_redact( 'l' ); // phpcs:ignore ?></span><?php if ( $toegang ) : ?><span class="v-shared"><a href="mailto:<?php echo esc_attr( $k['email'] ); ?>"><?php echo esc_html( $k['email'] ); ?></a></span><?php endif; ?></dd>
+						<dt>Telefoon</dt><dd><?php echo $v( $k['telefoon'] ); // phpcs:ignore ?></dd>
+						<dt>LinkedIn</dt><dd><span class="v-pub"><?php echo flipwork_redact( 'l' ); // phpcs:ignore ?></span><?php if ( $toegang ) : ?><span class="v-shared"><?php echo $k['linkedin'] ? '<a href="' . esc_url( $k['linkedin'] ) . '" rel="noopener nofollow" target="_blank">' . esc_html( preg_replace( '#^https?://(www\.)?#', '', $k['linkedin'] ) ) . '</a>' : '<span class="fine">niet ingevuld</span>'; // phpcs:ignore ?></span><?php endif; ?></dd>
+						<?php if ( $toegang && $k['cv'] && ! flipwork_in_editor() ) : ?>
+							<dt class="v-shared">Cv</dt><dd class="v-shared"><a href="<?php echo esc_url( flipwork_cv_url( $k['id'] ) ); ?>">Download cv</a></dd>
+						<?php endif; ?>
+					</dl>
+				</section>
+			</div>
 		</article>
 
 		<aside class="sticky-side stack">
