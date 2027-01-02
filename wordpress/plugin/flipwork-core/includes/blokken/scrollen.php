@@ -310,7 +310,7 @@ flipwork_blok(
 					'eigen'  => array( 'type' => 'toggle', 'label' => 'Dit is Flipwork (accentkleur)' ),
 				),
 				'standaard' => array(
-					array( 'naam' => 'Flipwork, bij aanname', 'van' => 0, 'tot' => 7.5, 'tekst' => 'Van het jaarsalaris, als je iemand aanneemt, min de {ja} die je bij de ja al betaalde.', 'eigen' => true ),
+					array( 'naam' => 'Flipwork, bij aanname', 'van' => 0, 'tot' => 5, 'tekst' => 'Van het jaarsalaris, als je iemand aanneemt, min de {ja} die je bij de ja al betaalde.', 'eigen' => true ),
 					array( 'naam' => 'Recruitmentbureau', 'van' => 20, 'tot' => 25, 'tekst' => 'Ter vergelijking. Meestal te betalen bij de start, met weinig inzicht in de kandidaat.', 'eigen' => false ),
 				),
 			),

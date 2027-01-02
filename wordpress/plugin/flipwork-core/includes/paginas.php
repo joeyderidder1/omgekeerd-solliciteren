@@ -840,14 +840,17 @@ function flipwork_pagina_inhoud( $key ) {
 
 /**
  * De vragen over kosten op Voor bedrijven (4.15): wanneer je betaalt, een rekenvoorbeeld en hoe de aftrek werkt.
- * Met de bedragen uit Instellingen > Flipwork > Kosten op het moment dat de pagina wordt gemaakt.
+ * Met de bedragen uit Instellingen > Flipwork > Kosten op het moment dat de pagina wordt gemaakt, of met de
+ * bedragen die je meegeeft (de update naar 4.16 maakt zo de oude tekst na).
  */
-function flipwork_bedrijven_vragen_kosten() {
-	$ja    = flipwork_tarief_contact();
-	$euro  = flipwork_bedrag( $ja );
-	$pct   = flipwork_procent( flipwork_tarief_aanname() );
-	$maand = 4000;
-	$bruto = 12 * $maand * flipwork_tarief_aanname() / 100;
+function flipwork_bedrijven_vragen_kosten( $ja = null, $procent = null ) {
+	$ja      = null === $ja ? flipwork_tarief_contact() : (float) $ja;
+	$procent = null === $procent ? flipwork_tarief_aanname() : (float) $procent;
+	$euro    = flipwork_bedrag( $ja );
+	$pct     = flipwork_procent( $procent );
+	$maand   = 4000;
+	$bruto   = 12 * $maand * $procent / 100;
+	$rest    = max( 0, round( $bruto - $ja, 2 ) );
 	return array(
 		array(
 			'vraag'    => 'Wanneer betaal ik?',
@@ -855,7 +858,7 @@ function flipwork_bedrijven_vragen_kosten() {
 		),
 		array(
 			'vraag'    => 'Wat kost het in de praktijk?',
-			'antwoord' => 'Stel: je neemt iemand aan voor ' . flipwork_euro( $maand ) . ' bruto per maand. Het jaarsalaris is dan ' . flipwork_euro( 12 * $maand ) . ", twaalf keer het maandsalaris, zonder vakantiegeld en bonussen.\n\n**Bij de ja** betaal je $euro.\n\n**Bij de aanname** betaal je $pct van " . flipwork_euro( 12 * $maand ) . ' = ' . flipwork_bedrag( $bruto ) . ", min de $euro van de ja. Dat is nog " . flipwork_bedrag( flipwork_kosten_aanname( $maand ) ) . ".\n\n**In totaal** betaal je " . flipwork_bedrag( $bruto ) . ". Een recruitmentbureau rekent meestal 20 tot 25%, dus " . flipwork_euro( 12 * $maand * 0.2 ) . ' tot ' . flipwork_euro( 12 * $maand * 0.25 ) . '. Reken het uit voor je eigen salaris met de calculator bij de prijzen.',
+			'antwoord' => 'Stel: je neemt iemand aan voor ' . flipwork_euro( $maand ) . ' bruto per maand. Het jaarsalaris is dan ' . flipwork_euro( 12 * $maand ) . ", twaalf keer het maandsalaris, zonder vakantiegeld en bonussen.\n\n**Bij de ja** betaal je $euro.\n\n**Bij de aanname** betaal je $pct van " . flipwork_euro( 12 * $maand ) . ' = ' . flipwork_bedrag( $bruto ) . ", min de $euro van de ja. Dat is nog " . flipwork_bedrag( $rest ) . ".\n\n**In totaal** betaal je " . flipwork_bedrag( $bruto ) . ". Een recruitmentbureau rekent meestal 20 tot 25%, dus " . flipwork_euro( 12 * $maand * 0.2 ) . ' tot ' . flipwork_euro( 12 * $maand * 0.25 ) . '. Reken het uit voor je eigen salaris met de calculator bij de prijzen.',
 		),
 		array(
 			'vraag'    => 'Wat als meer kandidaten ja zeggen?',
