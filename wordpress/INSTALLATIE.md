@@ -305,6 +305,6 @@ Alles is getest in een lokale WordPress 6.6 met alle rollen: account maken, prof
 - Zoekt een werkgever op een functie, dan vindt hij ook andere namen voor **hetzelfde** vak: *hovenier* vindt *tuinman*, *leraar* vindt *docent*, *boekhouder* vindt *financieel administrateur*. Naburige vakken tellen niet meer mee.
 - Webdesigner, webdeveloper en websitespecialist (WordPress, WooCommerce, beheer en controles) zijn nu drie aparte groepen. Ook accountant en boekhouder, verpleegkundige en verzorgende, kok en keukenmedewerker, vrachtwagenchauffeur en bezorger, recruiter en HR-adviseur, klantenservice en servicedesk zijn uit elkaar gehaald.
 - Losse onderwerpen en tools ("website", "wordpress", "marketing") zijn uit de lijst. Die stonden in veel profielen die niets met het vak te maken hebben. Op een tool zoek je met het filter *Vaardigheden*.
-- Een verwante naam telt alleen als los woord: *ontwikkelaar* vindt niet meer *projectontwikkelaar*. Meervouden werken wel (*tuinmannen*, *leraren*, *koks*).
+- Een andere naam telt alleen als los woord: *chef-kok* vindt *kok*, maar niet *kokosnoot*, en *programmeur* vindt geen *projectontwikkelaar*. Meervouden werken wel (*tuinmannen*, *leraren*, *koks*).
 - De zin op de pagina *Zo werkt het* is aangepast: "zoek je een hovenier, dan vind je ook een tuinman." Stond de oude zin nog ongewijzigd op een pagina, dan wordt die bij de update vervangen.
 - De lijst staat in `wordpress/plugin/flipwork-core/includes/zoeken.php` (`flipwork_zoek_synoniemen`). Aanvullen kan met het filter `flipwork_zoek_synoniemen`.
