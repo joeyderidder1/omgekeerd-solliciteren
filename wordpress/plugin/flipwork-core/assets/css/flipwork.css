@@ -85,6 +85,11 @@ h3 { font-weight: 700; font-size: 1.25rem; line-height: 1.25; letter-spacing: -0
 .cta-pill:hover .cta-ico svg, .cta-pill:focus-visible .cta-ico svg { transform: rotate(-8deg) scale(1.08); }
 .cta-pill:focus-visible { outline: none; }
 .cta-pill:focus-visible .cta-txt { box-shadow: 0 0 0 3px var(--bg), 0 0 0 6px var(--focus); }
+/* Smalle schermen: lange knopteksten mogen afbreken, zodat de knop niet buiten beeld loopt (4.11.2). */
+@media (max-width: 480px) {
+  .cta-pill { max-width: 100%; }
+  .cta-pill .cta-txt { min-width: 0; padding: 0 18px; white-space: normal; line-height: 1.2; }
+}
 @media (prefers-reduced-motion: reduce) {
   .cta-pill:hover, .cta-pill:focus-visible { --c-pull: 0px; --c-neck: 40%; --c-ext: 7px; --c-rx: 72%; }
   .cta-pill:hover .cta-ico svg, .cta-pill:focus-visible .cta-ico svg { transform: none; }

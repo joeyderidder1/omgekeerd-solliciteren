@@ -323,6 +323,10 @@ Alles is getest in een lokale WordPress 6.6 met alle rollen: account maken, prof
 - Nieuw in het blok, onder *Logo*: **Kaart in het logo draait om als je scrolt** (standaard aan) en **Breedte van de kaart in de logo-afbeelding** (standaard 31 procent, dat past bij het Flipwork-logo met tagline). Draait er een stukje tekst mee, maak het getal dan kleiner.
 - Bij "minder beweging" staat het logo stil.
 
+### Knoppen op smalle schermen (4.11.2)
+
+- Op telefoons (tot 480 pixels breed) mag de tekst van een grote knop nu over twee regels lopen. Zo past bijvoorbeeld *Account maken als werkgever* onderaan *Kandidaten zoeken* weer in beeld.
+
 ### Testfeedback op de teksten (4.12.0)
 
 Bij de update past de plugin één keer de teksten op je pagina's aan (de oude versie blijft als revisie bewaard). Alleen letterlijke oude standaardteksten worden vervangen; teksten die je zelf schreef blijven staan.
