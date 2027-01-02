@@ -173,7 +173,11 @@
     var kopH = function () { document.documentElement.style.setProperty('--fw-kop-h', header.offsetHeight + 'px'); };
     kopH();
     if (window.ResizeObserver) new ResizeObserver(kopH).observe(header); else window.addEventListener('resize', kopH);
-    var lijn = function () { header.classList.toggle('is-scrolled', window.scrollY > 8); };
+    var lijn = function () {
+      header.classList.toggle('is-scrolled', window.scrollY > 8);
+      // Bovenaan staat het logo stil; een stukje naar beneden draait de kaart om (en terug als je weer bovenaan bent).
+      header.classList.toggle('is-omgedraaid', window.scrollY > 40);
+    };
     window.addEventListener('scroll', lijn, { passive: true });
     lijn();
   }
