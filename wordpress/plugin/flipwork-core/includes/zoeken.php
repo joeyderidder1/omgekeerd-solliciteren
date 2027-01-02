@@ -101,14 +101,23 @@ function flipwork_past_filter( $k, $f ) {
 	}
 	if ( $f['q'] ) {
 		$hooi = mb_strtolower( implode( ' ', array_merge( array( $k['functietitel'], $k['samenvatting'], $k['regio'], $k['code'] ), $k['tools'], $k['specialisme'], flipwork_term_lijst( flipwork_vakgebieden_van( $k['specialisme_ids'] ), 'specialisme' ), $k['provincie'], wp_list_pluck( $k['werkervaring'], 'functie' ), wp_list_pluck( $k['werkervaring'], 'soort' ), wp_list_pluck( $k['projecten'], 'titel' ), wp_list_pluck( $k['projecten'], 'branche' ) ) ) );
-		foreach ( preg_split( '/\s+/', mb_strtolower( $f['q'] ) ) as $woord ) {
+		$zin = trim( preg_replace( '/\s+/', ' ', mb_strtolower( $f['q'] ) ) );
+		// Een functienaam van meer woorden ("grafisch ontwerper") vindt ook een andere naam voor hetzelfde vak.
+		if ( false !== strpos( $zin, ' ' ) && false === mb_strpos( $hooi, $zin ) ) {
+			foreach ( flipwork_verwante_woorden( $zin ) as $ander ) {
+				if ( flipwork_bevat_term( $hooi, $ander ) ) {
+					return true;
+				}
+			}
+		}
+		foreach ( explode( ' ', $zin ) as $woord ) {
 			if ( '' === $woord || false !== mb_strpos( $hooi, $woord ) ) {
 				continue;
 			}
-			// Verwante functies: "webdesigner" vindt ook "Website specialist".
+			// Andere namen voor hetzelfde vak: "hovenier" vindt ook "tuinman".
 			$gevonden = false;
 			foreach ( flipwork_verwante_woorden( $woord ) as $ander ) {
-				if ( false !== mb_strpos( $hooi, $ander ) ) {
+				if ( flipwork_bevat_term( $hooi, $ander ) ) {
 					$gevonden = true;
 					break;
 				}
@@ -239,33 +248,92 @@ function flipwork_beste_matches( $aantal = 12 ) {
 }
 
 /**
- * Groepen verwante functies voor het zoeken. Aanvullen kan met het filter flipwork_zoek_synoniemen.
- * Elke groep: woorden of korte termen in kleine letters.
+ * Groepen functies die hetzelfde vak zijn, alleen anders genoemd. Aanvullen kan met het filter flipwork_zoek_synoniemen.
+ *
+ * Zet alleen namen bij elkaar die je zonder twijfel voor elkaar zou inruilen. Elke groep werkt twee kanten op:
+ * zoekt iemand op het ene woord, dan vindt hij ook alle andere. Een smallere functie hoeft er niet in
+ * ("chauffeur" vindt "vrachtwagenchauffeur" al vanzelf), een naburig vak hoort er niet in: een
+ * websitespecialist is geen webdesigner, een accountant geen boekhouder en een keukenmedewerker geen kok.
+ * Geen losse onderwerpen of tools ("marketing", "wordpress"): die staan in veel profielen die niet over het vak gaan.
+ * Elke term in kleine letters; een term van meer woorden telt als hij zo in het profiel staat.
  */
 function flipwork_zoek_synoniemen() {
 	$groepen = array(
-		array( 'webdesigner', 'webdesign', 'website', 'websites', 'websitebouwer', 'webdeveloper', 'webontwikkelaar', 'front-end', 'frontend', 'wordpress' ),
-		array( 'developer', 'ontwikkelaar', 'programmeur', 'softwareontwikkelaar', 'software-engineer' ),
-		array( 'marketeer', 'marketing', 'contentmarketeer', 'seo-specialist' ),
-		array( 'boekhouder', 'boekhouding', 'administratief medewerker', 'financieel administratief', 'accountant' ),
-		array( 'verpleegkundige', 'verpleger', 'zorgmedewerker', 'verzorgende' ),
-		array( 'chauffeur', 'vrachtwagenchauffeur', 'bezorger', 'koerier' ),
-		array( 'elektricien', 'elektromonteur', 'elektrotechnicus' ),
-		array( 'hovenier', 'tuinman', 'tuinier', 'groenvoorziening', 'groenmedewerker' ),
-		array( 'kok', 'chef-kok', 'keukenmedewerker', 'zelfstandig werkend kok' ),
-		array( 'timmerman', 'bouwvakker', 'allround bouwer' ),
-		array( 'loodgieter', 'installatiemonteur', 'servicemonteur' ),
-		array( 'verkoper', 'salesmedewerker', 'accountmanager', 'vertegenwoordiger' ),
-		array( 'klantenservice', 'customer service', 'servicedesk', 'helpdesk' ),
-		array( 'recruiter', 'hr-adviseur', 'personeelszaken', 'hr-medewerker' ),
-		array( 'docent', 'leraar', 'leerkracht' ),
+		// Web en ICT: vormgeven, bouwen en beheren zijn drie verschillende vakken.
+		array( 'webdesigner', 'web designer', 'websiteontwerper', 'website-ontwerper' ),
+		array( 'webdeveloper', 'web developer', 'webontwikkelaar', 'front-end developer', 'frontend developer', 'front-end ontwikkelaar', 'frontend ontwikkelaar' ),
+		array( 'websitespecialist', 'website specialist', 'websitebeheerder', 'website beheerder', 'wordpress-specialist', 'wordpress specialist', 'websitebouwer' ),
+		array( 'softwareontwikkelaar', 'software developer', 'softwaredeveloper', 'software-engineer', 'software engineer', 'programmeur' ),
+		array( 'servicedeskmedewerker', 'servicedesk medewerker', 'helpdeskmedewerker', 'helpdesk medewerker' ),
+		// Vormgeving.
+		array( 'grafisch ontwerper', 'grafisch vormgever', 'grafisch designer', 'graphic designer', 'vormgever' ),
+		// Marketing.
+		array( 'marketeer', 'marketingmedewerker', 'marketing medewerker', 'online marketeer', 'marketingspecialist' ),
+		array( 'seo-specialist', 'seo specialist', 'seo-consultant', 'seo consultant' ),
+		// Financiën en administratie.
+		array( 'boekhouder', 'financieel administrateur', 'financieel administratief medewerker', 'financieel medewerker' ),
+		array( 'accountant', 'registeraccountant', 'accountant-administratieconsulent' ),
+		// Zorg: een verzorgende ig is iets anders dan een verpleegkundige.
+		array( 'verpleegkundige', 'verpleger', 'verpleegster' ),
+		array( 'verzorgende', 'verzorgende ig', 'verzorgende-ig' ),
+		// Vervoer: een bezorger rijdt niet met een vrachtwagen.
+		array( 'vrachtwagenchauffeur', 'truckchauffeur', 'chauffeur ce', 'chauffeur c' ),
+		array( 'bezorger', 'koerier', 'pakketbezorger' ),
+		// Techniek en bouw.
+		array( 'elektricien', 'elektromonteur', 'monteur elektrotechniek' ),
+		array( 'loodgieter', 'sanitairmonteur', 'sanitair monteur' ),
+		array( 'timmerman', 'allround timmerman', 'bouwtimmerman' ),
+		// Groen.
+		array( 'hovenier', 'tuinman', 'tuinier', 'hoveniersmedewerker', 'groenmedewerker' ),
+		// Horeca: een keukenmedewerker is geen kok.
+		array( 'kok', 'chef-kok', 'chefkok', 'zelfstandig werkend kok', 'kok zelfstandig werkend' ),
+		// Verkoop en klantcontact.
+		array( 'verkoper', 'verkoopmedewerker', 'verkoop medewerker', 'salesmedewerker', 'sales medewerker' ),
+		array( 'accountmanager', 'account manager', 'vertegenwoordiger' ),
+		array( 'klantenservicemedewerker', 'klantenservice medewerker', 'medewerker klantenservice', 'klantcontactmedewerker', 'customer service medewerker' ),
+		// Personeel: werven is iets anders dan HR-advies.
+		array( 'recruiter', 'intercedent', 'recruitmentconsultant', 'recruitment consultant' ),
+		array( 'hr-adviseur', 'hr adviseur', 'personeelsadviseur', 'p&o-adviseur', 'p&o adviseur' ),
+		array( 'hr-medewerker', 'hr medewerker', 'medewerker personeelszaken', 'p&o-medewerker', 'p&o medewerker' ),
+		// Onderwijs en logistiek.
+		array( 'docent', 'leraar', 'leerkracht', 'onderwijzer' ),
 		array( 'magazijnmedewerker', 'orderpicker', 'logistiek medewerker' ),
-		array( 'designer', 'ontwerper', 'vormgever', 'grafisch ontwerper' ),
 	);
 	return (array) apply_filters( 'flipwork_zoek_synoniemen', $groepen );
 }
 
-/** Woorden die verwant zijn aan dit zoekwoord (zonder het woord zelf). */
+/**
+ * Hoort dit zoekwoord bij deze term? Alleen als het de term zelf is, of een meervoud of andere vorm ervan
+ * ("tuinmannen", "koks", "leraren"). Een langer woord dat de term toevallig bevat, telt niet:
+ * "projectontwikkelaar" is geen "ontwikkelaar" en "websitespecialist" geen "website".
+ */
+function flipwork_is_vorm_van( $woord, $term ) {
+	if ( $woord === $term ) {
+		return true;
+	}
+	foreach ( array( 's', "'s", 'en', 'n', 'e' ) as $v ) {
+		if ( $woord === $term . $v ) {
+			return true;
+		}
+	}
+	// tuinman > tuinmannen of tuinlieden.
+	if ( 'man' === mb_substr( $term, -3 ) && in_array( $woord, array( $term . 'nen', mb_substr( $term, 0, -3 ) . 'lieden' ), true ) ) {
+		return true;
+	}
+	// leraar > leraren: de dubbele klinker wordt enkel.
+	if ( preg_match( '/^(.*)([aeou])\2([^aeiou])$/u', $term, $m ) && $woord === $m[1] . $m[2] . $m[3] . 'en' ) {
+		return true;
+	}
+	return false;
+}
+
+/** Staat deze term als los woord (of in meervoud) in de tekst? "kok" vindt "kok" en "koks", maar niet "kokosnoot". */
+function flipwork_bevat_term( $hooi, $term ) {
+	$patroon = '/(?<![\p{L}\p{N}])' . preg_quote( $term, '/' ) . "(?:s|'s|en|n|e)?(?![\p{L}\p{N}])/u";
+	return 1 === preg_match( $patroon, $hooi );
+}
+
+/** Andere namen voor hetzelfde vak als dit zoekwoord (zonder het woord zelf). */
 function flipwork_verwante_woorden( $woord ) {
 	$woord = mb_strtolower( trim( (string) $woord ) );
 	if ( mb_strlen( $woord ) < 3 ) {
@@ -274,12 +342,11 @@ function flipwork_verwante_woorden( $woord ) {
 	$uit = array();
 	foreach ( flipwork_zoek_synoniemen() as $groep ) {
 		foreach ( $groep as $lid ) {
-			$lid = (string) $lid;
-			// Het zoekwoord hoort bij de groep als het een lid is, of een lid bevat ("webdesigners").
-			if ( $lid === $woord || ( mb_strlen( $lid ) >= 5 && false !== mb_strpos( $woord, $lid ) ) ) {
+			if ( flipwork_is_vorm_van( $woord, mb_strtolower( (string) $lid ) ) ) {
 				foreach ( $groep as $ander ) {
-					if ( $ander !== $woord && mb_strlen( (string) $ander ) >= 3 ) {
-						$uit[] = (string) $ander;
+					$ander = mb_strtolower( (string) $ander );
+					if ( $ander !== $woord && mb_strlen( $ander ) >= 3 ) {
+						$uit[] = $ander;
 					}
 				}
 				break;

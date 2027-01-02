@@ -268,3 +268,31 @@ function flipwork_installeer_werkwijze_42() {
 		return;
 	}
 }
+
+/**
+ * 4.10.2: de oude voorbeeldzin over verwante functies ("zoek je een webdesigner, dan vind je ook een websitespecialist")
+ * klopte niet meer. Pagina's waarop die zin nog letterlijk staat, krijgen de nieuwe zin. Eén keer; een eigen tekst blijft staan.
+ */
+function flipwork_installeer_tekst_4102() {
+	if ( get_option( 'flipwork_tekst_4102' ) ) {
+		return;
+	}
+	update_option( 'flipwork_tekst_4102', 1, false );
+	$oud   = 'Verwante functies tellen mee: zoek je een webdesigner, dan vind je ook een websitespecialist.';
+	$nieuw = 'Andere namen voor hetzelfde vak tellen mee: zoek je een hovenier, dan vind je ook een tuinman.';
+	$ids   = get_posts(
+		array(
+			'post_type'   => array( 'page', 'wp_block', 'wp_template', 'wp_template_part' ),
+			'post_status' => 'any',
+			'numberposts' => -1,
+			'fields'      => 'ids',
+			's'           => 'websitespecialist',
+		)
+	);
+	foreach ( $ids as $id ) {
+		$inhoud = (string) get_post_field( 'post_content', $id );
+		if ( false !== strpos( $inhoud, $oud ) ) {
+			wp_update_post( array( 'ID' => (int) $id, 'post_content' => wp_slash( str_replace( $oud, $nieuw, $inhoud ) ) ) );
+		}
+	}
+}
