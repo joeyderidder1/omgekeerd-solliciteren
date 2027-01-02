@@ -354,6 +354,14 @@ Er is een nieuwe pagina **Voor bedrijven** (`/voor-bedrijven/`): alles wat een w
 - De oude pagina Prijzen (`/prijzen/`) stuurt door naar de prijzen op Voor bedrijven, zodat oude links blijven werken. Zet je Voor bedrijven offline, dan toont Prijzen weer zichzelf.
 - Dit gebeurt één keer, bij de update. De oude homepage blijft als revisie bewaard.
 
+### Prijzen voor werkgevers duidelijker (4.15.0)
+
+Alleen tekst, het prijsmodel blijft hetzelfde. Bij de update past de plugin één keer de oude standaardteksten aan in Flipwork-blokken; eigen teksten blijven staan en oude versies blijven als revisie bewaard.
+
+- **Prijzenblok**: bij Per contact staat nu "ook als je daarna niemand aanneemt" en "neem je de kandidaat aan, dan komt er niets bij". Bij Per aanname staat "pas als je de kandidaat aanneemt". De tekst erboven zegt dat je per aanbod nooit allebei betaalt, dat het tarief in het aanbodformulier staat en dat bedragen exclusief btw zijn. Het kader onder de liniaal zegt hetzelfde.
+- **Voor bedrijven, vragen**: *Wanneer betaal ik?* wordt drie vragen: wanneer je betaalt (per contact direct na het ja, per aanname pas bij de aanname, binnen 14 dagen na de factuurdatum), een rekenvoorbeeld (€4.000 per maand: €4.800 per aanname, of 3 × €195 = €585 per contact) en *Kan ik na een ja nog van tarief wisselen?* (nee, en een betaald contact wordt niet verrekend). De bedragen komen uit *Instellingen > Flipwork > Kosten*.
+- **Aanbodformulier en Kandidaat aangenomen melden**: het kostenkader noemt het tarief bij naam, zegt dat het voor dit aanbod blijft gelden en dat bedragen exclusief btw zijn.
+
 ### Privacy, voorwaarden en testpunten (4.14.0)
 
 Bij de update past de plugin één keer je pagina's en menu's aan. Oude versies blijven als revisie bewaard. In Flipwork-blokken worden alleen letterlijke oude standaardteksten vervangen; eigen teksten blijven staan.

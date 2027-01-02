@@ -103,13 +103,13 @@ function flipwork_kosten_tekst( $moment = 'aanbod' ) {
 			'gemeld'  => 'Gemeld. Tijdens de testfase betaal je hier niets voor.',
 		),
 		'contact' => array(
-			'aanbod'  => 'Je betaalt ' . $euro . ' als de kandidaat ja zegt. Zegt de kandidaat nee of reageert die niet, dan betaal je niets. ' . $betalen,
-			'aanname' => 'Je betaalde dit contact al (' . $euro . ' na de ja). Voor de aanname komt er niets bij.',
+			'aanbod'  => 'Per contact: je betaalt ' . $euro . ' als de kandidaat ja zegt, ook als je daarna niemand aanneemt. Neem je de kandidaat aan, dan komt er niets bij. Zegt de kandidaat nee of reageert die niet, dan betaal je niets. Dit tarief blijft gelden voor dit aanbod. Bedragen exclusief btw. ' . $betalen,
+			'aanname' => 'Je betaalde voor dit contact al ' . $euro . ' na de ja. Voor de aanname komt er niets bij.',
 			'gemeld'  => 'Gemeld. Voor de aanname komt er niets bij.',
 		),
 		'aanname' => array(
-			'aanbod'  => 'Je betaalt ' . $pct . ' van het jaarsalaris als je de kandidaat aanneemt. Zegt de kandidaat nee, of neem je niemand aan, dan betaal je niets. ' . $betalen,
-			'aanname' => 'Voor deze aanname betaal je ' . $pct . ' van het jaarsalaris. ' . $betalen,
+			'aanbod'  => 'Per aanname: je betaalt ' . $pct . ' van het bruto jaarsalaris als je de kandidaat aanneemt, ook als dat maanden na het ja is. Zegt de kandidaat nee, of neem je niemand aan, dan betaal je niets. Dit tarief blijft gelden voor dit aanbod. Bedragen exclusief btw. ' . $betalen,
+			'aanname' => 'Voor deze aanname betaal je ' . $pct . ' van het bruto jaarsalaris (twaalf keer het bruto maandsalaris), exclusief btw. ' . $betalen,
 			'gemeld'  => 'Gemeld. ' . $betalen,
 		),
 	);

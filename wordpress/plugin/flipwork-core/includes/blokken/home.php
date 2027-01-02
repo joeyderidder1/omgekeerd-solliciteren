@@ -747,7 +747,7 @@ flipwork_blok(
 		'anker'        => 'prijzen',
 		'velden'       => array(
 			'kop'   => array( 'type' => 'text', 'label' => 'Kop', 'standaard' => '10% bij aanname, *of €195 per kandidaat die ja zegt*' ),
-			'lead'  => array( 'type' => 'textarea', 'label' => 'Tekst', 'standaard' => 'Zoeken en aanbiedingen sturen kost niets. Je betaalt bij een aanname, of per kandidaat die ja zegt. Voor werkzoekenden is Flipwork altijd gratis.' ),
+			'lead'  => array( 'type' => 'textarea', 'label' => 'Tekst', 'standaard' => 'Zoeken en aanbiedingen sturen kost niets. Voor een aanbod betaal je per aanname of per contact, nooit allebei. Welk tarief geldt, staat in het aanbodformulier voordat je verstuurt. Bedragen zijn exclusief btw. Voor werkzoekenden is Flipwork altijd gratis.' ),
 			'items' => array(
 				'type'      => 'lijst',
 				'label'     => 'Prijzen',
@@ -759,8 +759,8 @@ flipwork_blok(
 					'ref'    => array( 'type' => 'toggle', 'label' => 'Ter vergelijking (grijs, open cijfer)' ),
 				),
 				'standaard' => array(
-					array( 'naam' => 'Per aanname', 'sub' => 'Je neemt iemand aan', 'bedrag' => '10%', 'tekst' => 'van het jaarsalaris. Geen kosten vooraf, geen bijkomende kosten.', 'ref' => false ),
-					array( 'naam' => 'Per contact', 'sub' => 'De kandidaat zegt ja', 'bedrag' => '€195', 'tekst' => 'per kandidaat die ja zegt. Je betaalt niets bij nee, zonder aannamecontract.', 'ref' => false ),
+					array( 'naam' => 'Per aanname', 'sub' => 'Je neemt iemand aan', 'bedrag' => '10%', 'tekst' => 'van het bruto jaarsalaris, pas als je de kandidaat aanneemt. Neem je niemand aan, dan betaal je niets.', 'ref' => false ),
+					array( 'naam' => 'Per contact', 'sub' => 'De kandidaat zegt ja', 'bedrag' => '€195', 'tekst' => 'per kandidaat die ja zegt, ook als je daarna niemand aanneemt. Neem je de kandidaat aan, dan komt er niets bij.', 'ref' => false ),
 					array( 'naam' => 'Bureau', 'sub' => 'Ter vergelijking', 'bedrag' => '20–25%', 'tekst' => 'van het jaarsalaris, betaling meestal bij start, weinig inzicht in de kandidaat.', 'ref' => true ),
 				),
 			),
@@ -807,7 +807,7 @@ flipwork_blok(
 					array( 'vraag' => 'Kan mijn huidige werkgever mijn profiel zien?', 'antwoord' => 'Niet als je het bedrijf op je blokkeerlijst zet. Dan ziet het je profiel niet als het is ingelogd en kan het je geen aanbod sturen. Zet je je profiel zelf openbaar, dan kan iedereen het zonder account zien, ook je werkgever, maar nooit met je naam.' ),
 					array( 'vraag' => 'Wanneer ziet een bedrijf mijn naam?', 'antwoord' => 'Pas als jij een aanbod van dat bedrijf accepteert. Je voornaam is verplicht bij het aanmelden, maar die zien bedrijven pas na jouw ja. Andere bedrijven blijven alleen je anonieme profiel zien.' ),
 					array( 'vraag' => 'Wat kost het voor mij als werkzoekende?', 'antwoord' => 'Niets. Profiel, cv, projecten en aanbiedingen zijn gratis.' ),
-					array( 'vraag' => 'Wat als een kandidaat nee zegt?', 'antwoord' => 'Dan krijgt het bedrijf een nette afwijzing en blijft de kandidaat anoniem. Met Per contact betaal je dan niets.' ),
+					array( 'vraag' => 'Wat als een kandidaat nee zegt?', 'antwoord' => 'Dan krijgt het bedrijf een nette afwijzing en blijft de kandidaat anoniem. Het bedrijf betaalt dan niets.' ),
 					array( 'vraag' => 'Waarom kan ik niet filteren op leeftijd of geslacht?', 'antwoord' => 'We vragen er niet naar. Je kiest op ervaring, vaardigheden en vakmanschap.' ),
 				),
 			),

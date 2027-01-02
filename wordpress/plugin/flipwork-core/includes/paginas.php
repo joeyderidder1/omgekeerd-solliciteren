@@ -839,6 +839,31 @@ function flipwork_pagina_inhoud( $key ) {
 }
 
 /**
+ * De vragen over kosten op Voor bedrijven (4.15): wanneer je betaalt, een rekenvoorbeeld en wat er niet kan.
+ * Met de bedragen uit Instellingen > Flipwork > Kosten op het moment dat de pagina wordt gemaakt.
+ */
+function flipwork_bedrijven_vragen_kosten() {
+	$euro = flipwork_euro( flipwork_tarief_contact() );
+	$pct  = flipwork_procent( flipwork_tarief_aanname() );
+	$f    = flipwork_tarief_aanname() / 100;
+	$drie = flipwork_euro( 3 * flipwork_tarief_contact() );
+	return array(
+		array(
+			'vraag'    => 'Wanneer betaal ik?',
+			'antwoord' => "**Per contact:** zodra de kandidaat ja zegt, krijg je een factuur van $euro. Dat bedrag blijft staan, ook als de aanname maanden later komt of niet doorgaat. Neem je de kandidaat aan, dan komt er niets bij.\n\n**Per aanname:** je krijgt pas een factuur als je de kandidaat aanneemt, ook als dat maanden na het ja is. Je betaalt $pct van het bruto jaarsalaris. Neem je niemand aan, dan betaal je niets.\n\nJe betaalt nooit allebei. Welk tarief geldt, staat in het aanbodformulier voordat je verstuurt. Je betaalt binnen 14 dagen na de factuurdatum en alle bedragen zijn exclusief btw. Tijdens de testfase betaal je niets.",
+		),
+		array(
+			'vraag'    => 'Wat kost het in de praktijk?',
+			'antwoord' => 'Stel: je biedt ' . flipwork_euro( 4000 ) . ' bruto per maand. Het jaarsalaris is dan ' . flipwork_euro( 48000 ) . ", twaalf keer het maandsalaris, zonder vakantiegeld en bonussen.\n\n**Per aanname:** neem je de kandidaat aan, dan betaal je " . flipwork_euro( round( 48000 * $f ) ) . ". Zegt die nee, of neem je niemand aan, dan betaal je niets.\n\n**Per contact:** zeggen drie kandidaten ja en neem je er één aan, dan betaal je 3 × $euro = $drie. Neem je niemand aan, dan betaal je ook $drie.",
+		),
+		array(
+			'vraag'    => 'Kan ik na een ja nog van tarief wisselen?',
+			'antwoord' => "Nee. Het tarief dat in het aanbodformulier stond toen je verstuurde, blijft gelden voor dat aanbod. Een betaald contact krijg je niet terug en we verrekenen het niet met een aanname.\n\nBij Per aanname telt een aanname binnen twaalf maanden na het ja als aanname via Flipwork, ook als je die niet meldt. Meld je een aanname, dan zie je eerst de kosten en bevestig je met een vinkje.",
+		),
+	);
+}
+
+/**
  * De pagina Voor bedrijven (4.13): alles wat een werkgever moet weten op één pagina, met de prijzen.
  * Gemaakt van bestaande blokken, zodat je elke tekst in de editor aanpast.
  */
@@ -895,14 +920,18 @@ function flipwork_bedrijven_inhoud() {
 			$b( 'flipwork/prijzen' ),
 			$b( 'flipwork/vragen', array(
 				'kop'   => 'Vragen van *werkgevers*',
-				'items' => array(
+				'items' => array_merge(
+					array(
 					array( 'vraag' => 'Wat kost zoeken?', 'antwoord' => 'Niets. Een account, zoeken, profielen bekijken en een aanbod sturen zijn gratis. Je betaalt pas bij resultaat.' ),
-					array( 'vraag' => 'Wanneer betaal ik?', 'antwoord' => "Bij Per contact betaal je €195 zodra een kandidaat ja zegt op je aanbod. Bij Per aanname betaal je 10% van het jaarsalaris als je de kandidaat aanneemt.\n\nWelk tarief geldt, staat in het aanbodformulier voordat je verstuurt. Meld je een aanname, dan zie je eerst de kosten en bevestig je met een vinkje." ),
+				),
+				flipwork_bedrijven_vragen_kosten(),
+				array(
 					array( 'vraag' => 'Wat als een kandidaat nee zegt?', 'antwoord' => 'Dan krijg je een nette afwijzing, blijft de kandidaat anoniem en betaal je niets.' ),
 					array( 'vraag' => 'Kan een kandidaat onderhandelen?', 'antwoord' => 'Ja. Met "Ja, maar" noemt de kandidaat een voorwaarde, zoals meer salaris of een dag thuiswerken. Jij past het aanbod aan of laat het zo.' ),
 					array( 'vraag' => 'Waarom moet ik een KvK-nummer invullen?', 'antwoord' => 'Zo weten kandidaten dat er achter elk aanbod een echt bedrijf zit. We kijken het nummer na voordat je kunt zoeken.' ),
 					array( 'vraag' => 'Waarom kan ik niet filteren op leeftijd of geslacht?', 'antwoord' => 'We vragen er niet naar. Je kiest op ervaring, vaardigheden en vakmanschap.' ),
 					array( 'vraag' => 'Waarom vind ik een medewerker van ons niet?', 'antwoord' => 'Kandidaten kunnen bedrijven blokkeren, meestal hun huidige werkgever. Een geblokkeerd bedrijf ziet hun profiel niet in de zoekresultaten.' ),
+					)
 				),
 			) ),
 			$b( 'flipwork/slot', array(

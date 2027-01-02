@@ -657,3 +657,72 @@ add_action(
 		exit;
 	}
 );
+
+/**
+ * 4.15.0: de prijzen voor werkgevers duidelijker. Eén keer per site, op pagina's, herbruikbare blokken en sjablonen.
+ * Alleen letterlijke oude standaardteksten in Flipwork-blokken worden vervangen; een eigen tekst blijft staan:
+ * - bij Per contact staat dat je ook betaalt als je niemand aanneemt, en dat er bij een aanname niets bijkomt;
+ * - bij Per aanname staat dat je pas betaalt als je iemand aanneemt;
+ * - je betaalt per aanbod nooit allebei, en bedragen zijn exclusief btw;
+ * - de vraag "Wanneer betaal ik?" op Voor bedrijven wordt drie vragen: wanneer je betaalt, een rekenvoorbeeld
+ *   en of je na een ja nog kunt wisselen.
+ */
+function flipwork_tekst_vervangingen_415() {
+	return array(
+		'Zoeken en aanbiedingen sturen kost niets. Je betaalt bij een aanname, of per kandidaat die ja zegt. Voor werkzoekenden is Flipwork altijd gratis.' => 'Zoeken en aanbiedingen sturen kost niets. Voor een aanbod betaal je per aanname of per contact, nooit allebei. Welk tarief geldt, staat in het aanbodformulier voordat je verstuurt. Bedragen zijn exclusief btw. Voor werkzoekenden is Flipwork altijd gratis.',
+		'van het jaarsalaris. Geen kosten vooraf, geen bijkomende kosten.' => 'van het bruto jaarsalaris, pas als je de kandidaat aanneemt. Neem je niemand aan, dan betaal je niets.',
+		'per kandidaat die ja zegt. Je betaalt niets bij nee, zonder aannamecontract.' => 'per kandidaat die ja zegt, ook als je daarna niemand aanneemt. Neem je de kandidaat aan, dan komt er niets bij.',
+		'Dan krijgt het bedrijf een nette afwijzing en blijft de kandidaat anoniem. Met Per contact betaal je dan niets.' => 'Dan krijgt het bedrijf een nette afwijzing en blijft de kandidaat anoniem. Het bedrijf betaalt dan niets.',
+		'**Liever per contact?** Je betaalt €{contact} per kandidaat die ja zegt. Zegt iemand nee, dan betaal je niets.' => '**Of per contact:** €{contact} per kandidaat die ja zegt, ook als je daarna niemand aanneemt. Neem je de kandidaat aan, dan komt er niets bij. Zegt iemand nee, dan betaal je niets.',
+	);
+}
+
+/** De oude vraag "Wanneer betaal ik?" van Voor bedrijven (4.13), letterlijk. */
+function flipwork_oude_vraag_betalen_413() {
+	return "Bij Per contact betaal je €195 zodra een kandidaat ja zegt op je aanbod. Bij Per aanname betaal je 10% van het jaarsalaris als je de kandidaat aanneemt.\n\nWelk tarief geldt, staat in het aanbodformulier voordat je verstuurt. Meld je een aanname, dan zie je eerst de kosten en bevestig je met een vinkje.";
+}
+
+/** Zet in vragenblokken de oude vraag over betalen om naar de drie nieuwe vragen. */
+function flipwork_blokken_vragen_415( $blokken ) {
+	foreach ( $blokken as $i => $blok ) {
+		if ( 'flipwork/vragen' === ( $blok['blockName'] ?? '' ) && ! empty( $blok['attrs']['items'] ) && is_array( $blok['attrs']['items'] ) ) {
+			$nieuw = array();
+			foreach ( $blok['attrs']['items'] as $v ) {
+				$oud = is_array( $v ) && 'Wanneer betaal ik?' === ( $v['vraag'] ?? '' ) && flipwork_oude_vraag_betalen_413() === ( $v['antwoord'] ?? '' );
+				$nieuw = array_merge( $nieuw, $oud ? flipwork_bedrijven_vragen_kosten() : array( $v ) );
+			}
+			$blokken[ $i ]['attrs']['items'] = $nieuw;
+		}
+		if ( ! empty( $blok['innerBlocks'] ) ) {
+			$blokken[ $i ]['innerBlocks'] = flipwork_blokken_vragen_415( $blok['innerBlocks'] );
+		}
+	}
+	return $blokken;
+}
+
+function flipwork_installeer_tekst_415() {
+	if ( get_option( 'flipwork_tekst_415' ) ) {
+		return;
+	}
+	update_option( 'flipwork_tekst_415', 1, false );
+	$map = flipwork_tekst_vervangingen_415();
+	$ids = get_posts(
+		array(
+			'post_type'   => array( 'page', 'wp_block', 'wp_template', 'wp_template_part' ),
+			'post_status' => 'any',
+			'numberposts' => -1,
+			'fields'      => 'ids',
+		)
+	);
+	foreach ( $ids as $id ) {
+		$inhoud = (string) get_post_field( 'post_content', $id );
+		if ( false === strpos( $inhoud, '<!-- wp:flipwork/' ) ) {
+			continue;
+		}
+		$oud   = parse_blocks( $inhoud );
+		$nieuw = flipwork_blokken_vragen_415( flipwork_blokken_vervang( $oud, $map ) );
+		if ( $nieuw !== $oud ) {
+			wp_update_post( array( 'ID' => (int) $id, 'post_content' => wp_slash( serialize_blocks( $nieuw ) ) ) );
+		}
+	}
+}

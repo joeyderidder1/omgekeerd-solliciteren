@@ -314,7 +314,7 @@ flipwork_blok(
 					array( 'naam' => 'Recruitmentbureau', 'van' => 20, 'tot' => 25, 'tekst' => 'Ter vergelijking. Meestal te betalen bij de start, met weinig inzicht in de kandidaat.', 'eigen' => false ),
 				),
 			),
-			'contact' => array( 'type' => 'textarea', 'label' => 'Kader onder de liniaal (leeg = geen)', 'standaard' => '**Liever per contact?** Je betaalt €{contact} per kandidaat die ja zegt. Zegt iemand nee, dan betaal je niets.', 'help' => '{contact} wordt het bedrag per contact uit de instellingen van Flipwork.' ),
+			'contact' => array( 'type' => 'textarea', 'label' => 'Kader onder de liniaal (leeg = geen)', 'standaard' => '**Of per contact:** €{contact} per kandidaat die ja zegt, ook als je daarna niemand aanneemt. Neem je de kandidaat aan, dan komt er niets bij. Zegt iemand nee, dan betaal je niets.', 'help' => '{contact} wordt het bedrag per contact uit de instellingen van Flipwork.' ),
 		),
 		'render'       => function ( $a ) {
 			$id  = flipwork_uid( 'h-lini' );
