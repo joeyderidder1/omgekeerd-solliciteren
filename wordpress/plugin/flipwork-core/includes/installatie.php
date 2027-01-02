@@ -45,7 +45,8 @@ function flipwork_create_pages() {
 /** De blokken van de homepage, in de volgorde van het ontwerp. */
 function flipwork_home_inhoud() {
 	// Alle blokken, compact opgemaakt (4.2). Uitgelichte profielen staat op de plek van Voorbeeldprofielen.
-	$blokken = array( 'welkom', 'hero', 'grote-foto', 'band', 'kandidaten-boog', 'uitgelicht', 'foto:kandidaat', 'zo-werkt-het', 'tijdlijn', 'snel-zoeken', 'foto:werkgever', 'cijfers', 'verschil', 'quotes', 'privacy', 'prijzen', 'vragen', 'slot' );
+	// Quotes staat er sinds 4.12 niet meer standaard in: tijdens de testfase zijn er nog geen echte ervaringen.
+	$blokken = array( 'welkom', 'hero', 'grote-foto', 'band', 'kandidaten-boog', 'uitgelicht', 'foto:kandidaat', 'zo-werkt-het', 'tijdlijn', 'snel-zoeken', 'foto:werkgever', 'cijfers', 'verschil', 'privacy', 'prijzen', 'vragen', 'slot' );
 	$fotos   = flipwork_home_fotoblokken();
 	$out     = array();
 	foreach ( $blokken as $b ) {
@@ -64,8 +65,8 @@ function flipwork_home_fotoblokken() {
 		'kandidaat' => array(
 			'foto'      => flipwork_img( 'kandidaat-telefoon.webp', 'Een jonge man in een geruit overhemd kijkt lachend naar zijn telefoon' ),
 			'label'     => 'Voor werkzoekenden',
-			'kop'       => 'Het aanbod komt *naar jou toe.*',
-			'tekst'     => "Je maakt één keer een anoniem profiel. Daarna sturen bedrijven je een aanbod met functie en salaris, gewoon op je telefoon. Jij zegt ja, nee of ja-maar.\n\nGeen brieven en geen eindeloze vacaturelijsten. Je huidige werkgever kijkt niet mee.",
+			'kop'       => 'Geen brieven, *geen vacaturelijsten*',
+			'tekst'     => "Je maakt één keer een anoniem profiel en reageert op wat binnenkomt: ja, nee of ja-maar. Een aanbod staat op je telefoon, met functie en salaris.\n\nBlokkeer je huidige werkgever, dan ziet die je profiel niet.",
 			'knop'      => 'Maak je profiel',
 			'knop_link' => 'pagina:registreren',
 		),
@@ -293,6 +294,85 @@ function flipwork_installeer_tekst_4102() {
 		$inhoud = (string) get_post_field( 'post_content', $id );
 		if ( false !== strpos( $inhoud, $oud ) ) {
 			wp_update_post( array( 'ID' => (int) $id, 'post_content' => wp_slash( str_replace( $oud, $nieuw, $inhoud ) ) ) );
+		}
+	}
+}
+
+/**
+ * 4.12.0: testfeedback op de teksten. Eén keer per site, op pagina's, herbruikbare blokken en sjablonen:
+ * - kapotte regeleinden in blokinstellingen ("ja-maar.nnGeen brieven") worden weer een lege regel;
+ * - de privacybelofte zegt wat echt klopt: je werkgever ziet je profiel niet als je die blokkeert;
+ * - de oude standaardkoppen en -zinnen uit de testfeedback krijgen de nieuwe tekst.
+ * Alleen letterlijke oude standaardteksten worden vervangen; een eigen tekst blijft staan.
+ */
+function flipwork_tekst_vervangingen_4120() {
+	return array(
+		'Het aanbod komt *naar jou toe.*'                          => 'Geen brieven, *geen vacaturelijsten*',
+		"Je maakt één keer een anoniem profiel. Daarna sturen bedrijven je een aanbod met functie en salaris, gewoon op je telefoon. Jij zegt ja, nee of ja-maar.\n\nGeen brieven en geen eindeloze vacaturelijsten. Je huidige werkgever kijkt niet mee." => "Je maakt één keer een anoniem profiel en reageert op wat binnenkomt: ja, nee of ja-maar. Een aanbod staat op je telefoon, met functie en salaris.\n\nBlokkeer je huidige werkgever, dan ziet die je profiel niet.",
+		'Je huidige werkgever kijkt niet mee.'                     => 'Blokkeer je huidige werkgever, dan ziet die je profiel niet.',
+		'Je werkgever kijkt niet mee'                              => 'Blokkeer je werkgever, dan ziet die je profiel niet',
+		'Blokkeer bedrijven die je profiel nooit mogen zien.'      => 'Zet je huidige werkgever, of elk ander bedrijf, op je blokkeerlijst. Je profiel komt dan nooit in hun zoekresultaten.',
+		'Zo blijft je huidige werkgever buiten beeld en blijft het gesprek professioneel.' => 'Blokkeer je huidige werkgever, dan ziet die je profiel niet.',
+		'Geen swipen en geen matches. Een serieus platform voor mensen die hun vak serieus nemen.' => 'Geen swipen en geen likes. Een bedrijf stuurt een echt aanbod, met functie en salaris.',
+		'Betaal pas *bij resultaat.*'                              => '10% bij aanname, *of €195 per kandidaat die ja zegt*',
+		'Anders dan een *vacaturesite.*'                           => 'Zonder salaris kan een bedrijf *geen aanbod sturen*',
+	);
+}
+
+/** Past de vervangingen toe op één tekstwaarde. */
+function flipwork_tekst_herstel_4120( $tekst ) {
+	// Eerst de regeleinden: "zin.nnVolgende" was "zin.\n\nVolgende" voordat de backslashes wegvielen.
+	$tekst = preg_replace( '/([.!?…])nn(?=\p{Lu})/u', "$1\n\n", $tekst );
+	return strtr( $tekst, flipwork_tekst_vervangingen_4120() );
+}
+
+/** Loopt door alle instellingen van een blok (ook lijsten) en herstelt elke tekst. */
+function flipwork_blok_attrs_herstel_4120( $waarde ) {
+	if ( is_string( $waarde ) ) {
+		return flipwork_tekst_herstel_4120( $waarde );
+	}
+	if ( is_array( $waarde ) ) {
+		foreach ( $waarde as $k => $v ) {
+			$waarde[ $k ] = flipwork_blok_attrs_herstel_4120( $v );
+		}
+	}
+	return $waarde;
+}
+
+function flipwork_blokken_herstel_4120( $blokken ) {
+	foreach ( $blokken as $i => $blok ) {
+		if ( ! empty( $blok['blockName'] ) && 0 === strpos( $blok['blockName'], 'flipwork/' ) && ! empty( $blok['attrs'] ) ) {
+			$blokken[ $i ]['attrs'] = flipwork_blok_attrs_herstel_4120( $blok['attrs'] );
+		}
+		if ( ! empty( $blok['innerBlocks'] ) ) {
+			$blokken[ $i ]['innerBlocks'] = flipwork_blokken_herstel_4120( $blok['innerBlocks'] );
+		}
+	}
+	return $blokken;
+}
+
+function flipwork_installeer_tekst_4120() {
+	if ( get_option( 'flipwork_tekst_4120' ) ) {
+		return;
+	}
+	update_option( 'flipwork_tekst_4120', 1, false );
+	$ids = get_posts(
+		array(
+			'post_type'   => array( 'page', 'wp_block', 'wp_template', 'wp_template_part' ),
+			'post_status' => 'any',
+			'numberposts' => -1,
+			'fields'      => 'ids',
+		)
+	);
+	foreach ( $ids as $id ) {
+		$inhoud = (string) get_post_field( 'post_content', $id );
+		if ( false === strpos( $inhoud, '<!-- wp:flipwork/' ) ) {
+			continue;
+		}
+		$oud    = parse_blocks( $inhoud );
+		$nieuw  = flipwork_blokken_herstel_4120( $oud );
+		if ( $nieuw !== $oud ) {
+			wp_update_post( array( 'ID' => (int) $id, 'post_content' => wp_slash( serialize_blocks( $nieuw ) ) ) );
 		}
 	}
 }

@@ -219,6 +219,10 @@ function flipwork_render_voet( $a ) {
 	$h = '<footer class="site-footer site-footer--v2"><div class="wrap footer-stapel">';
 
 	$cta = 'iedereen' === $a['cta_wie'] || ( 'bezoeker' === $a['cta_wie'] && 'bezoeker' === flipwork_rol() );
+	// Staat er al een slotblok met een grote oproep op de pagina (zoals op de homepage), dan geen tweede oproep eronder.
+	if ( $cta && is_singular() && has_block( 'flipwork/slot', get_queried_object_id() ) ) {
+		$cta = false;
+	}
 	if ( $cta && '' !== trim( (string) $a['cta_kop'] ) ) {
 		$h .= '<div class="footer-cta"><span class="footer-gloed" aria-hidden="true"></span><div class="footer-cta-tekst"><p class="footer-cta-kop">' . esc_html( $a['cta_kop'] ) . '</p>';
 		if ( $a['cta_tekst'] ) {

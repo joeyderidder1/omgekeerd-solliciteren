@@ -234,7 +234,8 @@
         var el = en.target, doel = +el.getAttribute('data-tel'), eind = el.textContent, t0 = performance.now();
         var voor = (eind.match(/^[^\d]*/) || [''])[0], na = (eind.match(/[^\d.,]*$/) || [''])[0];
         (function stapje(t) {
-          var p = Math.min(1, (t - t0) / 1400), e = 1 - Math.pow(1 - p, 3);
+          // De eerste beeldtijd kan vóór t0 liggen; dan zou de teller negatief beginnen.
+          var p = Math.max(0, Math.min(1, (t - t0) / 1400)), e = 1 - Math.pow(1 - p, 3);
           el.textContent = p < 1 ? voor + fmt(Math.round(doel * e)) + na : eind;
           if (p < 1) requestAnimationFrame(stapje);
         })(t0);

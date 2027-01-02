@@ -153,6 +153,11 @@ function flipwork_testfase_standaard() {
 function flipwork_testfase_tekst() {
 	$t = trim( (string) get_option( 'flipwork_testfase_tekst', '' ) );
 	$t = '' !== $t ? $t : flipwork_testfase_standaard();
+	// Echte aantallen, ook als ze klein zijn (testfeedback 4.12): geen verzonnen getallen.
+	$n = function_exists( 'flipwork_zichtbare_ids' ) ? count( flipwork_zichtbare_ids() ) : 0;
+	if ( $n > 0 ) {
+		$t .= ' ' . sprintf( 1 === $n ? 'Er staat nu %d profiel online.' : 'Er staan nu %d profielen online.', $n );
+	}
 	if ( 'gratis' === flipwork_tarief() ) {
 		$t .= ' Tijdens de test is Flipwork gratis, ook voor bedrijven.';
 	}

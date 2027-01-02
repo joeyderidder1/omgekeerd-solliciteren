@@ -296,7 +296,7 @@ flipwork_blok(
 		'achtergrond'  => 'zacht',
 		'anker'        => 'prijzen',
 		'velden'       => array(
-			'kop'     => array( 'type' => 'text', 'label' => 'Kop', 'standaard' => 'Betaal pas *bij resultaat.*' ),
+			'kop'     => array( 'type' => 'text', 'label' => 'Kop', 'standaard' => '10% bij aanname, *of €195 per kandidaat die ja zegt*' ),
 			'lead'    => array( 'type' => 'textarea', 'label' => 'Tekst', 'standaard' => 'Zoeken en aanbiedingen sturen kost niets. Voor werkzoekenden is Flipwork altijd gratis.' ),
 			'max'     => array( 'type' => 'number', 'label' => 'Liniaal loopt tot (procent)', 'standaard' => 25 ),
 			'balken'  => array(

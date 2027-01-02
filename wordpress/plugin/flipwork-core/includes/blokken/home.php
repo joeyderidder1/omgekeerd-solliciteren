@@ -474,7 +474,7 @@ flipwork_blok(
 					'voorbeeld' => 'Voorbeeldaantallen (zolang er nog weinig profielen zijn)',
 					'echt'      => 'Echte aantallen uit de database',
 				),
-				'standaard' => 'voorbeeld',
+				'standaard' => 'echt',
 				'help'      => 'Echte aantallen gebruiken de specialismen en provincies van de profielen die online staan.',
 			),
 			'resultaat' => array( 'type' => 'text', 'label' => 'Tekst bij het getal', 'standaard' => 'anonieme profielen passen bij je filter' ),
@@ -624,7 +624,7 @@ flipwork_blok(
 		'icoon'        => 'columns',
 		'stijl'        => 'flipwork-home',
 		'velden'       => array(
-			'kop'    => array( 'type' => 'text', 'label' => 'Kop', 'standaard' => 'Anders dan een *vacaturesite.*' ),
+			'kop'    => array( 'type' => 'text', 'label' => 'Kop', 'standaard' => 'Zonder salaris kan een bedrijf *geen aanbod sturen*' ),
 			'lead'   => array( 'type' => 'textarea', 'label' => 'Tekst', 'standaard' => 'Je kiest zelf wie jou ziet, en een aanbod komt nooit zonder salaris.' ),
 			'titel1' => array( 'type' => 'text', 'label' => 'Titel kaart 1', 'standaard' => 'Voor werkzoekenden', 'groep' => 'Kaart 1' ),
 			'punten1' => array(
@@ -633,7 +633,7 @@ flipwork_blok(
 				'groep'     => 'Kaart 1',
 				'velden'    => $flipwork_punt,
 				'standaard' => array(
-					array( 'titel' => 'Je werkgever kijkt niet mee', 'tekst' => 'Blokkeer bedrijven die je profiel nooit mogen zien.' ),
+					array( 'titel' => 'Blokkeer je werkgever, dan ziet die je profiel niet', 'tekst' => 'Zet je huidige werkgever, of elk ander bedrijf, op je blokkeerlijst. Je profiel komt dan nooit in hun zoekresultaten.' ),
 					array( 'titel' => 'Altijd met salaris', 'tekst' => 'Een aanbod zonder salarisrange kan niet worden verstuurd.' ),
 					array( 'titel' => 'Laat zien wat je kunt', 'tekst' => 'Je werk en ervaring zeggen meer dan een motivatiebrief.' ),
 					array( 'titel' => 'Alleen actuele profielen', 'tekst' => 'Niet bevestigd? Dan verdwijnt je profiel vanzelf uit de zoekresultaten.' ),
@@ -746,7 +746,7 @@ flipwork_blok(
 		'achtergrond'  => 'donker',
 		'anker'        => 'prijzen',
 		'velden'       => array(
-			'kop'   => array( 'type' => 'text', 'label' => 'Kop', 'standaard' => 'Betaal pas *bij resultaat.*' ),
+			'kop'   => array( 'type' => 'text', 'label' => 'Kop', 'standaard' => '10% bij aanname, *of €195 per kandidaat die ja zegt*' ),
 			'lead'  => array( 'type' => 'textarea', 'label' => 'Tekst', 'standaard' => 'Zoeken en aanbiedingen sturen kost niets. Je betaalt bij een aanname, of per kandidaat die ja zegt. Voor werkzoekenden is Flipwork altijd gratis.' ),
 			'items' => array(
 				'type'      => 'lijst',

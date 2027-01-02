@@ -344,7 +344,7 @@ flipwork_blok(
 			),
 			'label'        => array( 'type' => 'text', 'label' => 'Label boven de kop (optioneel)', 'standaard' => '' ),
 			'kop'          => array( 'type' => 'text', 'label' => 'Kop', 'standaard' => 'Waarom Flipwork bestaat', 'help' => 'Woorden tussen *sterretjes* worden grijs.' ),
-			'tekst'        => array( 'type' => 'textarea', 'label' => 'Tekst', 'standaard' => "Op een vacaturesite solliciteer je en hoop je op antwoord. Via een bureau weet je zelden wat er over je wordt gezegd. Bij Flipwork maak je een anoniem profiel en reageren bedrijven op jou, met functie en salaris.\n\nPas als jij ja zegt, delen we je naam, cv en contactgegevens. Zo blijft je huidige werkgever buiten beeld en blijft het gesprek professioneel.", 'help' => 'Een lege regel begint een nieuwe alinea.' ),
+			'tekst'        => array( 'type' => 'textarea', 'label' => 'Tekst', 'standaard' => "Op een vacaturesite solliciteer je en hoop je op antwoord. Via een bureau weet je zelden wat er over je wordt gezegd. Bij Flipwork maak je een anoniem profiel en reageren bedrijven op jou, met functie en salaris.\n\nPas als jij ja zegt, delen we je naam, cv en contactgegevens. Blokkeer je huidige werkgever, dan ziet die je profiel niet.", 'help' => 'Een lege regel begint een nieuwe alinea.' ),
 			'knop'         => array( 'type' => 'text', 'label' => 'Knop (optioneel)', 'standaard' => '', 'help' => 'Leeg laten voor geen knop.' ),
 			'knop_link'    => array( 'type' => 'link', 'label' => 'Link van de knop', 'standaard' => 'pagina:registreren' ),
 		),
@@ -398,7 +398,7 @@ flipwork_blok(
 				'standaard' => array(
 					array( 'titel' => 'Anoniem tot jouw ja', 'tekst' => 'Bedrijven zien wat je kunt. Je naam, werkgevers en projectnamen blijven verborgen tot jij ja zegt.' ),
 					array( 'titel' => 'Salaris altijd vooraf', 'tekst' => 'Een aanbod zonder salaris kan niet worden verstuurd. Geen onderhandeling in het donker.' ),
-					array( 'titel' => 'Professioneel, niet vrijblijvend', 'tekst' => 'Geen swipen en geen matches. Een serieus platform voor mensen die hun vak serieus nemen.' ),
+					array( 'titel' => 'Professioneel, niet vrijblijvend', 'tekst' => 'Geen swipen en geen likes. Een bedrijf stuurt een echt aanbod, met functie en salaris.' ),
 				),
 			),
 		),
