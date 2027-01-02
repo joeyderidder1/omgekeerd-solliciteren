@@ -382,4 +382,26 @@
       scrolBlokken();
     }
   }
+  /* 9. Calculator bij de prijzen: bruto maandsalaris in, kosten bij de ja en bij de aanname uit */
+  $$('[data-calc]').forEach(function (c) {
+    var ja = parseFloat(c.getAttribute('data-ja')) || 0, pct = parseFloat(c.getAttribute('data-pct')) || 0;
+    var veld = $('[data-calc-maand]', c);
+    if (!veld) return;
+    function geld(x) {
+      var r = Math.round(x * 100) / 100, heel = Math.floor(r) === r;
+      return '\u20ac' + r.toLocaleString('nl-NL', { minimumFractionDigits: heel ? 0 : 2, maximumFractionDigits: heel ? 0 : 2 });
+    }
+    function zet(sel, t) { var el = $(sel, c); if (el) el.textContent = t; }
+    function reken() {
+      var maand = parseFloat(String(veld.value).replace(/[^0-9,]/g, '').replace(',', '.')) || 0;
+      var jaar = 12 * maand, totaal = jaar * pct / 100, rest = Math.max(0, totaal - ja);
+      zet('[data-calc-ja]', geld(ja));
+      zet('[data-calc-aanname]', geld(rest));
+      zet('[data-calc-uitleg]', String(pct).replace('.', ',') + '% van ' + geld(jaar) + ', min ' + geld(ja));
+      zet('[data-calc-totaal]', geld(Math.max(ja, totaal)));
+      zet('[data-calc-bureau]', geld(jaar * 0.2) + '\u2013' + geld(jaar * 0.25).slice(1));
+    }
+    veld.addEventListener('input', reken);
+    reken();
+  });
 })();

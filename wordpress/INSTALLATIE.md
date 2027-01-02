@@ -354,6 +354,20 @@ Er is een nieuwe pagina **Voor bedrijven** (`/voor-bedrijven/`): alles wat een w
 - De oude pagina Prijzen (`/prijzen/`) stuurt door naar de prijzen op Voor bedrijven, zodat oude links blijven werken. Zet je Voor bedrijven offline, dan toont Prijzen weer zichzelf.
 - Dit gebeurt één keer, bij de update. De oude homepage blijft als revisie bewaard.
 
+### Eén prijsmodel voor werkgevers, met calculator (4.15.0)
+
+Werkgevers kiezen niet meer tussen twee tarieven. Voor iedereen geldt: **€49,95 per kandidaat die ja zegt**, en bij een aanname **7,5% van het bruto jaarsalaris, min de €49,95** die voor die ja al betaald is. Voor een aanname betaal je dus nooit meer dan 7,5%. Bedragen exclusief btw.
+
+Bij de update gebeurt één keer:
+
+- **Instellingen > Flipwork > Kosten**: het tarief heet *Gratis (testfase)* of *Betaald*. Stond het op Per contact of Per aanname, dan wordt het Betaald; Gratis blijft Gratis. Stond het bedrag nog op 195 en het percentage op 10, dan worden dat 49,95 en 7,5. Een eigen bedrag blijft staan. Het bedrag per ja mag centen hebben.
+- **Algemene voorwaarden, artikel 7**: de twee tarieven worden *Bij een ja* en *Bij een aanname* (min het bedrag per ja), met wanneer je welke factuur krijgt. Alleen als de tekst nog die van de plugin is; heb je artikel 7 zelf aangepast, pas het dan met de hand aan. De datum bovenaan wordt die van de update. Laat de wijziging meenemen in de controle door een jurist.
+- **Prijzenblok op Voor bedrijven**: kop *€49,95 per ja, 7,5% bij aanname*, de rijen *Bij een ja* en *Bij aanname*, en eronder een **calculator**: vul een bruto maandsalaris in en je ziet wat de ja kost, wat er bij de aanname nog bij komt, het totaal, en een bureau ter vergelijking. De calculator zet je uit in de blokinstellingen. In de teksten van het blok worden `{ja}` en `{pct}` de bedragen uit de instellingen, zodat ze altijd kloppen.
+- **Vragen op Voor bedrijven**: *Wanneer betaal ik?* wordt drie vragen: wanneer je betaalt, een rekenvoorbeeld (€4.000 per maand: €49,95 bij de ja, €3.550,05 bij de aanname, €3.600 in totaal) en wat er gebeurt als meer kandidaten ja zeggen.
+- **Overal**: "per contact of per aanname" wordt "een klein bedrag per ja, de rest bij een aanname". Het kostenkader in het aanbodformulier en bij *Kandidaat aangenomen melden* legt de aftrek uit.
+
+Alleen letterlijke oude standaardteksten worden vervangen; eigen teksten blijven staan. Oude versies blijven als revisie bewaard.
+
 ### Privacy, voorwaarden en testpunten (4.14.0)
 
 Bij de update past de plugin één keer je pagina's en menu's aan. Oude versies blijven als revisie bewaard. In Flipwork-blokken worden alleen letterlijke oude standaardteksten vervangen; eigen teksten blijven staan.

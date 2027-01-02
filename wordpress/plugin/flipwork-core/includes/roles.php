@@ -47,6 +47,7 @@ add_action(
 		flipwork_installeer_bedrijven_413();
 		flipwork_installeer_tekst_414();
 		flipwork_installeer_juridisch_414();
+		flipwork_installeer_tekst_415();
 		update_option( 'flipwork_db_version', FLIPWORK_VERSION );
 		flush_rewrite_rules( false );
 	},

@@ -161,7 +161,7 @@ flipwork_blok(
 				'groep'     => 'Oproep',
 			),
 			'cta_kop'    => array( 'type' => 'text', 'label' => 'Kop', 'standaard' => 'Laat je vinden', 'groep' => 'Oproep' ),
-			'cta_tekst'  => array( 'type' => 'text', 'label' => 'Tekst', 'standaard' => 'Gratis voor werkzoekenden. Bedrijven zoeken gratis en betalen pas bij resultaat: per contact of per aanname.', 'groep' => 'Oproep' ),
+			'cta_tekst'  => array( 'type' => 'text', 'label' => 'Tekst', 'standaard' => 'Gratis voor werkzoekenden. Bedrijven zoeken gratis en betalen pas bij resultaat: een klein bedrag per ja, de rest bij een aanname.', 'groep' => 'Oproep' ),
 			'cta_knop'   => array( 'type' => 'text', 'label' => 'Knop', 'standaard' => 'Maak gratis je profiel', 'groep' => 'Oproep' ),
 			'cta_link'   => array( 'type' => 'link', 'label' => 'Link van de knop', 'standaard' => 'pagina:registreren', 'groep' => 'Oproep' ),
 			'cta2_tekst' => array( 'type' => 'text', 'label' => 'Tweede link', 'standaard' => 'Ik zoek personeel', 'groep' => 'Oproep' ),

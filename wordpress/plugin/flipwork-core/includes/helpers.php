@@ -329,6 +329,17 @@ function flipwork_euro( $amount ) {
 	return '€' . flipwork_number( $amount );
 }
 
+/** Een bedrag met centen als die er zijn: 49,95 of 3.550,05. Hele bedragen zonder centen: 195. */
+function flipwork_bedrag_getal( $amount ) {
+	$amount = round( (float) $amount, 2 );
+	return number_format( $amount, floor( $amount ) == $amount ? 0 : 2, ',', '.' );
+}
+
+/** €49,95 of €195 */
+function flipwork_bedrag( $amount ) {
+	return '€' . flipwork_bedrag_getal( $amount );
+}
+
 /** €4.200–4.800 */
 function flipwork_range( $min, $max ) {
 	$min = (int) $min;

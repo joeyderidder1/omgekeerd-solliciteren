@@ -296,7 +296,7 @@ flipwork_blok(
 		'achtergrond'  => 'zacht',
 		'anker'        => 'prijzen',
 		'velden'       => array(
-			'kop'     => array( 'type' => 'text', 'label' => 'Kop', 'standaard' => '10% bij aanname, *of €195 per kandidaat die ja zegt*' ),
+			'kop'     => array( 'type' => 'text', 'label' => 'Kop', 'standaard' => '{ja} per ja, *{pct} bij aanname*', 'help' => '{ja} = bedrag per ja, {pct} = percentage bij aanname, uit Instellingen > Flipwork > Kosten.' ),
 			'lead'    => array( 'type' => 'textarea', 'label' => 'Tekst', 'standaard' => 'Zoeken en aanbiedingen sturen kost niets. Voor werkzoekenden is Flipwork altijd gratis.' ),
 			'max'     => array( 'type' => 'number', 'label' => 'Liniaal loopt tot (procent)', 'standaard' => 25 ),
 			'balken'  => array(
@@ -310,17 +310,17 @@ flipwork_blok(
 					'eigen'  => array( 'type' => 'toggle', 'label' => 'Dit is Flipwork (accentkleur)' ),
 				),
 				'standaard' => array(
-					array( 'naam' => 'Flipwork, per aanname', 'van' => 0, 'tot' => 10, 'tekst' => 'Van het jaarsalaris, als je iemand aanneemt. Geen kosten vooraf.', 'eigen' => true ),
+					array( 'naam' => 'Flipwork, bij aanname', 'van' => 0, 'tot' => 7.5, 'tekst' => 'Van het jaarsalaris, als je iemand aanneemt, min de {ja} die je bij de ja al betaalde.', 'eigen' => true ),
 					array( 'naam' => 'Recruitmentbureau', 'van' => 20, 'tot' => 25, 'tekst' => 'Ter vergelijking. Meestal te betalen bij de start, met weinig inzicht in de kandidaat.', 'eigen' => false ),
 				),
 			),
-			'contact' => array( 'type' => 'textarea', 'label' => 'Kader onder de liniaal (leeg = geen)', 'standaard' => '**Liever per contact?** Je betaalt €{contact} per kandidaat die ja zegt. Zegt iemand nee, dan betaal je niets.', 'help' => '{contact} wordt het bedrag per contact uit de instellingen van Flipwork.' ),
+			'contact' => array( 'type' => 'textarea', 'label' => 'Kader onder de liniaal (leeg = geen)', 'standaard' => '**Bij een ja:** {ja} per kandidaat die ja zegt, ook als je daarna niemand aanneemt. Neem je de kandidaat aan, dan gaat die {ja} af van de {pct}. Zegt iemand nee, dan betaal je niets.', 'help' => '{ja} wordt het bedrag per ja, {pct} het percentage bij aanname, uit de instellingen van Flipwork.' ),
 		),
 		'render'       => function ( $a ) {
 			$id  = flipwork_uid( 'h-lini' );
 			$max = max( 1, (float) $a['max'] );
 			$h   = '<section class="sec lini' . flipwork_achtergrond_klasse( $a ) . '"' . flipwork_anker_attr( $a ) . ' aria-labelledby="' . $id . '" data-fw-scroll data-fw-scroll-modus="binnen"><div class="wrap lini-raster">';
-			$h  .= flipwork_sec_head( $id, $a['kop'], $a['lead'], 'h2', false ) . '<div class="lini-balken">';
+			$h  .= flipwork_sec_head( $id, flipwork_prijs_tokens( $a['kop'] ), flipwork_prijs_tokens( $a['lead'] ), 'h2', false ) . '<div class="lini-balken">';
 			if ( flipwork_testfase() && 'gratis' === flipwork_tarief() ) {
 				$h .= '<p class="prices-test">Tijdens de testfase betaal je niets. Deze prijzen gelden daarna.</p>';
 			}
@@ -332,7 +332,7 @@ flipwork_blok(
 				$h  .= '<div class="lini-balk' . ( $b['eigen'] ? ' lini-balk--eigen' : '' ) . '" style="--van:' . round( $van / $max * 100, 2 ) . '%;--tot:' . round( $tot / $max * 100, 2 ) . '%">';
 				$h  .= '<div class="lini-kop"><strong>' . esc_html( $b['naam'] ) . '</strong><span>' . esc_html( str_replace( '%–', '–', $lbl ) ) . '</span></div>';
 				$h  .= '<div class="lini-baan" role="img" aria-label="' . esc_attr( $lbl . ' van het jaarsalaris' ) . '">' . ( $van > 0 ? '<i class="lini-voor"></i>' : '' ) . '<i class="lini-vul"></i></div>';
-				$h  .= ( '' !== trim( $b['tekst'] ) ? '<p class="fine">' . esc_html( $b['tekst'] ) . '</p>' : '' ) . '</div>';
+				$h  .= ( '' !== trim( $b['tekst'] ) ? '<p class="fine">' . esc_html( flipwork_prijs_tokens( $b['tekst'] ) ) . '</p>' : '' ) . '</div>';
 			}
 			$h .= '<div class="lini-as" aria-hidden="true">';
 			for ( $i = 0; $i <= 5; $i++ ) {
@@ -340,7 +340,7 @@ flipwork_blok(
 			}
 			$h .= '</div>';
 			if ( '' !== trim( (string) $a['contact'] ) ) {
-				$h .= '<p class="lini-contact">' . flipwork_tekst( str_replace( '{contact}', (string) flipwork_tarief_contact(), $a['contact'] ) ) . '</p>';
+				$h .= '<p class="lini-contact">' . flipwork_tekst( flipwork_prijs_tokens( $a['contact'] ) ) . '</p>';
 			}
 			return $h . '</div></div></section>';
 		},
