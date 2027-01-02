@@ -300,6 +300,7 @@ Alles is getest in een lokale WordPress 6.6 met alle rollen: account maken, prof
 - Onderaan het profiel telt een balk mee terwijl de kaarten binnenkomen: *1 aanbod van een werkgever*, *2 aanbiedingen van werkgevers*, *3 aanbiedingen van werkgevers*. Op mobiel staat alleen het label (er is geen ruimte voor de teller).
 - De teksten pas je aan in het blok, bij *Moment 3 en 4: de aanbiedingen*. Maak het label leeg om het weg te halen. Blokken die al op je site staan, krijgen het label en de teller vanzelf na de update.
 
+<<<<<<< HEAD
 ### Logo dat omdraait bij scrollen (4.11)
 
 - In de kop staat nu het logo uit de huisstijl: de profielkaart met het woordmerk Flipwork.
@@ -307,3 +308,13 @@ Alles is getest in een lokale WordPress 6.6 met alle rollen: account maken, prof
 - Staat bij de bezoeker "beweging beperken" aan, dan draait er niets.
 - Kies je in het blok *Kop met menu* een logo als afbeelding, dan staat die afbeelding er (zonder animatie). Vul je bij *Logo als tekst* iets anders in dan Flipwork, dan staat die tekst naast de kaart.
 - De voet houdt het tekstlogo.
+=======
+### Zoeken op functie: alleen echt gelijke beroepen (4.10.2)
+
+- Zoekt een werkgever op een functie, dan vindt hij ook andere namen voor **hetzelfde** vak: *hovenier* vindt *tuinman*, *leraar* vindt *docent*, *boekhouder* vindt *financieel administrateur*. Naburige vakken tellen niet meer mee.
+- Webdesigner, webdeveloper en websitespecialist (WordPress, WooCommerce, beheer en controles) zijn nu drie aparte groepen. Ook accountant en boekhouder, verpleegkundige en verzorgende, kok en keukenmedewerker, vrachtwagenchauffeur en bezorger, recruiter en HR-adviseur, klantenservice en servicedesk zijn uit elkaar gehaald.
+- Losse onderwerpen en tools ("website", "wordpress", "marketing") zijn uit de lijst. Die stonden in veel profielen die niets met het vak te maken hebben. Op een tool zoek je met het filter *Vaardigheden*.
+- Een andere naam telt alleen als los woord: *chef-kok* vindt *kok*, maar niet *kokosnoot*, en *programmeur* vindt geen *projectontwikkelaar*. Meervouden werken wel (*tuinmannen*, *leraren*, *koks*).
+- De zin op de pagina *Zo werkt het* is aangepast: "zoek je een hovenier, dan vind je ook een tuinman." Stond de oude zin nog ongewijzigd op een pagina, dan wordt die bij de update vervangen.
+- De lijst staat in `wordpress/plugin/flipwork-core/includes/zoeken.php` (`flipwork_zoek_synoniemen`). Aanvullen kan met het filter `flipwork_zoek_synoniemen`.
+>>>>>>> origin/main
