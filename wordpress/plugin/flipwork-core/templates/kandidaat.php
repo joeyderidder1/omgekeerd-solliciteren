@@ -49,7 +49,7 @@ $aanbod   = $bestaand ? flipwork_aanbod( $bestaand[0] ) : null;
 		<?php endif; ?>
 	</div>
 	<p class="view-note" role="status">
-		<span class="v-pub"><?php echo esc_html( $eigen ? 'Zo zien bedrijven je profiel. De zwarte balken blijven verborgen tot jij ja zegt op een aanbod.' : ( $bezoeker ? 'Openbaar profiel. Naam, werkgevers, klanten, contactgegevens en salaris blijven verborgen tot de kandidaat ja zegt op een aanbod.' : $a['uitleg_pub'] ) ); ?></span>
+		<span class="v-pub"><?php echo esc_html( $eigen ? 'Zo zien bedrijven je profiel. De zwarte balken blijven verborgen tot jij ja zegt op een aanbod.' : ( $bezoeker ? 'Openbaar profiel. Naam, werkgevers, klanten, contactgegevens en cv ziet een bedrijf pas als de kandidaat ja zegt op zijn aanbod. Het salaris zien alleen werkgevers met een account.' : $a['uitleg_pub'] ) ); ?></span>
 		<?php if ( $toegang ) : ?>
 			<span class="v-shared v-plain"><?php echo esc_html( $eigen ? 'Zo ziet een bedrijf je profiel nadat jij ja zei op zijn aanbod.' : $a['uitleg_ja'] ); ?></span>
 		<?php endif; ?>
@@ -264,7 +264,7 @@ $aanbod   = $bestaand ? flipwork_aanbod( $bestaand[0] ) : null;
 				<?php endif; ?>
 				<p class="fine">Pas na een ja</p>
 				<ul>
-					<?php foreach ( array( 'Voor- en achternaam', 'Namen van werkgevers', 'Projectnamen en klanten', 'Links naar werk', 'E-mail, telefoon en LinkedIn' ) as $t ) : ?>
+					<?php foreach ( flipwork_na_ja_lijst() as $t ) : ?>
 						<li><span class="redact redact--ico" aria-hidden="true"></span><?php echo esc_html( $t ); ?></li>
 					<?php endforeach; ?>
 				</ul>

@@ -33,9 +33,9 @@ flipwork_blok(
 				),
 				'standaard' => array(
 					array( 'titel' => 'Vroeger zocht jij', 'tekst' => 'Vacature vinden, brief schrijven, wachten. En dan maar hopen dat je tussen de honderd reacties opvalt.' ),
-					array( 'titel' => 'Nu maak je één profiel', 'tekst' => 'Je vak, vaardigheden, ervaring en wat je wilt verdienen. Zonder naam of foto, in ongeveer tien minuten.' ),
+					array( 'titel' => 'Nu maak je één profiel', 'tekst' => 'Je vak, vaardigheden, ervaring en wat je wilt verdienen, in ongeveer tien minuten. Je naam zien bedrijven pas na je ja, een foto is niet nodig.' ),
 					array( 'titel' => 'Bedrijven sturen een aanbod', 'tekst' => 'Met functie, salaris en een persoonlijk bericht. Zonder salaris kan een bedrijf het aanbod niet versturen.' ),
-					array( 'titel' => 'Jij zegt ja, nee of ja, maar', 'tekst' => 'Pas na jouw ja ziet het bedrijf je naam, cv en contact. Bij nee blijf je anoniem.' ),
+					array( 'titel' => 'Jij zegt ja, nee of ja, maar', 'tekst' => 'Pas na jouw ja ziet het bedrijf je naam, contactgegevens en cv. Bij nee blijf je anoniem.' ),
 				),
 			),
 			'vac_meta'   => array( 'type' => 'text', 'label' => 'Regel boven de vacature', 'groep' => 'Moment 1: de oude vacature', 'standaard' => 'Vacature, geplaatst 3 weken geleden' ),
@@ -260,7 +260,7 @@ flipwork_blok(
 		'anker'        => 'privacy',
 		'velden'       => array(
 			'kop'     => array( 'type' => 'text', 'label' => 'Kop', 'standaard' => 'Je naam blijft van jou *tot je ja zegt*' ),
-			'tekst'   => array( 'type' => 'textarea', 'label' => 'Tekst', 'standaard' => 'Zet je huidige werkgever op je **blokkeerlijst**. Dan komt dat bedrijf je profiel nooit tegen, ook niet in de zoekresultaten.', 'help' => 'Zet **dubbele sterretjes** om woorden voor vet.' ),
+			'tekst'   => array( 'type' => 'textarea', 'label' => 'Tekst', 'standaard' => 'Zet je huidige werkgever op je **blokkeerlijst**. Dan ziet dat bedrijf je profiel niet als het is ingelogd en kan het je geen aanbod sturen.', 'help' => 'Zet **dubbele sterretjes** om woorden voor vet.' ),
 			'boven'   => array( 'type' => 'text', 'label' => 'Tekst boven de regels', 'standaard' => 'Dit vragen we nooit:' ),
 			'regels'  => array( 'type' => 'textarea', 'label' => 'Regels die worden doorgestreept (één per regel)', 'standaard' => "Je leeftijd\nJe geslacht\nJe afkomst\nJe gezondheid" ),
 			'onder'   => array( 'type' => 'textarea', 'label' => 'Tekst onder de regels', 'standaard' => 'Omdat we er niet naar vragen, kan een bedrijf er ook niet op filteren. Het kiest op ervaring, vaardigheden en vakmanschap.' ),

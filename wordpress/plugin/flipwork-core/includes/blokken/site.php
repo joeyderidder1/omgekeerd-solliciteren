@@ -193,7 +193,6 @@ function flipwork_voet_standaard_kolommen() {
 	$home     = home_url( '/' );
 	$platform = array(
 		$pagina( 'werkwijze', 'Zo werkt het' ) ?: array( 'tekst' => 'Zo werkt het', 'url' => $home . '#zo-werkt-het', 'huidig' => false ),
-		$pagina( 'privacy-uitleg', 'Jouw privacy' ),
 		$pagina( 'bedrijven', 'Voor bedrijven' ) ?: ( $pagina( 'prijzen', 'Prijzen' ) ?: array( 'tekst' => 'Prijzen', 'url' => $home . '#prijzen', 'huidig' => false ) ),
 		$pagina( 'vragen', 'Vragen' ),
 		$pagina( 'zoeken', 'Kandidaten zoeken' ),

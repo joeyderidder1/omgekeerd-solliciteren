@@ -5,8 +5,8 @@
  * - Bedrijfsgegevens (naam, KvK, adres, e-mail, telefoon) vul je in onder Instellingen > Flipwork. Ze staan
  *   op de pagina Bedrijfsgegevens, in de privacyverklaring en onderaan elke pagina. Lege velden worden
  *   niet getoond; een beheerder ziet wel wat er nog ontbreekt.
- * - De pagina's Privacyverklaring en Bedrijfsgegevens maakt de plugin één keer aan. Algemene voorwaarden
- *   komt als concept: die tekst moet van jou komen.
+ * - De pagina's Privacyverklaring, Bedrijfsgegevens en Algemene voorwaarden maakt de plugin één keer aan.
+ *   Sinds 4.14 met volledige teksten. Laat ze nakijken door een jurist.
  * - Testfase: een melding bovenaan de homepage en bij het aanmelden.
  * - Kosten: welk tarief nu geldt. Dat staat in het aanbodformulier en bij "Kandidaat aangenomen melden".
  */
@@ -403,13 +403,34 @@ function flipwork_ul( $items ) {
 }
 
 /**
- * Een eerste versie van de privacyverklaring, op basis van wat Flipwork echt doet. Laat hem nakijken
- * voordat de testfase begint. De bedrijfsgegevens komen uit Instellingen > Flipwork.
+ * De privacyverklaring, op basis van wat Flipwork echt doet (versie 4.14). Laat hem nakijken door een jurist.
+ * De bedrijfsgegevens komen uit Instellingen > Flipwork. Wat een bedrijf na een ja ziet, komt uit
+ * flipwork_na_ja_lijst(), dezelfde lijst als op de profielpagina.
+ * Sinds 4.14 is dit de enige privacypagina: de oude pagina Jouw privacy stuurt hierheen door.
  */
 function flipwork_privacy_inhoud() {
+	$na_ja = array_map(
+		function ( $t ) {
+			return function_exists( 'mb_strtolower' ) ? mb_strtolower( mb_substr( $t, 0, 1 ) ) . mb_substr( $t, 1 ) : lcfirst( $t );
+		},
+		flipwork_na_ja_lijst()
+	);
+	$na_ja_zin = str_replace( 'als de kandidaat dat uploadde', 'als je dat uploadde', implode( '; ', $na_ja ) );
+	$voorwaarden = flipwork_voorwaarden_url();
 	$delen = array(
 		flipwork_p( '<em>Laatst bijgewerkt: ' . esc_html( date_i18n( 'j F Y' ) ) . '.</em>' ),
-		flipwork_p( 'Flipwork is een platform waar bedrijven zelf hun nieuwe medewerkers kiezen. Werkzoekenden maken een anoniem profiel, bedrijven zoeken daarin en sturen een aanbod. In deze verklaring lees je welke gegevens we daarvoor gebruiken, waarom, hoe lang we ze bewaren en wat je rechten zijn.' ),
+		flipwork_p( 'Flipwork is een platform waar bedrijven zelf hun nieuwe medewerkers kiezen. Werkzoekenden maken een anoniem profiel, bedrijven zoeken daarin en sturen een aanbod. In deze verklaring lees je welke gegevens we daarvoor gebruiken, wie ze ziet, hoe lang we ze bewaren en wat je rechten zijn.' ),
+		flipwork_h( 'Kort gezegd' ),
+		flipwork_ul(
+			array(
+				'Bedrijven met een goedgekeurd account zien je profiel zonder naam, werkgevers, klanten, contactgegevens en cv.',
+				'Bezoekers zonder account zien je profiel alleen als je dat zelf aanzet bij Mijn profiel. Standaard staat dat uit.',
+				'Zeg je ja op een aanbod, dan krijgt alleen dat bedrijf je naam, je contactgegevens, je cv en de namen van je werkgevers en klanten.',
+				'Bedrijven op je blokkeerlijst zien je profiel niet als ze zijn ingelogd, en kunnen je geen aanbod sturen.',
+				'We vragen niet naar leeftijd, geslacht, afkomst of gezondheid, en bedrijven kunnen daar niet op filteren.',
+				'We verkopen je gegevens niet en gebruiken geen cookies om je te volgen.',
+			)
+		),
 		flipwork_h( 'Wie zijn wij' ),
 		flipwork_p( 'Flipwork is verantwoordelijk voor de verwerking van je gegevens. Onze gegevens:' ),
 		flipwork_blok_inhoud( 'flipwork/bedrijfsgegevens' ),
@@ -417,19 +438,21 @@ function flipwork_privacy_inhoud() {
 		flipwork_p( '<strong>Als werkzoekende</strong>' ),
 		flipwork_ul(
 			array(
-				'Je account: voornaam, e-mailadres en wachtwoord (versleuteld).',
-				'Je profiel: functie, vakgebied, ervaring, vaardigheden, opleiding, werkervaring, projecten, regio, uren, beschikbaarheid en salariswens.',
-				'Gegevens die bedrijven pas zien na jouw ja: je naam, telefoonnummer, LinkedIn, je huidige werkgever, de namen van je werkgevers en je cv (als je dat uploadt).',
-				'Je blokkeerlijst: bedrijven die je profiel nooit te zien krijgen.',
+				'Je account: voornaam, e-mailadres en wachtwoord (versleuteld). Je voornaam is verplicht. Een bedrijf ziet hem pas na jouw ja.',
+				'Je profiel: functie, vakgebied, ervaring, vaardigheden, opleiding, werkervaring, projecten, regio, uren, werkplek, beschikbaarheid en salariswens. Je salariswens tonen we als een bandbreedte, nooit als exact bedrag.',
+				'Gegevens die een bedrijf pas ziet nadat jij ja zei op zijn aanbod: ' . esc_html( $na_ja_zin ) . '.',
+				'Je huidige werkgever, als je die invult. Die ziet geen enkel bedrijf, ook niet na een ja. Hij helpt je eraan denken dat bedrijf te blokkeren.',
+				'Je blokkeerlijst: bedrijven die je profiel niet mogen zien.',
+				'Of je je profiel openbaar wilt tonen, en wanneer je dat aanzette.',
 				'Je reacties op aanbiedingen (ja, nee of ja-maar, met je bericht).',
 			)
 		),
 		flipwork_p( '<strong>Als werkgever</strong>' ),
 		flipwork_ul(
 			array(
-				'Je account: bedrijfsnaam, KvK-nummer, e-mailadres en wachtwoord (versleuteld). Het KvK-nummer is verplicht: daarmee controleren we in het openbare Handelsregister van de KVK of je bedrijf bestaat. Kandidaten zien je KvK-nummer niet.',
-				'Je bedrijfsprofiel: soort bedrijf, plaats, website, aantal medewerkers, contactpersoon, telefoon, logo en wie je zoekt.',
-				'Je aanbiedingen, bewaarde kandidaten en de profielen die je bekeek.',
+				'Je account: bedrijfsnaam, KvK-nummer, de naam van de contactpersoon, e-mailadres en wachtwoord (versleuteld). Het KvK-nummer is verplicht: daarmee controleren we in het openbare Handelsregister van de KVK of je bedrijf bestaat. Kandidaten zien je KvK-nummer niet.',
+				'Je bedrijfsprofiel: soort bedrijf, plaats, website, aantal medewerkers, telefoon, logo en wie je zoekt.',
+				'Je aanbiedingen, bewaarde kandidaten, de profielen die je bekeek en de aannames die je meldt.',
 			)
 		),
 		flipwork_p( '<strong>Als bezoeker</strong>' ),
@@ -437,22 +460,27 @@ function flipwork_privacy_inhoud() {
 			array(
 				'Als je het contactformulier gebruikt: je naam, e-mailadres en bericht.',
 				'Als je je aanmeldt voor de test: je naam, e-mailadres, of je werk of personeel zoekt en (als je die invult) je bedrijf, KvK-nummer of functie, en wanneer je toestemming gaf.',
+				'Als je een openbaar profiel bekijkt: een versleutelde (gehashte) versie van je IP-adres, een kwartier lang, om te voorkomen dat iemand alle profielen achter elkaar ophaalt.',
 			)
 		),
 		flipwork_h( 'Waarom we die gegevens gebruiken' ),
 		flipwork_ul(
 			array(
-				'Om het platform te laten werken: je account, je profiel, zoeken, het matchpercentage en aanbiedingen. Dat is nodig om de dienst te leveren waarvoor je een account maakte.',
+				'Om het platform te laten werken: je account, je profiel, zoeken, het matchpercentage en aanbiedingen. Dat is nodig om de dienst te leveren waarvoor je een account maakte' . ( $voorwaarden ? ' (zie de <a href="' . esc_url( $voorwaarden ) . '">algemene voorwaarden</a>)' : '' ) . '.',
+				'Om je profiel openbaar te tonen, als je dat zelf aanzet. Dat doen we met jouw toestemming. Zet je het uit, dan is je profiel meteen weer alleen zichtbaar voor ingelogde bedrijven.',
 				'Om je te mailen over je account en je aanbiedingen.',
-				'Om misbruik te voorkomen: we controleren nieuwe werkgevers (onder meer hun KvK-nummer in het Handelsregister) en beperken het aantal pogingen om in te loggen of een account te maken.',
+				'Om misbruik te voorkomen: we controleren nieuwe werkgevers (onder meer hun KvK-nummer in het Handelsregister) en beperken het aantal pogingen om in te loggen, een account te maken of profielen op te halen.',
+				'Om te kunnen factureren aan werkgevers, als er kosten gelden. Die gegevens bewaren we zo lang als de belastingwet vraagt.',
 				'Om je vraag via het contactformulier te beantwoorden, en om je uit te nodigen voor de test als je je daarvoor aanmeldde (met jouw toestemming).',
 			)
 		),
 		flipwork_h( 'Wie je gegevens ziet' ),
 		flipwork_ul(
 			array(
-				'Bedrijven met een account op Flipwork zien je anonieme profiel: zonder naam, contactgegevens, werkgevers en cv. Bedrijven op je blokkeerlijst zien je profiel niet.',
-				'Pas als jij ja zegt op een aanbod, ziet alleen dat bedrijf je naam, contactgegevens en cv.',
+				'Bedrijven met een goedgekeurd account zien je anonieme profiel: je ervaring, vaardigheden, projecten, regio, beschikbaarheid en je salariswens als bandbreedte. Zonder naam, werkgevers, klanten, contactgegevens en cv.',
+				'Bezoekers zonder account zien je profiel alleen als je dat zelf aanzet bij Mijn profiel (standaard uit). Ze zien dan minder dan een bedrijf met een account: geen profielcode en geen salaris, je ervaring als band en je regio als provincie. Zoekmachines nemen openbare profielen niet op.',
+				'Bedrijven op je blokkeerlijst zien je profiel niet als ze zijn ingelogd, en kunnen je geen aanbod sturen. Staat je profiel openbaar, dan kan iemand van zo\'n bedrijf het wel zien als die niet is ingelogd, zonder naam.',
+				'Stuurt een bedrijf je een aanbod, dan zie je welk bedrijf het is, met de functie, het salaris en het bericht. Zeg je ja, dan krijgt alleen dat bedrijf: ' . esc_html( $na_ja_zin ) . '. Jij krijgt dan de naam van de contactpersoon, het e-mailadres en het telefoonnummer van het bedrijf.',
 				'Je ziet nooit welk bedrijf je profiel bekeek, behalve als het je een aanbod stuurt. Je ziet wel wat voor soort bedrijf het was.',
 				'We verkopen je gegevens niet en delen ze niet met andere partijen, behalve met de partijen die de site voor ons draaien (zoals de hosting en de verzending van e-mail). Die mogen je gegevens alleen voor ons gebruiken.',
 			)
@@ -463,41 +491,142 @@ function flipwork_privacy_inhoud() {
 				'Je account en profiel: zolang je account bestaat. Vraag je ons je account te verwijderen, dan verwijderen we je profiel, je cv en de mails aan je account.',
 				'Een kopie van verstuurde mails (de e-maillog): standaard 30 dagen, daarna wordt die automatisch verwijderd.',
 				'Aanmeldingen voor de test: tot de test voorbij is, of eerder als je daarom vraagt.',
+				'Facturen en de gegevens die daarvoor nodig zijn: zeven jaar, omdat de belastingwet dat vraagt.',
 			)
 		),
 		flipwork_h( 'Cookies' ),
 		flipwork_p( 'We gebruiken alleen cookies die nodig zijn om de site te laten werken, zoals het cookie dat je ingelogd houdt. We gebruiken geen cookies om je te volgen of voor advertenties.' ),
 		flipwork_h( 'Je rechten' ),
-		flipwork_p( 'Je mag je gegevens inzien, laten verbeteren, laten verwijderen of in een bestand ontvangen. Je kunt ook bezwaar maken of je toestemming intrekken. Je profiel pas je zelf aan bij Mijn profiel, en je haalt het daar ook offline. Voor de rest stuur je ons een bericht via het <a href="' . esc_url( flipwork_page_url( 'contact' ) ) . '">contactformulier</a> of het e-mailadres hierboven. We reageren binnen een maand.' ),
+		flipwork_p( 'Je mag je gegevens inzien, laten verbeteren, laten verwijderen of in een bestand ontvangen. Je kunt ook bezwaar maken of je toestemming intrekken. Je profiel pas je zelf aan bij Mijn profiel. Daar haal je het ook offline en zet je het openbare profiel aan of uit. Voor de rest stuur je ons een bericht via het <a href="' . esc_url( flipwork_page_url( 'contact' ) ) . '">contactformulier</a> of het e-mailadres hierboven. We reageren binnen een maand.' ),
 		flipwork_p( 'Ben je het niet eens met hoe we met je gegevens omgaan? Dan kun je een klacht indienen bij de <a href="https://autoriteitpersoonsgegevens.nl" target="_blank" rel="noopener">Autoriteit Persoonsgegevens</a>.' ),
 		flipwork_h( 'Wijzigingen' ),
-		flipwork_p( 'Passen we deze verklaring aan, dan zie je dat aan de datum bovenaan.' ),
+		flipwork_p( 'Passen we deze verklaring aan, dan zie je dat aan de datum bovenaan. Bij grote wijzigingen krijg je vooraf een e-mail.' ),
 	);
 	return implode( "\n\n", $delen );
 }
 
-/** De pagina Algemene voorwaarden, als concept met de kopjes die je zelf invult. */
+/**
+ * De algemene voorwaarden voor werkzoekenden en werkgevers (versie 4.14), met de prijzen uit Instellingen >
+ * Flipwork > Kosten. Geen juridisch advies: laat de tekst nakijken. De punten voor een jurist staan in
+ * wordpress/INSTALLATIE.md bij 4.14.0.
+ */
 function flipwork_voorwaarden_inhoud() {
+	$g       = flipwork_bedrijfsgegevens();
+	$wie     = $g['naam'] ? esc_html( $g['naam'] ) : 'de onderneming hieronder';
+	$kvk     = $g['kvk'] ? ', ingeschreven bij de KVK onder nummer ' . esc_html( $g['kvk'] ) : '';
+	$euro    = esc_html( flipwork_euro( flipwork_tarief_contact() ) );
+	$pct     = esc_html( flipwork_procent( flipwork_tarief_aanname() ) );
+	$privacy = flipwork_privacy_url();
+	$contact = '<a href="' . esc_url( flipwork_page_url( 'contact' ) ) . '">contactformulier</a>';
 	return implode(
 		"\n\n",
 		array(
-			flipwork_p( '<strong>Concept: vul deze pagina zelf in (of laat hem opstellen) en publiceer hem daarna. Zolang hij een concept is, staat hij niet op de site.</strong>' ),
-			flipwork_h( 'Wie we zijn' ),
+			flipwork_p( '<em>Laatst bijgewerkt: ' . esc_html( date_i18n( 'j F Y' ) ) . '.</em>' ),
+			flipwork_p( 'Deze voorwaarden gelden voor iedereen die een account heeft op Flipwork: werkzoekenden en werkgevers. Je gaat ermee akkoord als je een account maakt. Hoe we met je gegevens omgaan, lees je in onze ' . ( $privacy ? '<a href="' . esc_url( $privacy ) . '">privacyverklaring</a>' : 'privacyverklaring' ) . '.' ),
+			flipwork_h( '1. Wie we zijn' ),
+			flipwork_p( 'Flipwork wordt aangeboden door ' . $wie . ', een eenmanszaak' . $kvk . '. In deze voorwaarden heet dat "Flipwork", "we" of "ons".' ),
 			flipwork_blok_inhoud( 'flipwork/bedrijfsgegevens' ),
-			flipwork_h( 'Voor wie deze voorwaarden gelden' ),
-			flipwork_p( '…' ),
-			flipwork_h( 'Wat Flipwork doet' ),
-			flipwork_p( '…' ),
-			flipwork_h( 'Kosten voor werkgevers en betalen' ),
-			flipwork_p( 'Hier: het tarief (per contact of per aanname), wanneer een bedrag verschuldigd is, de betaaltermijn en of bedragen inclusief of exclusief btw zijn.' ),
-			flipwork_h( 'Regels voor profielen en aanbiedingen' ),
-			flipwork_p( '…' ),
-			flipwork_h( 'Aansprakelijkheid' ),
-			flipwork_p( '…' ),
-			flipwork_h( 'Opzeggen en account verwijderen' ),
-			flipwork_p( '…' ),
+			flipwork_h( '2. Begrippen' ),
+			flipwork_ul(
+				array(
+					'<strong>Werkzoekende of kandidaat</strong>: iemand met een account die een profiel maakt om gevonden te worden.',
+					'<strong>Werkgever</strong>: een bedrijf of organisatie met een werkgeversaccount, dat kandidaten zoekt en een aanbod stuurt.',
+					'<strong>Aanbod</strong>: een voorstel van een werkgever aan een kandidaat, met functie, salaris en een persoonlijk bericht.',
+					'<strong>Ja</strong>: de kandidaat accepteert een aanbod (ook na een ja-maar). Vanaf dat moment ziet de werkgever de naam en contactgegevens van de kandidaat.',
+					'<strong>Aanname</strong>: de werkgever en de kandidaat sluiten een arbeidsovereenkomst of een andere overeenkomst om voor de werkgever te werken.',
+				)
+			),
+			flipwork_h( '3. Wat Flipwork doet' ),
+			flipwork_p( 'Werkzoekenden maken een anoniem profiel. Werkgevers zoeken in die profielen en sturen een aanbod met functie en salaris. De kandidaat ziet bij het aanbod meteen welk bedrijf het is, en zegt ja, nee of ja-maar. Pas na een ja krijgen de werkgever en de kandidaat elkaars naam en contactgegevens.' ),
+			flipwork_p( 'Flipwork brengt werkgevers en werkzoekenden met elkaar in contact. We zijn geen partij bij een arbeidsovereenkomst, we zijn geen uitzendbureau en we geven geen garantie dat er een aanbod, gesprek of baan volgt. We controleren werkgevers bij het aanmelden, maar we controleren niet of alles wat in profielen en aanbiedingen staat klopt.' ),
+			flipwork_h( '4. Je account' ),
+			flipwork_ul(
+				array(
+					'Je geeft bij het aanmelden juiste gegevens op. Werkzoekenden vullen hun voornaam in; die ziet een werkgever pas na een ja. Werkgevers vullen de bedrijfsnaam, een geldig KvK-nummer en de naam van een contactpersoon in.',
+					'Je account is persoonlijk. Houd je wachtwoord geheim. Vermoed je dat iemand anders in je account kan, laat het ons dan meteen weten.',
+					'Je mag één account per persoon of per bedrijf hebben.',
+				)
+			),
+			flipwork_h( '5. Wat we van werkzoekenden vragen' ),
+			flipwork_ul(
+				array(
+					'Vul je profiel eerlijk en naar waarheid in.',
+					'Zet geen naam, telefoonnummer, e-mailadres of andere contactgegevens in de delen van je profiel die bedrijven vóór een ja zien. Daar zijn aparte velden voor die pas na jouw ja zichtbaar worden. Contactgegevens in je teksten halen we automatisch weg.',
+					'Je kiest zelf of bezoekers zonder account je profiel mogen zien. Standaard staat dat uit. Je kunt het op elk moment aan- of uitzetten bij Mijn profiel.',
+					'Je kunt je profiel op elk moment offline halen. Voor werkzoekenden is Flipwork altijd gratis.',
+				)
+			),
+			flipwork_h( '6. Wat we van werkgevers vragen' ),
+			flipwork_ul(
+				array(
+					'Je maakt een account namens een echt bedrijf, met een geldig KvK-nummer. We controleren nieuwe werkgevers voordat ze kunnen zoeken, en kunnen een account weigeren.',
+					'Je stuurt alleen serieuze aanbiedingen, met een echte functie en een eerlijk salaris. Een aanbod zonder salaris kan niet worden verstuurd.',
+					'Je gebruikt de gegevens van een kandidaat alleen voor het aanbod waarop de kandidaat ja zei. Je deelt ze niet met anderen en bewaart ze niet langer dan nodig.',
+					'Je probeert niet om te achterhalen wie een kandidaat is voordat die ja zegt, en je benadert kandidaten die je via Flipwork vond niet buiten Flipwork om voordat ze ja hebben gezegd.',
+					'Je maakt geen onderscheid op leeftijd, geslacht, afkomst, geloof, seksuele voorkeur, handicap of gezondheid.',
+					'Neem je een kandidaat aan die je via Flipwork vond, dan meld je dat in je overzicht met <em>Kandidaat aangenomen melden</em>.',
+				)
+			),
+			flipwork_h( '7. Kosten voor werkgevers' ),
+			flipwork_p( 'Voor werkgevers zijn een account, zoeken, profielen bekijken en een aanbod sturen gratis. Je betaalt alleen bij resultaat, volgens het tarief dat in het aanbodformulier staat op het moment dat je het aanbod verstuurt. Er zijn twee tarieven:' ),
+			flipwork_ul(
+				array(
+					'<strong>Per contact</strong>: ' . $euro . ' per kandidaat die ja zegt op je aanbod. Zegt de kandidaat nee of reageert die niet, dan betaal je niets. Neem je de kandidaat daarna aan, dan komt er niets bij.',
+					'<strong>Per aanname</strong>: ' . $pct . ' van het bruto jaarsalaris van de kandidaat die je aanneemt. Neem je niemand aan, dan betaal je niets. Het jaarsalaris is twaalf keer het bruto maandsalaris uit de overeenkomst die je met de kandidaat sluit, zonder vakantiegeld, bonussen en vergoedingen.',
+				)
+			),
+			flipwork_ul(
+				array(
+					'Alle bedragen zijn exclusief btw.',
+					'Neem je binnen twaalf maanden na een ja de kandidaat aan, dan geldt dat als aanname via Flipwork, ook als je de aanname niet meldt of als de overeenkomst via een ander bedrijf loopt.',
+					'Je ontvangt de factuur per e-mail. Je betaalt binnen 14 dagen na de factuurdatum.',
+					'Veranderen we de tarieven, dan laten we je dat minstens 30 dagen vooraf weten. Nieuwe tarieven gelden alleen voor aanbiedingen die je daarna verstuurt.',
+					'Zolang Flipwork in de testfase is, betaal je niets: niet voor aanbiedingen, niet voor een ja en niet voor een aanname. Dat geldt ook later voor aanbiedingen die je tijdens de testfase verstuurde. Voordat we kosten gaan rekenen, krijg je een e-mail.',
+				)
+			),
+			flipwork_h( '8. Wat niet mag' ),
+			flipwork_p( 'Nepprofielen of nepaanbiedingen, spam, het kopiëren of verzamelen van profielen (ook met software), proberen de beveiliging te omzeilen, en alles wat in strijd is met de wet of met deze voorwaarden. Houd je je daar niet aan, dan kunnen we je profiel, aanbiedingen of account tijdelijk verbergen, offline halen of verwijderen. Bij een werkgever blijven kosten die al verschuldigd waren dan gewoon staan.' ),
+			flipwork_h( '9. Jouw teksten' ),
+			flipwork_p( 'Wat je op Flipwork zet, blijft van jou. Je geeft ons toestemming om het op Flipwork te tonen aan de mensen die het volgens deze voorwaarden en de privacyverklaring mogen zien, zolang je account bestaat. Je zorgt dat je het recht hebt om te plaatsen wat je plaatst.' ),
+			flipwork_h( '10. Aansprakelijkheid' ),
+			flipwork_p( 'We doen ons best om Flipwork goed en veilig te laten werken, maar we kunnen niet garanderen dat de site altijd werkt of foutloos is. We zijn niet aansprakelijk voor schade door storingen, fouten, de inhoud van profielen en aanbiedingen of afspraken tussen werkgever en werkzoekende, tenzij de schade komt door opzet of grove nalatigheid van onze kant. Voor een werkgever is onze aansprakelijkheid in elk geval beperkt tot het bedrag dat die in de twaalf maanden voor de schade aan Flipwork betaalde. Voor werkzoekenden gelden de rechten die de wet aan consumenten geeft.' ),
+			flipwork_h( '11. Stoppen' ),
+			flipwork_p( 'Je kunt altijd stoppen. Haal je profiel offline bij Mijn profiel, of vraag via het ' . $contact . ' om je account te verwijderen. Dan verwijderen we je profiel en je cv, zoals beschreven in de privacyverklaring. Kosten voor een ja of een aanname van vóór het verwijderen blijven verschuldigd. Ook wij kunnen een account beëindigen, bijvoorbeeld als je je niet aan deze voorwaarden houdt of als we met Flipwork stoppen. Dat laten we je per e-mail weten.' ),
+			flipwork_h( '12. Wijzigingen' ),
+			flipwork_p( 'We kunnen deze voorwaarden aanpassen. Dat zie je aan de datum bovenaan. Bij wijzigingen die voor jou nadelig zijn, krijg je minstens 30 dagen vooraf een e-mail. Ga je niet akkoord, dan kun je je account laten verwijderen voordat de wijziging ingaat.' ),
+			flipwork_h( '13. Recht en vragen' ),
+			flipwork_p( 'Op deze voorwaarden en het gebruik van Flipwork is Nederlands recht van toepassing. Komen we er samen niet uit, dan legt een van ons het voor aan de bevoegde rechter in Nederland. Heb je een vraag of een klacht? Gebruik het ' . $contact . ', dan reageren we binnen twee weken.' ),
 		)
 	);
+}
+
+/** Het adres van de gepubliceerde algemene voorwaarden, of leeg. */
+function flipwork_voorwaarden_url() {
+	$id = flipwork_page_id( 'voorwaarden' );
+	if ( ! $id || 'publish' !== get_post_status( $id ) ) {
+		$p  = get_page_by_path( 'algemene-voorwaarden' );
+		$id = $p && 'publish' === $p->post_status ? (int) $p->ID : 0;
+	}
+	return $id ? (string) get_permalink( $id ) : '';
+}
+
+/** De tekst bij het vinkje bij account maken: akkoord met de voorwaarden en de privacyverklaring, met links. */
+function flipwork_akkoord_tekst() {
+	$link = function ( $url, $tekst ) {
+		return $url ? '<a href="' . esc_url( $url ) . '" target="_blank" rel="noopener">' . $tekst . '</a>' : $tekst;
+	};
+	$privacy     = $link( flipwork_privacy_url(), 'privacyverklaring' );
+	$voorwaarden = flipwork_voorwaarden_url();
+	if ( ! $voorwaarden ) {
+		return 'Ik ga akkoord met de ' . $privacy . '.';
+	}
+	return 'Ik ga akkoord met de ' . $link( $voorwaarden, 'algemene voorwaarden' ) . ' en de ' . $privacy . '.';
+}
+
+/** Welke versie van een pagina iemand zag: de datum van de laatste wijziging (GMT), of leeg. */
+function flipwork_pagina_versie( $id ) {
+	$id = (int) $id;
+	return $id && 'publish' === get_post_status( $id ) ? (string) get_post_field( 'post_modified_gmt', $id ) : '';
 }
 
 /**
@@ -558,7 +687,8 @@ function flipwork_installeer_juridisch_35() {
 	}
 
 	$maak( 'bedrijfsgegevens', 'Bedrijfsgegevens', 'bedrijfsgegevens', flipwork_p( 'Flipwork is het platform waar bedrijven zelf hun nieuwe medewerkers kiezen.' ) . "\n\n" . flipwork_blok_inhoud( 'flipwork/bedrijfsgegevens' ) . "\n\n" . flipwork_p( 'Lees ook onze <a href="' . esc_url( flipwork_privacy_url() ) . '">privacyverklaring</a>.' ), 'publish' );
-	$maak( 'voorwaarden', 'Algemene voorwaarden', 'algemene-voorwaarden', flipwork_voorwaarden_inhoud(), 'draft' );
+	// Sinds 4.14 een volledige tekst, dus meteen gepubliceerd (laat hem wel nakijken).
+	$maak( 'voorwaarden', 'Algemene voorwaarden', 'algemene-voorwaarden', flipwork_voorwaarden_inhoud(), 'publish' );
 	update_option( 'flipwork_pages', $pages );
 }
 

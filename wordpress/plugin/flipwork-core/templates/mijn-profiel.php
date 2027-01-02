@@ -228,7 +228,7 @@ $geblokkeerd = array_values( array_filter( array_map( 'trim', preg_split( '/\r\n
 				<p class="lead"><?php echo wp_kses_post( flipwork_tekst( $a['stap1_lead'] ) ); ?></p>
 				<div class="card stack">
 					<div class="fields">
-						<?php echo $veld( 'voornaam', 'Voornaam', $k['voornaam'], 'ja', array( 'auto' => 'given-name' ) ); // phpcs:ignore ?>
+						<?php echo $veld( 'voornaam', 'Voornaam', $k['voornaam'], 'ja', array( 'auto' => 'given-name', 'hint' => 'Verplicht. Een bedrijf ziet je naam pas na jouw ja.' ) ); // phpcs:ignore ?>
 						<?php echo $veld( 'achternaam', 'Achternaam', $k['achternaam'], 'ja', array( 'auto' => 'family-name' ) ); // phpcs:ignore ?>
 					</div>
 					<?php echo $veld( 'functietitel', 'Functietitel', $k['functietitel'], 'iedereen', array( 'live' => 'titel', 'hint' => 'Bijvoorbeeld Hovenier, Webdesigner of Senior accountant.' ) ); // phpcs:ignore ?>
@@ -253,7 +253,7 @@ $geblokkeerd = array_values( array_filter( array_map( 'trim', preg_split( '/\r\n
 			<section class="stap" id="stap-werkervaring" aria-labelledby="h-werk">
 				<h2 id="h-werk" tabindex="-1"><?php echo esc_html( $a['stap2_kop'] ); ?></h2>
 				<p class="lead"><?php echo wp_kses_post( flipwork_tekst( $a['stap2_lead'] ) ); ?></p>
-				<?php echo $veld( 'huidige_werkgever', 'Huidige werkgever', $k['huidige_werkgever'], 'ja', array( 'hint' => 'Zet je huidige werkgever ook op de blokkeerlijst bij stap 4.' ) ); // phpcs:ignore ?>
+				<?php echo $veld( 'huidige_werkgever', 'Huidige werkgever', $k['huidige_werkgever'], 'jij', array( 'hint' => 'Dit veld ziet geen enkel bedrijf. Zet je huidige werkgever ook op de blokkeerlijst bij stap 4.' ) ); // phpcs:ignore ?>
 				<ul class="item-list" data-lijst="werkervaring">
 					<?php
 					$rows = $k['werkervaring'] ? $k['werkervaring'] : array( array() );
@@ -322,7 +322,7 @@ $geblokkeerd = array_values( array_filter( array_map( 'trim', preg_split( '/\r\n
 
 				<div class="card stack" id="blokkeerlijst">
 					<h3>Blokkeerlijst</h3>
-					<p class="fine">Deze bedrijven zien je profiel nooit, ook niet zonder naam. Zet je huidige werkgever hier altijd op. Een website (zoals bedrijf.nl) werkt het best.</p>
+					<p class="fine">Als ze zijn ingelogd, zien deze bedrijven je profiel niet, ook niet zonder naam, en ze kunnen je geen aanbod sturen.<?php echo flipwork_publiek_aan() ? esc_html( ' Zet je je profiel hieronder openbaar, dan kunnen ze het uitgelogd wel zien, zonder naam.' ) : ''; ?> Zet je huidige werkgever hier altijd op. Een website (zoals bedrijf.nl) werkt het best.</p>
 					<div class="block-list" data-blocks aria-live="polite" hidden></div>
 					<div class="fields blok-toevoegen" data-blok-toevoegen hidden>
 						<div class="field"><label for="b-naam">Bedrijf toevoegen</label><input id="b-naam" placeholder="Naam of website" data-blok-input></div>
@@ -333,11 +333,14 @@ $geblokkeerd = array_values( array_filter( array_map( 'trim', preg_split( '/\r\n
 
 				<?php if ( flipwork_publiek_alle() ) : wp_enqueue_style( 'flipwork-paginas' ); ?>
 				<div class="card stack" id="openbaar-overzicht">
-					<h3>Openbaar profiel <span class="tag who-sees">Voor iedereen</span></h3>
-					<p class="fine">Zolang je profiel online staat, kunnen ook bezoekers zonder account het zien op <a href="<?php echo esc_url( flipwork_page_url( 'zoeken' ) ); ?>">Kandidaten zoeken</a>. Ze zien je functie, vakgebied, provincie, ervaring in een band, vaardigheden, je eigen teksten, werkervaring zonder werkgevers en projecten zonder klanten. Nooit je naam, profielcode, werkgevers, klanten, contactgegevens, cv of salaris. Zoekmachines nemen het niet op.</p>
-					<p class="fine"><strong>Let op:</strong> bedrijven op je blokkeerlijst zien je profiel niet als ze zijn ingelogd, maar wel als ze uitgelogd kijken. Wil je dat niet, zet je profiel dan offline.</p>
+					<h3>Openbaar profiel <span class="tag who-sees">Optioneel</span></h3>
+					<p class="fine">Standaard zien alleen bedrijven met een goedgekeurd account je profiel. Zet je dit aan, dan kunnen ook bezoekers zonder account je profiel zien op <a href="<?php echo esc_url( flipwork_page_url( 'zoeken' ) ); ?>">Kandidaten zoeken</a>. Ze zien je functie, vakgebied, provincie, ervaring in een band, vaardigheden, je eigen teksten, werkervaring zonder werkgevers en projecten zonder klanten. Nooit je naam, profielcode, werkgevers, klanten, contactgegevens, cv of salaris. Zoekmachines nemen het niet op.</p>
+					<p class="fine"><strong>Let op:</strong> staat je profiel openbaar, dan kan ook een bedrijf op je blokkeerlijst het zien als het niet is ingelogd. Een aanbod sturen kan dat bedrijf nooit.</p>
+					<input type="hidden" name="publiek_overzicht_veld" value="1">
+					<input type="hidden" name="publiek_samen" value="1">
+					<label class="check-label"><input type="checkbox" name="publiek_overzicht" value="1"<?php checked( get_post_meta( $k['id'], 'publiek_overzicht', true ) && get_post_meta( $k['id'], 'publiek_profiel', true ) ); ?>> Toon mijn profiel ook aan bezoekers zonder account</label>
 					<?php if ( $k['zichtbaar'] && flipwork_publiek_profiel_mag( $k['id'] ) ) : ?>
-						<p class="fine"><a href="<?php echo esc_url( $k['url'] ); ?>">Bekijk je profiel</a> en kies bovenaan "Zo ziet iedereen het".</p>
+						<p class="fine"><a href="<?php echo esc_url( $k['url'] ); ?>">Bekijk je profiel</a> en kies bovenaan "Zo ziet iedereen het". Uitgelogd zie je precies wat een bezoeker ziet.</p>
 					<?php endif; ?>
 				</div>
 				<?php elseif ( flipwork_publiek_aan() ) : wp_enqueue_style( 'flipwork-paginas' ); ?>
