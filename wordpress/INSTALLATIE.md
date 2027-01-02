@@ -322,3 +322,7 @@ Alles is getest in een lokale WordPress 6.6 met alle rollen: account maken, prof
 - Staat er in het blok *Kop met menu* een logo als afbeelding, dan draait nu ook daarvan de kaart om als je scrolt. Alleen het linkerdeel van de afbeelding draait, de naam en de tagline staan stil.
 - Nieuw in het blok, onder *Logo*: **Kaart in het logo draait om als je scrolt** (standaard aan) en **Breedte van de kaart in de logo-afbeelding** (standaard 31 procent, dat past bij het Flipwork-logo met tagline). Draait er een stukje tekst mee, maak het getal dan kleiner.
 - Bij "minder beweging" staat het logo stil.
+
+### Knoppen op smalle schermen (4.11.2)
+
+- Op telefoons (tot 480 pixels breed) mag de tekst van een grote knop nu over twee regels lopen. Zo past bijvoorbeeld *Account maken als werkgever* onderaan *Kandidaten zoeken* weer in beeld.
