@@ -354,6 +354,19 @@ Er is een nieuwe pagina **Voor bedrijven** (`/voor-bedrijven/`): alles wat een w
 - De oude pagina Prijzen (`/prijzen/`) stuurt door naar de prijzen op Voor bedrijven, zodat oude links blijven werken. Zet je Voor bedrijven offline, dan toont Prijzen weer zichzelf.
 - Dit gebeurt één keer, bij de update. De oude homepage blijft als revisie bewaard.
 
+### Lagere tarieven: €24,95 per ja, 5% bij aanname (4.16.0)
+
+Het model blijft hetzelfde als in 4.15, alleen de bedragen zakken: **€24,95 per kandidaat die ja zegt**, en bij een aanname **5% van het bruto jaarsalaris, min de €24,95**. Bij €4.000 per maand is dat €24,95 bij de ja, €2.375,05 bij de aanname en €2.400 in totaal.
+
+Bij de update gebeurt één keer:
+
+- **Instellingen > Flipwork > Kosten**: stond het bedrag per ja op 49,95 (of nog op 195) en het percentage op 7,5 (of nog op 10), dan worden dat 24,95 en 5. Heb je zelf andere bedragen ingevuld, dan verandert er niets.
+- **Algemene voorwaarden, artikel 7**: de bedragen worden de nieuwe, als de tekst nog die van de plugin is. De datum bovenaan wordt die van de update.
+- **Vragen op Voor bedrijven** (*Wanneer betaal ik?*, het rekenvoorbeeld en *Wat als meer kandidaten ja zeggen?*) krijgen de nieuwe bedragen, als je ze niet zelf had aangepast.
+- Het prijzenblok, de calculator, het aanbodformulier en *Kandidaat aangenomen melden* nemen de bedragen altijd uit de instellingen.
+
+Kom je van 4.14, dan gaat de site in één keer naar de nieuwe tarieven.
+
 ### Eén prijsmodel voor werkgevers, met calculator (4.15.0)
 
 Werkgevers kiezen niet meer tussen twee tarieven. Voor iedereen geldt: **€49,95 per kandidaat die ja zegt**, en bij een aanname **7,5% van het bruto jaarsalaris, min de €49,95** die voor die ja al betaald is. Voor een aanname betaal je dus nooit meer dan 7,5%. Bedragen exclusief btw.

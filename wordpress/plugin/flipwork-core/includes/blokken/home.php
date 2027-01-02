@@ -738,7 +738,7 @@ flipwork_blok(
 
 /**
  * Vult de prijzen uit Instellingen > Flipwork > Kosten in een tekst in (4.15):
- * {ja} = het bedrag per ja (€49,95), {pct} = het percentage bij aanname (7,5%), {contact} = het bedrag per ja zonder € (49,95).
+ * {ja} = het bedrag per ja (€24,95), {pct} = het percentage bij aanname (5%), {contact} = het bedrag per ja zonder € (24,95).
  */
 function flipwork_prijs_tokens( $tekst ) {
 	return strtr(

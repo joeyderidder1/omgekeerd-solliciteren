@@ -749,8 +749,7 @@ function flipwork_voorwaarden_kosten_415( $oud_euro, $oud_pct ) {
 		return;
 	}
 	$inhoud = (string) get_post_field( 'post_content', $vw );
-	$euro   = esc_html( flipwork_bedrag( flipwork_tarief_contact() ) );
-	$pct    = esc_html( flipwork_procent( flipwork_tarief_aanname() ) );
+	$t      = flipwork_voorwaarden_tarieven_416( flipwork_tarief_contact(), flipwork_tarief_aanname() );
 	$li     = function ( $t ) {
 		return "<li>" . $t . "</li>";
 	};
@@ -758,9 +757,9 @@ function flipwork_voorwaarden_kosten_415( $oud_euro, $oud_pct ) {
 		flipwork_p( 'Voor werkgevers zijn een account, zoeken, profielen bekijken en een aanbod sturen gratis. Je betaalt alleen bij resultaat, volgens het tarief dat in het aanbodformulier staat op het moment dat je het aanbod verstuurt. Er zijn twee tarieven:' )
 			=> flipwork_p( 'Voor werkgevers zijn een account, zoeken, profielen bekijken en een aanbod sturen gratis. Je betaalt alleen bij resultaat, volgens de tarieven die in het aanbodformulier staan op het moment dat je het aanbod verstuurt:' ),
 		$li( '<strong>Per contact</strong>: ' . esc_html( $oud_euro ) . ' per kandidaat die ja zegt op je aanbod. Zegt de kandidaat nee of reageert die niet, dan betaal je niets. Neem je de kandidaat daarna aan, dan komt er niets bij.' )
-			=> $li( '<strong>Bij een ja</strong>: ' . $euro . ' per kandidaat die ja zegt op je aanbod, ook als je die kandidaat daarna niet aanneemt. Zegt de kandidaat nee of reageert die niet, dan betaal je niets.' ),
+			=> $t['ja'],
 		'<li><strong>Per aanname</strong>: ' . esc_html( $oud_pct ) . ' van het bruto jaarsalaris van de kandidaat die je aanneemt. Neem je niemand aan, dan betaal je niets. Het jaarsalaris'
-			=> '<li><strong>Bij een aanname</strong>: ' . $pct . ' van het bruto jaarsalaris van de kandidaat die je aanneemt, min de ' . $euro . ' die je voor de ja van die kandidaat al betaalde. Het jaarsalaris',
+			=> $t['aanname'],
 		$li( 'Je ontvangt de factuur per e-mail. Je betaalt binnen 14 dagen na de factuurdatum.' )
 			=> $li( 'Na elke ja ontvang je een factuur voor het bedrag per ja. Na een aanname ontvang je een factuur voor het percentage van het jaarsalaris, met het bedrag voor die ja ervan af. Is dat percentage lager dan het bedrag per ja, dan betaal je bij de aanname niets meer en krijg je niets terug.' ) . "\n<!-- /wp:list-item -->\n\n<!-- wp:list-item -->\n" . $li( 'Je ontvangt de facturen per e-mail. Je betaalt binnen 14 dagen na de factuurdatum.' ),
 	);
@@ -811,6 +810,108 @@ function flipwork_installeer_tekst_415() {
 		}
 		$oud   = parse_blocks( $inhoud );
 		$nieuw = flipwork_blokken_prijzen_415( flipwork_blokken_vervang( $oud, $map ) );
+		if ( $nieuw !== $oud ) {
+			wp_update_post( array( 'ID' => (int) $id, 'post_content' => wp_slash( serialize_blocks( $nieuw ) ) ) );
+		}
+	}
+}
+
+/**
+ * De teksten in artikel 7 van de voorwaarden waar de bedragen in staan (sinds 4.15), voor een bedrag per ja en
+ * een percentage. 'aanname' is het begin van het punt, tot "Het jaarsalaris".
+ */
+function flipwork_voorwaarden_tarieven_416( $ja, $procent ) {
+	$euro = esc_html( flipwork_bedrag( $ja ) );
+	$pct  = esc_html( flipwork_procent( $procent ) );
+	return array(
+		'ja'      => '<li><strong>Bij een ja</strong>: ' . $euro . ' per kandidaat die ja zegt op je aanbod, ook als je die kandidaat daarna niet aanneemt. Zegt de kandidaat nee of reageert die niet, dan betaal je niets.</li>',
+		'aanname' => '<li><strong>Bij een aanname</strong>: ' . $pct . ' van het bruto jaarsalaris van de kandidaat die je aanneemt, min de ' . $euro . ' die je voor de ja van die kandidaat al betaalde. Het jaarsalaris',
+	);
+}
+
+/**
+ * 4.16.0: lagere tarieven, €24,95 per ja en 5% bij aanname (min de €24,95). Eén keer per site.
+ * - Instellingen: stond het bedrag per ja op 49,95 (of nog op 195) en het percentage op 7,5 (of nog op 10),
+ *   dan worden dat 24,95 en 5. Een eigen bedrag blijft staan.
+ * - Algemene voorwaarden, artikel 7: de oude bedragen worden de nieuwe, als de tekst nog die van de plugin is.
+ * - De vragen over kosten op Voor bedrijven (met de bedragen erin) krijgen de nieuwe bedragen, als ze nog
+ *   letterlijk de tekst van 4.15 zijn. Liniaal: de balk "Flipwork, bij aanname" loopt tot het nieuwe percentage.
+ * Het prijzenblok en de calculator volgen de instellingen vanzelf ({ja} en {pct}).
+ * Draait na de update naar 4.15, dus ook een site die van 4.14 komt, komt hier goed uit.
+ */
+function flipwork_installeer_tarieven_416() {
+	if ( get_option( 'flipwork_tarieven_416' ) ) {
+		return;
+	}
+	update_option( 'flipwork_tarieven_416', 1, false );
+	$oud_ja  = (float) get_option( 'flipwork_tarief_contact', 49.95 );
+	$oud_pct = (float) get_option( 'flipwork_tarief_aanname', 7.5 );
+	$nieuw_ja  = in_array( round( $oud_ja, 2 ), array( 49.95, 195.0 ), true ) ? 24.95 : $oud_ja;
+	$nieuw_pct = in_array( round( $oud_pct, 2 ), array( 7.5, 10.0 ), true ) ? 5.0 : $oud_pct;
+	if ( $nieuw_ja === $oud_ja && $nieuw_pct === $oud_pct ) {
+		return; // Eigen bedragen: niets aan te passen.
+	}
+	update_option( 'flipwork_tarief_contact', $nieuw_ja );
+	update_option( 'flipwork_tarief_aanname', $nieuw_pct );
+
+	// Artikel 7 van de voorwaarden.
+	$vw = flipwork_page_id( 'voorwaarden' );
+	if ( $vw && get_post_status( $vw ) && 'trash' !== get_post_status( $vw ) ) {
+		$inhoud = (string) get_post_field( 'post_content', $vw );
+		$oud    = flipwork_voorwaarden_tarieven_416( $oud_ja, $oud_pct );
+		$nieuw  = flipwork_voorwaarden_tarieven_416( $nieuw_ja, $nieuw_pct );
+		if ( false !== strpos( $inhoud, $oud['ja'] ) && false !== strpos( $inhoud, $oud['aanname'] ) ) {
+			$inhoud = strtr( $inhoud, array( $oud['ja'] => $nieuw['ja'], $oud['aanname'] => $nieuw['aanname'] ) );
+			$inhoud = preg_replace( '#<em>Laatst bijgewerkt: [^<]*\.</em>#u', '<em>Laatst bijgewerkt: ' . esc_html( date_i18n( 'j F Y' ) ) . '.</em>', $inhoud, 1 );
+			wp_update_post( array( 'ID' => $vw, 'post_content' => wp_slash( $inhoud ) ) );
+		}
+	}
+
+	// Vragen met de oude bedragen, en de liniaal.
+	$oude_vragen  = flipwork_bedrijven_vragen_kosten( $oud_ja, $oud_pct );
+	$nieuwe_vragen = flipwork_bedrijven_vragen_kosten( $nieuw_ja, $nieuw_pct );
+	$map = array();
+	foreach ( $oude_vragen as $i => $v ) {
+		$map[ $v['antwoord'] ] = $nieuwe_vragen[ $i ]['antwoord'];
+	}
+	$loop = function ( $blokken ) use ( &$loop, $map, $oud_pct, $nieuw_pct ) {
+		foreach ( $blokken as $i => $blok ) {
+			$naam = $blok['blockName'] ?? '';
+			if ( 'flipwork/vragen' === $naam && ! empty( $blok['attrs']['items'] ) && is_array( $blok['attrs']['items'] ) ) {
+				foreach ( $blok['attrs']['items'] as $j => $v ) {
+					if ( is_array( $v ) && isset( $v['antwoord'], $map[ $v['antwoord'] ] ) ) {
+						$blokken[ $i ]['attrs']['items'][ $j ]['antwoord'] = $map[ $v['antwoord'] ];
+					}
+				}
+			}
+			if ( 'flipwork/prijzen-liniaal' === $naam && ! empty( $blok['attrs']['balken'] ) && is_array( $blok['attrs']['balken'] ) ) {
+				foreach ( $blok['attrs']['balken'] as $j => $b ) {
+					if ( is_array( $b ) && 'Flipwork, bij aanname' === ( $b['naam'] ?? '' ) && (float) ( $b['tot'] ?? 0 ) === $oud_pct ) {
+						$blokken[ $i ]['attrs']['balken'][ $j ]['tot'] = $nieuw_pct;
+					}
+				}
+			}
+			if ( ! empty( $blok['innerBlocks'] ) ) {
+				$blokken[ $i ]['innerBlocks'] = $loop( $blok['innerBlocks'] );
+			}
+		}
+		return $blokken;
+	};
+	$ids = get_posts(
+		array(
+			'post_type'   => array( 'page', 'wp_block', 'wp_template', 'wp_template_part' ),
+			'post_status' => 'any',
+			'numberposts' => -1,
+			'fields'      => 'ids',
+		)
+	);
+	foreach ( $ids as $id ) {
+		$inhoud = (string) get_post_field( 'post_content', $id );
+		if ( false === strpos( $inhoud, '<!-- wp:flipwork/' ) ) {
+			continue;
+		}
+		$oud   = parse_blocks( $inhoud );
+		$nieuw = $loop( $oud );
 		if ( $nieuw !== $oud ) {
 			wp_update_post( array( 'ID' => (int) $id, 'post_content' => wp_slash( serialize_blocks( $nieuw ) ) ) );
 		}

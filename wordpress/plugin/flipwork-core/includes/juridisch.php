@@ -76,12 +76,12 @@ function flipwork_tarief() {
 
 /** Het bedrag per ja (de kandidaat zegt ja op een aanbod), exclusief btw. */
 function flipwork_tarief_contact() {
-	return round( max( 0, (float) get_option( 'flipwork_tarief_contact', 49.95 ) ), 2 );
+	return round( max( 0, (float) get_option( 'flipwork_tarief_contact', 24.95 ) ), 2 );
 }
 
 /** Het percentage van het bruto jaarsalaris bij een aanname. Het bedrag per ja gaat daar af. */
 function flipwork_tarief_aanname() {
-	return (float) get_option( 'flipwork_tarief_aanname', 7.5 );
+	return (float) get_option( 'flipwork_tarief_aanname', 5 );
 }
 
 /** Wat een aanname in totaal nog kost bij een bruto maandsalaris: het percentage van 12 × het maandsalaris, min het bedrag per ja. */
@@ -145,8 +145,8 @@ add_action(
 		register_setting( 'flipwork', 'flipwork_testfase', array( 'type' => 'integer', 'default' => 1, 'sanitize_callback' => function ( $v ) { return $v ? 1 : 0; } ) );
 		register_setting( 'flipwork', 'flipwork_testfase_tekst', array( 'type' => 'string', 'default' => '', 'sanitize_callback' => 'sanitize_text_field' ) );
 		register_setting( 'flipwork', 'flipwork_tarief', array( 'type' => 'string', 'default' => 'gratis', 'sanitize_callback' => function ( $v ) { return 'betaald' === $v ? 'betaald' : 'gratis'; } ) );
-		register_setting( 'flipwork', 'flipwork_tarief_contact', array( 'type' => 'number', 'default' => 49.95, 'sanitize_callback' => function ( $v ) { return max( 0, round( (float) str_replace( ',', '.', (string) $v ), 2 ) ); } ) );
-		register_setting( 'flipwork', 'flipwork_tarief_aanname', array( 'type' => 'number', 'default' => 7.5, 'sanitize_callback' => function ( $v ) { return max( 0, min( 100, (float) str_replace( ',', '.', (string) $v ) ) ); } ) );
+		register_setting( 'flipwork', 'flipwork_tarief_contact', array( 'type' => 'number', 'default' => 24.95, 'sanitize_callback' => function ( $v ) { return max( 0, round( (float) str_replace( ',', '.', (string) $v ), 2 ) ); } ) );
+		register_setting( 'flipwork', 'flipwork_tarief_aanname', array( 'type' => 'number', 'default' => 5, 'sanitize_callback' => function ( $v ) { return max( 0, min( 100, (float) str_replace( ',', '.', (string) $v ) ) ); } ) );
 		register_setting( 'flipwork', 'flipwork_tarief_betaling', array( 'type' => 'string', 'default' => 'Je ontvangt de factuur per e-mail.', 'sanitize_callback' => 'sanitize_text_field' ) );
 	}
 );
