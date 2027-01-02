@@ -354,11 +354,12 @@ function flipwork_render_inloggen( $a ) {
 	$fout     = function ( $key ) use ( $err ) {
 		return isset( $err[ $key ] ) ? '<span class="field-error" id="fout-' . esc_attr( $key ) . '">' . wp_kses_post( $err[ $key ] ) . '</span>' : '';
 	};
-	$focus_reg = $reg ? ' data-focus' : '';
+	$focus_reg   = $reg ? ' data-focus' : '';
+	$focus_login = ( ! $reg && $login ) ? ' data-focus' : '';
 
 	$h  = '<div class="wrap page flipwork-inloggen">' . flipwork_melding_html() . '<div class="auth">';
 	// Inloggen.
-	$h .= '<form class="card" id="login" method="post" novalidate data-geen-vinkjes>';
+	$h .= '<form class="card" id="login" method="post" novalidate data-geen-vinkjes' . $focus_login . '>';
 	$h .= '<input type="hidden" name="flipwork_action" value="inloggen">' . flipwork_nonce_field( 'flipwork_inloggen' );
 	if ( $redirect ) {
 		$h .= '<input type="hidden" name="redirect_to" value="' . esc_attr( $redirect ) . '">';
@@ -399,7 +400,10 @@ function flipwork_render_inloggen( $a ) {
 	if ( $a['onder'] ) {
 		$h .= '<p class="fine">' . esc_html( $a['onder'] ) . '</p>';
 	}
-	return $h . '</form></div></div>';
+	$h .= '</form></div>';
+	// Op mobiel staat "Account aanmaken" boven "Inloggen" (app.css). Ging er iets mis, dan schuift de pagina naar dat formulier.
+	$h .= '<script>(function(){var d=document.currentScript.parentNode.querySelector("[data-focus]");if(d){setTimeout(function(){d.scrollIntoView({block:"start"});},50);}})();</script>';
+	return $h . '</div>';
 }
 
 /* =========================================================================
