@@ -28,6 +28,8 @@ add_action(
 		flipwork_add_roles();
 		flipwork_insert_default_terms();
 		flipwork_create_pages();
+		// Vóór de menu's, zodat de menulink Privacy meteen naar de privacyverklaring gaat (4.14). Daarna doet de aanroep verderop niets meer.
+		flipwork_installeer_juridisch_35();
 		flipwork_installeer_paginas_31();
 		flipwork_migreer_v1();
 		flipwork_installeer_menus();
@@ -43,6 +45,8 @@ add_action(
 		flipwork_installeer_tekst_4120();
 		flipwork_installeer_menus_413();
 		flipwork_installeer_bedrijven_413();
+		flipwork_installeer_tekst_414();
+		flipwork_installeer_juridisch_414();
 		update_option( 'flipwork_db_version', FLIPWORK_VERSION );
 		flush_rewrite_rules( false );
 	},

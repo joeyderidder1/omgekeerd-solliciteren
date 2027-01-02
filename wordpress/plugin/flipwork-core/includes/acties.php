@@ -163,11 +163,13 @@ function flipwork_handle_register() {
 		'naam'       => flipwork_post( 'naam' ),
 		'email'      => flipwork_post( 'email', 'email' ),
 		'kvk_nummer' => flipwork_kvk_schoon( flipwork_post( 'kvk_nummer' ) ),
+		'contactpersoon' => mb_substr( flipwork_post( 'contactpersoon' ), 0, 100 ),
 		'wachtwoord' => flipwork_post( 'wachtwoord', 'raw' ),
 		'akkoord'    => ! empty( $_POST['akkoord'] ),
 	);
 	if ( 'werkgever' !== $data['rol'] ) {
-		$data['kvk_nummer'] = '';
+		$data['kvk_nummer']     = '';
+		$data['contactpersoon'] = '';
 	}
 
 	$errors = array();
@@ -176,6 +178,9 @@ function flipwork_handle_register() {
 	}
 	if ( 'werkgever' === $data['rol'] && flipwork_kvk_fout( $data['kvk_nummer'] ) ) {
 		$errors['kvk_nummer'] = flipwork_kvk_fout( $data['kvk_nummer'] );
+	}
+	if ( 'werkgever' === $data['rol'] && '' === trim( $data['contactpersoon'] ) ) {
+		$errors['contactpersoon'] = 'Vul de naam van de contactpersoon in.';
 	}
 	$bevestigen = flipwork_email_bevestigen_aan();
 	if ( ! is_email( $data['email'] ) ) {
@@ -188,7 +193,7 @@ function flipwork_handle_register() {
 		$errors['wachtwoord'] = 'Kies een wachtwoord van minstens 8 tekens.';
 	}
 	if ( ! $data['akkoord'] ) {
-		$errors['akkoord'] = 'Ga akkoord met de privacyverklaring.';
+		$errors['akkoord'] = flipwork_voorwaarden_url() ? 'Ga akkoord met de algemene voorwaarden en de privacyverklaring.' : 'Ga akkoord met de privacyverklaring.';
 	}
 	unset( $data['wachtwoord'] );
 	if ( flipwork_grens_bereikt( 'registreren', flipwork_ip() ) ) {
@@ -234,6 +239,7 @@ function flipwork_handle_register() {
 		wp_update_post( array( 'ID' => $profile_id, 'post_title' => $data['naam'] ) );
 		update_post_meta( $profile_id, 'bedrijfsnaam', $data['naam'] );
 		update_post_meta( $profile_id, 'kvk_nummer', $data['kvk_nummer'] );
+		update_post_meta( $profile_id, 'contactpersoon', $data['contactpersoon'] );
 		if ( ! get_option( 'flipwork_werkgever_goedkeuring', 1 ) ) {
 			update_user_meta( $user_id, 'flipwork_goedgekeurd', 1 );
 		} elseif ( ! $bevestigen ) {
@@ -243,6 +249,9 @@ function flipwork_handle_register() {
 		$profile_id = flipwork_ensure_profile( $user_id, 'kandidaat' );
 		update_post_meta( $profile_id, 'voornaam', $data['naam'] );
 	}
+
+	// Wanneer en met welke versie van de voorwaarden en de privacyverklaring iemand akkoord ging (bewijs van akkoord).
+	update_user_meta( $user_id, 'flipwork_akkoord', array( 'op' => time(), 'voorwaarden' => flipwork_pagina_versie( flipwork_page_id( 'voorwaarden' ) ), 'privacy' => flipwork_pagina_versie( (int) get_option( 'wp_page_for_privacy_policy' ) ) ) );
 
 	if ( $bevestigen ) {
 		// Niet inloggen: eerst het adres bevestigen. De welkomstmail volgt na de bevestiging.
@@ -445,6 +454,10 @@ function flipwork_handle_profiel() {
 	// Openbaar profiel: een aparte toestemming, en alleen samen met de kaart in het overzicht.
 	if ( isset( $_POST['publiek_profiel_veld'] ) || isset( $_POST['publiek_overzicht_veld'] ) ) {
 		$profiel = isset( $_POST['publiek_profiel_veld'] ) ? ! empty( $_POST['publiek_profiel'] ) : (bool) get_post_meta( $id, 'publiek_profiel', true );
+		// Stand met één vinkje (Instellingen > Wie staat erin): kaart en profiel gaan samen aan of uit.
+		if ( ! empty( $_POST['publiek_samen'] ) ) {
+			$profiel = ! empty( $_POST['publiek_overzicht'] );
+		}
 		if ( $profiel && get_post_meta( $id, 'publiek_overzicht', true ) ) {
 			if ( ! get_post_meta( $id, 'publiek_profiel', true ) ) {
 				update_post_meta( $id, 'publiek_profiel_op', time() );

@@ -5,7 +5,8 @@
  * Velden van een kandidaat (post meta):
  *   openbaar   functietitel, ervaring_jaren, samenvatting (over mij), regio, uren, salaris_min,
  *              beschikbaarheid, zoekstatus, werkplekken (lijst), opleiding, werkervaring (lijst), projecten (lijst)
- *   na een ja  voornaam, achternaam, telefoon, linkedin, huidige_werkgever, cv (bijlage-ID)
+ *   na een ja  voornaam, achternaam, telefoon, linkedin, cv (bijlage-ID), werkgever per functie, klant en link per project
+ *   alleen jij huidige_werkgever (geheugensteun voor de blokkeerlijst; geen bedrijf ziet dit veld)
  *   taxonomie  specialisme (vakgebied of functie), vaardigheid (vaardigheden en tools), provincie
  *   projecten  per project: titel, klant, rol, branche, tools, aanpak, link en resultaten (optioneel, mag leeg)
  *   overig     profiel_zichtbaar, blokkeerlijst (één per regel), bevestigd_op
@@ -81,6 +82,21 @@ function flipwork_kandidaat( $id ) {
 		} ) );
 	}
 	return $k;
+}
+
+/**
+ * Wat een bedrijf pas ziet nadat de kandidaat ja zei op zijn aanbod. Eén lijst voor de profielpagina en de
+ * privacyverklaring, zodat ze altijd hetzelfde zeggen. Klopt met templates/kandidaat.php: alleen deze velden
+ * staan pas na een ja in de HTML. (De huidige werkgever uit stap 2 ziet geen enkel bedrijf; die is voor jezelf.)
+ */
+function flipwork_na_ja_lijst() {
+	return array(
+		'Voor- en achternaam',
+		'E-mail, telefoon en LinkedIn',
+		'Cv, als de kandidaat dat uploadde',
+		'Namen van werkgevers',
+		'Klanten bij projecten en links naar werk',
+	);
 }
 
 function flipwork_naam( $k ) {

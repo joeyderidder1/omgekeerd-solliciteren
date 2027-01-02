@@ -67,7 +67,7 @@ function flipwork_home_fotoblokken() {
 			'foto'      => flipwork_img( 'kandidaat-telefoon.webp', 'Een jonge man in een geruit overhemd kijkt lachend naar zijn telefoon' ),
 			'label'     => 'Voor werkzoekenden',
 			'kop'       => 'Geen brieven, *geen vacaturelijsten*',
-			'tekst'     => "Je maakt één keer een anoniem profiel en reageert op wat binnenkomt: ja, nee of ja-maar. Een aanbod staat op je telefoon, met functie en salaris.\n\nBlokkeer je huidige werkgever, dan ziet die je profiel niet.",
+			'tekst'     => "Je maakt één keer een anoniem profiel en reageert op wat binnenkomt: ja, nee of ja-maar. Een aanbod staat op je telefoon, met functie en salaris.\n\nZet je huidige werkgever op je blokkeerlijst. Ingelogd ziet die je profiel dan niet.",
 			'knop'      => 'Maak je profiel',
 			'knop_link' => 'pagina:registreren',
 		),
@@ -77,7 +77,7 @@ function flipwork_home_fotoblokken() {
 			'achtergrond' => 'zacht',
 			'label'       => 'Voor werkgevers',
 			'kop'         => 'Kies zelf je *nieuwe collega*',
-			'tekst'       => "Zoek op ervaring, vaardigheden en regio en stuur een aanbod naar wie past. Zegt de kandidaat ja, dan zien jullie elkaar en plan je het eerste gesprek.\n\nGeen stapels brieven en geen bureau ertussen. Je betaalt per contact, of pas als je iemand aanneemt.",
+			'tekst'       => "Zoek op ervaring, vaardigheden en regio en stuur een aanbod naar wie past. Zegt de kandidaat ja, dan krijg je naam, contactgegevens en cv en plan je het eerste gesprek.\n\nGeen stapels brieven en geen bureau ertussen. Je betaalt per contact, of pas als je iemand aanneemt.",
 			'knop'        => 'Alles voor bedrijven',
 			'knop_link'   => 'pagina:bedrijven',
 		),
@@ -468,6 +468,192 @@ add_action(
 			return;
 		}
 		wp_safe_redirect( strtok( (string) get_permalink( $pid ), '#' ) . '#prijzen', 301 );
+		exit;
+	}
+);
+
+/**
+ * 4.14.0: testfeedback op privacy en voorwaarden. Eén keer per site, op pagina's, herbruikbare blokken en sjablonen.
+ * Alleen letterlijke oude standaardteksten in Flipwork-blokken worden vervangen; een eigen tekst blijft staan:
+ * - de blokkeerlijst belooft niet meer "nooit": een geblokkeerd bedrijf ziet je profiel niet als het is ingelogd;
+ * - wat een bedrijf na een ja krijgt, is overal dezelfde lijst (naam, contactgegevens, cv, werkgevers en klanten);
+ * - "Pas als de kandidaat ja zegt, zien ze elkaar" zegt nu wat er echt gebeurt;
+ * - de voornaam is verplicht, maar een bedrijf ziet hem pas na een ja;
+ * - de tijdlijn heet geen "eerste week" meer (hij loopt tot dag 9).
+ */
+function flipwork_tekst_vervangingen_414() {
+	return array(
+		'Zet je huidige werkgever op je blokkeerlijst. Dan ziet dat bedrijf je profiel nooit. We vragen' => 'Zet je huidige werkgever op je blokkeerlijst. Dan ziet dat bedrijf je profiel niet als het is ingelogd en kan het je geen aanbod sturen. We vragen',
+		'Niet als je het bedrijf op je blokkeerlijst zet. Dan komt je profiel nooit in hun zoekresultaten.' => 'Niet als je het bedrijf op je blokkeerlijst zet. Dan ziet het je profiel niet als het is ingelogd en kan het je geen aanbod sturen. Zet je je profiel zelf openbaar, dan kan iedereen het zonder account zien, ook je werkgever, maar nooit met je naam.',
+		'Zet je huidige werkgever op je **blokkeerlijst**. Dan komt dat bedrijf je profiel nooit tegen, ook niet in de zoekresultaten.' => 'Zet je huidige werkgever op je **blokkeerlijst**. Dan ziet dat bedrijf je profiel niet als het is ingelogd en kan het je geen aanbod sturen.',
+		'Zet je huidige werkgever, of elk ander bedrijf, op je blokkeerlijst. Je profiel komt dan nooit in hun zoekresultaten.' => 'Zet je huidige werkgever, of elk ander bedrijf, op je blokkeerlijst. Ingelogd ziet dat bedrijf je profiel dan niet, en het kan je geen aanbod sturen.',
+		'Blokkeer je werkgever, dan ziet die je profiel niet' => 'Blokkeer je huidige werkgever',
+		'Blokkeer je huidige werkgever, dan ziet die je profiel niet.' => 'Zet je huidige werkgever op je blokkeerlijst. Ingelogd ziet die je profiel dan niet.',
+		'Pas als jij ja zegt, delen we je naam, cv en contactgegevens.' => 'Pas als jij ja zegt, delen we je naam, contactgegevens en cv, en de namen van je werkgevers en klanten.',
+		'Pas als de kandidaat ja zegt, zien ze elkaar.' => 'De kandidaat ziet bij een aanbod meteen welk bedrijf het is. Zegt de kandidaat ja, dan krijgen ze elkaars naam en contactgegevens.',
+		'Zegt de kandidaat ja, dan zien jullie elkaar en plan je het eerste gesprek.' => 'Zegt de kandidaat ja, dan krijg je naam, contactgegevens en cv en plan je het eerste gesprek.',
+		'Je vak, vaardigheden, ervaring en wat je zoekt. Naam en foto zijn niet nodig.' => 'Je vak, vaardigheden, ervaring en wat je zoekt. Je voornaam is verplicht, maar bedrijven zien je naam pas na jouw ja. Een foto is niet nodig.',
+		'Na jouw ja krijgt het bedrijf je naam, cv en contactgegevens.' => 'Na jouw ja krijgt het bedrijf je naam, contactgegevens en cv, en de namen van je werkgevers en klanten. Jij krijgt de contactgegevens van het bedrijf.',
+		'Na een ja zie je naam, cv en contactgegevens.' => 'Na een ja zie je naam, contactgegevens en cv, en de namen van werkgevers en klanten.',
+		'Ongeveer tien minuten. Zonder naam of foto.' => 'Ongeveer tien minuten. Je naam blijft verborgen, een foto is niet nodig.',
+		'Na jouw ja delen we je naam, cv en contact.' => 'Na jouw ja delen we je naam, contactgegevens, cv en werkgevers.',
+		'Zo kan een eerste week eruitzien. Jij bepaalt het tempo.' => 'Zo kunnen de eerste dagen eruitzien, van profiel tot kennismaking. Jij bepaalt het tempo.',
+		'Zo kan een eerste week eruitzien voor een werkzoekende. Jij bepaalt het tempo.' => 'Zo kunnen de eerste dagen eruitzien voor een werkzoekende, van profiel tot kennismaking. Jij bepaalt het tempo.',
+		'Je vak, vaardigheden, ervaring en wat je wilt verdienen. Zonder naam of foto, in ongeveer tien minuten.' => 'Je vak, vaardigheden, ervaring en wat je wilt verdienen, in ongeveer tien minuten. Je naam zien bedrijven pas na je ja, een foto is niet nodig.',
+		'Pas na jouw ja ziet het bedrijf je naam, cv en contact. Bij nee blijf je anoniem.' => 'Pas na jouw ja ziet het bedrijf je naam, contactgegevens en cv. Bij nee blijf je anoniem.',
+		'Je naam, foto, werkgevers en klanten zien bedrijven niet.' => 'Je naam, werkgevers en klanten zien bedrijven pas na jouw ja. Je voornaam is verplicht bij het aanmelden; een foto vragen we niet.',
+		'**Ja:** we delen je naam, cv en contactgegevens met dit ene bedrijf.' => '**Ja:** we delen je naam, contactgegevens en cv, en de namen van je werkgevers en klanten met dit ene bedrijf. Jij krijgt de contactgegevens van het bedrijf.',
+		'De naam, de huidige werkgever en contactgegevens blijven verborgen.' => 'De naam, de namen van werkgevers en klanten en de contactgegevens blijven verborgen tot de kandidaat ja zegt.',
+		'**Ja:** je ziet naam, cv en contactgegevens.' => '**Ja:** je ziet naam, contactgegevens en cv, en de namen van werkgevers en klanten.',
+		'Pas als jij een aanbod van dat bedrijf accepteert. Andere bedrijven blijven alleen je anonieme profiel zien.' => 'Pas als jij een aanbod van dat bedrijf accepteert. Je voornaam is verplicht bij het aanmelden, maar die zien bedrijven pas na jouw ja. Andere bedrijven blijven alleen je anonieme profiel zien.',
+		'Bedrijven zien je naam pas als jij ja zegt.' => 'Verplicht. Bedrijven zien je naam pas als jij ja zegt op hun aanbod.',
+		'Naam, foto, huidige werkgever, klanten en contactgegevens blijven verborgen.' => 'Naam, werkgevers, klanten en contactgegevens blijven verborgen. Een foto vragen we niet.',
+		'Zegt de kandidaat ja op je aanbod, dan zie je naam, cv en contactgegevens.' => 'Zegt de kandidaat ja op je aanbod, dan zie je naam, contactgegevens en cv, en de namen van werkgevers en klanten.',
+		'Een geblokkeerd bedrijf ziet hun profiel niet.' => 'Een geblokkeerd bedrijf ziet hun profiel niet als het is ingelogd, en kan geen aanbod sturen.',
+	);
+}
+
+/** Vervangt de oude standaardteksten in alle instellingen van Flipwork-blokken (ook lijsten). */
+function flipwork_blokken_vervang( $blokken, $map ) {
+	foreach ( $blokken as $i => $blok ) {
+		if ( ! empty( $blok['blockName'] ) && 0 === strpos( $blok['blockName'], 'flipwork/' ) && ! empty( $blok['attrs'] ) ) {
+			array_walk_recursive(
+				$blokken[ $i ]['attrs'],
+				function ( &$w ) use ( $map ) {
+					if ( is_string( $w ) ) {
+						$w = strtr( $w, $map );
+					}
+				}
+			);
+		}
+		if ( ! empty( $blok['innerBlocks'] ) ) {
+			$blokken[ $i ]['innerBlocks'] = flipwork_blokken_vervang( $blok['innerBlocks'], $map );
+		}
+	}
+	return $blokken;
+}
+
+function flipwork_installeer_tekst_414() {
+	if ( get_option( 'flipwork_tekst_414' ) ) {
+		return;
+	}
+	update_option( 'flipwork_tekst_414', 1, false );
+	$map = flipwork_tekst_vervangingen_414();
+	$ids = get_posts(
+		array(
+			'post_type'   => array( 'page', 'wp_block', 'wp_template', 'wp_template_part' ),
+			'post_status' => 'any',
+			'numberposts' => -1,
+			'fields'      => 'ids',
+		)
+	);
+	foreach ( $ids as $id ) {
+		$inhoud = (string) get_post_field( 'post_content', $id );
+		if ( false === strpos( $inhoud, '<!-- wp:flipwork/' ) ) {
+			continue;
+		}
+		$oud   = parse_blocks( $inhoud );
+		$nieuw = flipwork_blokken_vervang( $oud, $map );
+		if ( $nieuw !== $oud ) {
+			wp_update_post( array( 'ID' => (int) $id, 'post_content' => wp_slash( serialize_blocks( $nieuw ) ) ) );
+		}
+	}
+}
+
+/**
+ * 4.14.0: één privacypagina en echte algemene voorwaarden. Eén keer per site.
+ * - De privacyverklaring krijgt de nieuwe tekst (openbaar profiel, één lijst voor wat een bedrijf na een ja ziet,
+ *   blokkeerlijst, contactpersoon), als het nog de tekst van de plugin is. Een eigen tekst blijft staan.
+ * - De pagina Algemene voorwaarden krijgt de volledige voorwaarden en wordt gepubliceerd.
+ * - Menulinks naar de pagina Jouw privacy gaan naar de privacyverklaring en heten Privacy. De pagina Jouw privacy
+ *   stuurt voortaan door (zie hieronder), zodat oude links blijven werken.
+ * De oude versies blijven als revisie bewaard.
+ */
+function flipwork_installeer_juridisch_414() {
+	if ( get_option( 'flipwork_juridisch_414' ) ) {
+		return;
+	}
+	update_option( 'flipwork_juridisch_414', 1, false );
+	$pages = (array) get_option( 'flipwork_pages', array() );
+
+	// Voorwaarden eerst: de privacyverklaring linkt ernaar.
+	$vw = flipwork_page_id( 'voorwaarden' );
+	if ( ! $vw || ! get_post_status( $vw ) || 'trash' === get_post_status( $vw ) ) {
+		$p  = get_page_by_path( 'algemene-voorwaarden' );
+		$vw = $p && 'trash' !== $p->post_status ? (int) $p->ID : 0;
+	}
+	$vw_data = array(
+		'post_title'   => 'Algemene voorwaarden',
+		'post_status'  => 'publish',
+		'post_content' => flipwork_voorwaarden_inhoud(),
+	);
+	if ( $vw ) {
+		wp_update_post( wp_slash( array( 'ID' => $vw ) + $vw_data ) );
+	} else {
+		$vw = (int) wp_insert_post( wp_slash( $vw_data + array( 'post_type' => 'page', 'post_name' => 'algemene-voorwaarden' ) ) );
+	}
+	if ( $vw ) {
+		$pages['voorwaarden'] = $vw;
+		update_option( 'flipwork_pages', $pages );
+	}
+
+	$privacy = (int) get_option( 'wp_page_for_privacy_policy' );
+	if ( $privacy && 'publish' === get_post_status( $privacy ) ) {
+		$inhoud = (string) get_post_field( 'post_content', $privacy );
+		// Alleen de tekst die de plugin zelf schreef (3.5 en later). Een eigen privacyverklaring blijft staan.
+		if ( false !== strpos( $inhoud, 'Werkzoekenden maken een anoniem profiel, bedrijven zoeken daarin en sturen een aanbod.' ) ) {
+			wp_update_post( array( 'ID' => $privacy, 'post_content' => wp_slash( flipwork_privacy_inhoud() ) ) );
+		}
+	}
+
+	// Menulinks naar Jouw privacy: naar de privacyverklaring, met de naam Privacy.
+	$uitleg = flipwork_page_id( 'privacy-uitleg' );
+	if ( ! $uitleg || ! $privacy || $uitleg === $privacy ) {
+		return;
+	}
+	$uitleg_url = untrailingslashit( (string) get_permalink( $uitleg ) );
+	foreach ( (array) wp_get_nav_menus() as $menu ) {
+		foreach ( (array) wp_get_nav_menu_items( $menu->term_id ) as $mi ) {
+			$naar_uitleg = ( 'post_type' === $mi->type && (int) $mi->object_id === $uitleg ) || ( 'custom' === $mi->type && $uitleg_url && untrailingslashit( strtok( (string) $mi->url, '?#' ) ) === $uitleg_url );
+			if ( ! $naar_uitleg ) {
+				continue;
+			}
+			$titel = in_array( trim( (string) $mi->title ), array( 'Jouw privacy', 'Privacy', '' ), true ) ? 'Privacy' : $mi->title;
+			wp_update_nav_menu_item(
+				$menu->term_id,
+				$mi->ID,
+				array(
+					'menu-item-title'     => $titel,
+					'menu-item-status'    => 'publish',
+					'menu-item-type'      => 'post_type',
+					'menu-item-object'    => 'page',
+					'menu-item-object-id' => $privacy,
+					'menu-item-position'  => (int) $mi->menu_order,
+					'menu-item-parent-id' => (int) $mi->menu_item_parent,
+					'menu-item-classes'   => implode( ' ', array_filter( (array) $mi->classes ) ),
+					'menu-item-target'    => $mi->target,
+				)
+			);
+		}
+	}
+}
+
+/**
+ * De oude pagina Jouw privacy stuurt door naar de privacyverklaring: één pagina onder één naam. Zet je de
+ * privacyverklaring offline, dan toont Jouw privacy weer zichzelf.
+ */
+add_action(
+	'template_redirect',
+	function () {
+		$uitleg = flipwork_page_id( 'privacy-uitleg' );
+		if ( ! $uitleg || ! is_page( $uitleg ) ) {
+			return;
+		}
+		$url = flipwork_privacy_url();
+		if ( ! $url || untrailingslashit( $url ) === untrailingslashit( (string) get_permalink( $uitleg ) ) ) {
+			return;
+		}
+		wp_safe_redirect( $url, 301 );
 		exit;
 	}
 );

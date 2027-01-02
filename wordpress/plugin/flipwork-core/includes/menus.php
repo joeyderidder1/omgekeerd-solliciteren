@@ -35,7 +35,7 @@ function flipwork_standaard_menus() {
 				'Zo werkt het',
 				'pagina:werkwijze',
 				array(
-					array( 'Jouw privacy', 'pagina:privacy-uitleg' ),
+					array( 'Privacy', 'pagina:privacy' ),
 					array( 'Vragen', 'pagina:vragen' ),
 				),
 			),
@@ -312,7 +312,7 @@ function flipwork_installeer_menus_43() {
 	update_option( 'flipwork_menus_43', 1, false );
 	$map = array(
 		'zo-werkt-het' => 'werkwijze',
-		'privacy'      => 'privacy-uitleg',
+		'privacy'      => 'privacy',
 		'prijzen'      => 'prijzen',
 		'vragen'       => 'vragen',
 	);
@@ -413,7 +413,7 @@ function flipwork_menu_inkorten( $items, $max = null ) {
  */
 function flipwork_menu_44_groepen() {
 	return array(
-		'werkwijze' => array( 'privacy-uitleg', 'vragen' ),
+		'werkwijze' => array( 'privacy', 'vragen' ),
 		'over-ons'  => array( 'blog', 'nieuws', 'contact' ),
 	);
 }

@@ -42,10 +42,11 @@ function flipwork_publiek_profielen_aan() {
 }
 
 /**
- * Alle online profielen openbaar? (Instellingen > Flipwork > Wie staat erin.) Dan is er geen vinkje per
- * kandidaat nodig: iedereen die online staat, staat in het overzicht en heeft een openbaar profiel
- * (de strenge weergave zonder naam, code, werkgevers, klanten, contact, cv en salaris).
- * Omdat het profiel zelf dan toch openbaar is, worden de kaarten niet meer veralgemeend (k = 1).
+ * Eén vinkje voor een openbaar profiel? (Instellingen > Flipwork > Wie staat erin.) Dan kiest de kandidaat bij
+ * Mijn profiel met één vinkje voor kaart én profiel samen (de strenge weergave zonder naam, code, werkgevers,
+ * klanten, contact, cv en salaris). Omdat het profiel zelf dan toch openbaar is, worden de kaarten niet meer
+ * veralgemeend (k = 1). Tot 4.14 stond hiermee iedereen die online stond openbaar, zonder eigen keuze; sinds
+ * 4.14 is het altijd de keuze van de kandidaat, standaard uit (testfeedback: openbare profielen).
  */
 function flipwork_publiek_alle() {
 	return flipwork_publiek_aan() && (bool) get_option( 'flipwork_publiek_alle', 0 );
@@ -64,7 +65,8 @@ function flipwork_publiek_profiel_mag( $id ) {
 	if ( ! get_post_meta( $id, 'profiel_zichtbaar', true ) || flipwork_beheer_verborgen( $id ) ) {
 		return false;
 	}
-	if ( ! flipwork_publiek_alle() && ( ! get_post_meta( $id, 'publiek_overzicht', true ) || ! get_post_meta( $id, 'publiek_profiel', true ) ) ) {
+	// Altijd de eigen keuze van de kandidaat (sinds 4.14 ook als Instellingen > Wie staat erin aanstaat).
+	if ( ! get_post_meta( $id, 'publiek_overzicht', true ) || ! get_post_meta( $id, 'publiek_profiel', true ) ) {
 		return false;
 	}
 	$dagen = (int) get_option( 'flipwork_actueel_dagen', 0 );
@@ -156,9 +158,8 @@ function flipwork_publiek_ids() {
 		array( 'key' => 'profiel_zichtbaar', 'value' => '1' ),
 		array( 'key' => 'beheer_verborgen', 'compare' => 'NOT EXISTS' ),
 	);
-	if ( ! flipwork_publiek_alle() ) {
-		$meta[] = array( 'key' => 'publiek_overzicht', 'value' => '1' );
-	}
+	// Alleen wie er zelf voor koos (sinds 4.14 ook in de stand met één vinkje).
+	$meta[] = array( 'key' => 'publiek_overzicht', 'value' => '1' );
 	$dagen = (int) get_option( 'flipwork_actueel_dagen', 0 );
 	if ( $dagen > 0 ) {
 		$meta[] = array( 'key' => 'bevestigd_op', 'value' => time() - $dagen * DAY_IN_SECONDS, 'compare' => '>=', 'type' => 'NUMERIC' );

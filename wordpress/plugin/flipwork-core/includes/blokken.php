@@ -290,6 +290,8 @@ function flipwork_link_opties() {
 	foreach ( flipwork_pagina_lijst() as $key => $p ) {
 		$opties[] = array( 'label' => 'Pagina: ' . $p[0], 'value' => 'pagina:' . $key );
 	}
+	$opties[] = array( 'label' => 'Pagina: Privacyverklaring', 'value' => 'pagina:privacy' );
+	$opties[] = array( 'label' => 'Pagina: Algemene voorwaarden', 'value' => 'pagina:voorwaarden' );
 	foreach ( array( 'zo-werkt-het' => 'Zo werkt het', 'privacy' => 'Privacy', 'vragen' => 'Vragen' ) as $anker => $label ) {
 		$opties[] = array( 'label' => 'Sectie op de homepage: ' . $label, 'value' => '#' . $anker );
 	}

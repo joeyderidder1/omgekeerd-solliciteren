@@ -25,7 +25,7 @@ function flipwork_pagina_lijst() {
 		// Sinds 4.2: de uitgebreide uitleg van beide routes. De homepage toont de korte versie.
 		'werkwijze'   => array( 'Zo werkt het', 'werkwijze', 'inhoud' ),
 		// Sinds 4.3: gewone pagina's voor het menu, in plaats van links naar secties op de homepage.
-		'privacy-uitleg' => array( 'Privacy', 'jouw-privacy', 'inhoud' ),
+		// Jouw privacy (privacy-uitleg) is sinds 4.14 geen aparte pagina meer: alles staat in de privacyverklaring.
 		'prijzen'        => array( 'Prijzen', 'prijzen', 'inhoud' ),
 		'vragen'         => array( 'Veelgestelde vragen', 'vragen', 'inhoud' ),
 		// Sinds 4.13: alles voor werkgevers op één pagina, met de prijzen. Vervangt Prijzen in het menu.

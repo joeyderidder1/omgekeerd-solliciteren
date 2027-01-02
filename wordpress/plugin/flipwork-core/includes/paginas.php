@@ -344,7 +344,7 @@ flipwork_blok(
 			),
 			'label'        => array( 'type' => 'text', 'label' => 'Label boven de kop (optioneel)', 'standaard' => '' ),
 			'kop'          => array( 'type' => 'text', 'label' => 'Kop', 'standaard' => 'Waarom Flipwork bestaat', 'help' => 'Woorden tussen *sterretjes* worden grijs.' ),
-			'tekst'        => array( 'type' => 'textarea', 'label' => 'Tekst', 'standaard' => "Op een vacaturesite solliciteer je en hoop je op antwoord. Via een bureau weet je zelden wat er over je wordt gezegd. Bij Flipwork maak je een anoniem profiel en reageren bedrijven op jou, met functie en salaris.\n\nPas als jij ja zegt, delen we je naam, cv en contactgegevens. Blokkeer je huidige werkgever, dan ziet die je profiel niet.", 'help' => 'Een lege regel begint een nieuwe alinea.' ),
+			'tekst'        => array( 'type' => 'textarea', 'label' => 'Tekst', 'standaard' => "Op een vacaturesite solliciteer je en hoop je op antwoord. Via een bureau weet je zelden wat er over je wordt gezegd. Bij Flipwork maak je een anoniem profiel en reageren bedrijven op jou, met functie en salaris.\n\nPas als jij ja zegt, delen we je naam, contactgegevens en cv, en de namen van je werkgevers en klanten. Zet je huidige werkgever op je blokkeerlijst. Ingelogd ziet die je profiel dan niet.", 'help' => 'Een lege regel begint een nieuwe alinea.' ),
 			'knop'         => array( 'type' => 'text', 'label' => 'Knop (optioneel)', 'standaard' => '', 'help' => 'Leeg laten voor geen knop.' ),
 			'knop_link'    => array( 'type' => 'link', 'label' => 'Link van de knop', 'standaard' => 'pagina:registreren' ),
 		),
@@ -791,7 +791,7 @@ function flipwork_pagina_inhoud( $key ) {
 				array(
 					$b( 'flipwork/werkwijze-kop' ),
 					$b( 'flipwork/werkwijze-route' ),
-					$b( 'flipwork/tijdlijn', array( 'achtergrond' => 'zacht', 'lead' => 'Zo kan een eerste week eruitzien voor een werkzoekende. Jij bepaalt het tempo.' ) ),
+					$b( 'flipwork/tijdlijn', array( 'achtergrond' => 'zacht', 'lead' => 'Zo kunnen de eerste dagen eruitzien voor een werkzoekende, van profiel tot kennismaking. Jij bepaalt het tempo.' ) ),
 					$b( 'flipwork/werkwijze-route', array(
 						'anker'     => 'werkgevers',
 						'label'     => 'Voor werkgevers',
@@ -876,8 +876,8 @@ function flipwork_bedrijven_inhoud() {
 				'stijl'       => 'kaarten',
 				'items'       => array(
 					array( 'titel' => 'Wat iemand kan', 'tekst' => 'Vak, ervaring, vaardigheden, projecten en resultaten, regio en beschikbaarheid. Het gewenste salaris staat er als bandbreedte bij, en een matchpercentage laat zien hoe goed het profiel past.' ),
-					array( 'titel' => 'Niet wie het is', 'tekst' => 'Naam, foto, huidige werkgever, klanten en contactgegevens blijven verborgen. E-mailadressen en telefoonnummers in teksten halen we automatisch weg.' ),
-					array( 'titel' => 'Na een ja: alles', 'tekst' => 'Zegt de kandidaat ja op je aanbod, dan zie je naam, cv en contactgegevens. Jij neemt contact op en plant het eerste gesprek.' ),
+					array( 'titel' => 'Niet wie het is', 'tekst' => 'Naam, werkgevers, klanten en contactgegevens blijven verborgen. Een foto vragen we niet. E-mailadressen en telefoonnummers in teksten halen we automatisch weg.' ),
+					array( 'titel' => 'Na een ja: alles', 'tekst' => 'Zegt de kandidaat ja op je aanbod, dan zie je naam, contactgegevens en cv, en de namen van werkgevers en klanten. Jij neemt contact op en plant het eerste gesprek.' ),
 				),
 			) ),
 			$b( 'flipwork/punten', array(
@@ -889,7 +889,7 @@ function flipwork_bedrijven_inhoud() {
 					array( 'titel' => 'Salaris staat altijd in het aanbod', 'tekst' => 'Een aanbod zonder salaris kan niet worden verstuurd. De kandidaat weet meteen waar die aan toe is, dus geen afhakers in de laatste ronde.' ),
 					array( 'titel' => 'Kiezen op vakmanschap', 'tekst' => 'Filteren op leeftijd, geslacht of afkomst kan niet. We vragen er niet eens naar.' ),
 					array( 'titel' => 'Alleen gecontroleerde bedrijven', 'tekst' => 'Elk werkgeversaccount heeft een KvK-nummer dat we nakijken voordat je kunt zoeken.' ),
-					array( 'titel' => 'De kandidaat houdt de regie', 'tekst' => 'Kandidaten kunnen bedrijven blokkeren, zoals hun huidige werkgever. Een geblokkeerd bedrijf ziet hun profiel niet.' ),
+					array( 'titel' => 'De kandidaat houdt de regie', 'tekst' => 'Kandidaten kunnen bedrijven blokkeren, zoals hun huidige werkgever. Een geblokkeerd bedrijf ziet hun profiel niet als het is ingelogd, en kan geen aanbod sturen.' ),
 				),
 			) ),
 			$b( 'flipwork/prijzen' ),

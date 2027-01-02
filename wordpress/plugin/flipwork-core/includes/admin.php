@@ -157,8 +157,8 @@ function flipwork_settings_page() {
 				</tr>
 				<tr>
 					<th scope="row">Wie staat erin</th>
-					<td><input type="hidden" name="flipwork_publiek_alle" value="0"><label><input type="checkbox" name="flipwork_publiek_alle" value="1" <?php checked( get_option( 'flipwork_publiek_alle', 0 ) ); ?>> Alle kandidaten die online staan, zonder vinkje per kandidaat</label>
-					<p class="description">Dan zien bezoekers zonder account op <em>Kandidaten zoeken</em> en bij <em>Uitgelichte profielen</em> iedereen die online staat, en kunnen ze elk profiel openen in de anonieme weergave: geen naam, profielcode, werkgevers, klanten, contactgegevens, cv of salaris, ervaring als band en regio als provincie. Kandidaten zien dit bij <em>Mijn profiel</em>. <strong>Pas ook je privacyverklaring aan</strong> (nu staat daar dat alleen bedrijven met een account het profiel zien) en laat kandidaten het weten. Uit = alleen kandidaten die het zelf aanzetten.</p></td>
+					<td><input type="hidden" name="flipwork_publiek_alle" value="0"><label><input type="checkbox" name="flipwork_publiek_alle" value="1" <?php checked( get_option( 'flipwork_publiek_alle', 0 ) ); ?>> Eén vinkje voor kandidaten: kaart en openbaar profiel samen</label>
+					<p class="description">Kandidaten kiezen bij <em>Mijn profiel</em> met één vinkje of bezoekers zonder account hun profiel mogen zien (standaard uit). Wie het aanzet, staat op <em>Kandidaten zoeken</em> en bij <em>Uitgelichte profielen</em>, en bezoekers kunnen het profiel openen in de anonieme weergave: geen naam, profielcode, werkgevers, klanten, contactgegevens, cv of salaris, ervaring als band en regio als provincie. De kaarten worden dan niet veralgemeend (de minimale groep hieronder geldt niet). Uit = twee aparte vinkjes: een anonieme kaart, en alleen als <em>Profielen openen</em> aanstaat ook het profiel. Tot versie 4.14 stond hiermee iedereen openbaar zonder eigen keuze; dat kan niet meer.</p></td>
 				</tr>
 				<tr>
 					<th scope="row">Profielen openen</th>

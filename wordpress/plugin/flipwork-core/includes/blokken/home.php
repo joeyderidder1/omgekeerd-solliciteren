@@ -294,8 +294,8 @@ flipwork_blok(
 
 function flipwork_standaard_stappen( $wie ) {
 	$s = array(
-		'k' => array( array( 'Je maakt een profiel', 'Je vak, vaardigheden, ervaring en wat je zoekt. Naam en foto zijn niet nodig.' ), array( 'Bedrijven zoeken', 'Ze filteren op vak, vaardigheden en regio en zien alleen je anonieme profiel.' ), array( 'Er komt een aanbod binnen', 'Met functie, salaris en een persoonlijk bericht.' ), array( 'Jij zegt ja, nee of ja, maar', 'Ja, maar met een voorwaarde, zoals een hoger salaris? Dan past het bedrijf het aanbod aan. Bij nee blijft je naam verborgen.' ), array( 'Jullie maken kennis', 'Na jouw ja krijgt het bedrijf je naam, cv en contactgegevens.' ) ),
-		'w' => array( array( 'Je zoekt een nieuwe collega', 'Filter op vak, vaardigheden, regio en beschikbaarheid.' ), array( 'Je opent een profiel', 'Je ziet ervaring, projecten en salarisindicatie. De naam blijft verborgen.' ), array( 'Je stuurt een aanbod', 'Met functie, salaris en een bericht. Zonder salaris gaat het niet de deur uit.' ), array( 'De kandidaat beslist', 'Ja, nee, of ja met een voorwaarde. Bij nee betaal je niets en blijft de kandidaat anoniem.' ), array( 'Jullie maken kennis', 'Na een ja zie je naam, cv en contactgegevens.' ) ),
+		'k' => array( array( 'Je maakt een profiel', 'Je vak, vaardigheden, ervaring en wat je zoekt. Je voornaam is verplicht, maar bedrijven zien je naam pas na jouw ja. Een foto is niet nodig.' ), array( 'Bedrijven zoeken', 'Ze filteren op vak, vaardigheden en regio en zien alleen je anonieme profiel.' ), array( 'Er komt een aanbod binnen', 'Met functie, salaris en een persoonlijk bericht.' ), array( 'Jij zegt ja, nee of ja, maar', 'Ja, maar met een voorwaarde, zoals een hoger salaris? Dan past het bedrijf het aanbod aan. Bij nee blijft je naam verborgen.' ), array( 'Jullie maken kennis', 'Na jouw ja krijgt het bedrijf je naam, contactgegevens en cv, en de namen van je werkgevers en klanten. Jij krijgt de contactgegevens van het bedrijf.' ) ),
+		'w' => array( array( 'Je zoekt een nieuwe collega', 'Filter op vak, vaardigheden, regio en beschikbaarheid.' ), array( 'Je opent een profiel', 'Je ziet ervaring, projecten en salarisindicatie. De naam blijft verborgen.' ), array( 'Je stuurt een aanbod', 'Met functie, salaris en een bericht. Zonder salaris gaat het niet de deur uit.' ), array( 'De kandidaat beslist', 'Ja, nee, of ja met een voorwaarde. Bij nee betaal je niets en blijft de kandidaat anoniem.' ), array( 'Jullie maken kennis', 'Na een ja zie je naam, contactgegevens en cv, en de namen van werkgevers en klanten.' ) ),
 	);
 	return array_map(
 		function ( $x ) {
@@ -309,7 +309,7 @@ function flipwork_standaard_stappen( $wie ) {
 function flipwork_telefoon_scherm( $key ) {
 	$r = flipwork_redact( 's' );
 	$s = array(
-		'k0' => '<div class="ttl">Jouw profiel</div><div class="box"><div class="kvs"><span>Functie</span><b>Allround hovenier</b><span>Vaardigheden</span><b>Bestrating, Snoeien</b><span>Salaris</span><b>€2.900–3.400</b><span>Naam en foto</span><b>Niet nodig</b></div></div><span class="pbtn">Profiel opslaan</span>',
+		'k0' => '<div class="ttl">Jouw profiel</div><div class="box"><div class="kvs"><span>Functie</span><b>Allround hovenier</b><span>Vaardigheden</span><b>Bestrating, Snoeien</b><span>Salaris</span><b>€2.900–3.400</b><span>Naam</span><b>Pas na je ja</b></div></div><span class="pbtn">Profiel opslaan</span>',
 		'k1' => '<div class="ttl">Bedrijven zoeken</div><div class="fine">Hovenier · Bestrating · Utrecht</div><div class="box">Tuinontwerper<span class="fine">5 jaar, Amsterdam</span></div><div class="box me"><b>Allround hovenier</b><span class="fine">7 jaar, Utrecht en omgeving</span><span class="redact" aria-hidden="true"></span></div><div class="box">Boomverzorger<span class="fine">4 jaar, Rotterdam</span></div><div class="fine">De tweede kaart is jouw profiel. Zonder naam, zonder foto.</div>',
 		'k2' => '<div class="ttl">Nieuw aanbod</div><div class="box"><b>Groenwerk Utrecht</b><span>Allround hovenier</span><span class="fine">Utrecht, op locatie, 38 uur</span><span><span class="salaris">€2.900–3.400</span></span><span class="fine">“Je projecten passen precies bij ons werk.”</span></div><span class="pbtn">Bekijk het aanbod</span>',
 		'k3' => '<div class="ttl">Jouw antwoord</div><div class="box"><b>Allround hovenier</b><span class="salaris" style="align-self:flex-start">€2.900–3.400</span><span class="fine">Groenwerk Utrecht ziet nu: ' . $r . '</span></div><span class="pbtn">Ja, deel mijn naam</span><span class="pbtn g">Ja, maar...</span><span class="pbtn g">Nee, bedankt</span>',
@@ -415,7 +415,7 @@ flipwork_blok(
 		'achtergrond'  => 'standaard',
 		'velden'       => array(
 			'kop'      => array( 'type' => 'text', 'label' => 'Kop', 'standaard' => 'Van profiel *tot kennismaking*' ),
-			'lead'     => array( 'type' => 'textarea', 'label' => 'Tekst', 'standaard' => 'Zo kan een eerste week eruitzien. Jij bepaalt het tempo.' ),
+			'lead'     => array( 'type' => 'textarea', 'label' => 'Tekst', 'standaard' => 'Zo kunnen de eerste dagen eruitzien, van profiel tot kennismaking. Jij bepaalt het tempo.' ),
 			'items'    => array(
 				'type'      => 'lijst',
 				'label'     => 'Momenten',
@@ -425,11 +425,11 @@ flipwork_blok(
 					'tekst' => array( 'type' => 'text', 'label' => 'Tekst' ),
 				),
 				'standaard' => array(
-					array( 'dag' => 'Dag 1', 'titel' => 'Je maakt een anoniem profiel', 'tekst' => 'Ongeveer tien minuten. Zonder naam of foto.' ),
+					array( 'dag' => 'Dag 1', 'titel' => 'Je maakt een anoniem profiel', 'tekst' => 'Ongeveer tien minuten. Je naam blijft verborgen, een foto is niet nodig.' ),
 					array( 'dag' => 'Dag 3', 'titel' => 'Bedrijven zoeken', 'tekst' => 'Ze zien alleen je ervaring, vaardigheden en projecten.' ),
 					array( 'dag' => 'Dag 5', 'titel' => 'Er komt een aanbod', 'tekst' => 'Met functie, salaris en een persoonlijk bericht.' ),
 					array( 'dag' => 'Dag 6', 'titel' => 'Jij reageert', 'tekst' => 'Ja, ja maar met een voorwaarde, of nee.' ),
-					array( 'dag' => 'Dag 9', 'titel' => 'Jullie maken kennis', 'tekst' => 'Na jouw ja delen we je naam, cv en contact.' ),
+					array( 'dag' => 'Dag 9', 'titel' => 'Jullie maken kennis', 'tekst' => 'Na jouw ja delen we je naam, contactgegevens, cv en werkgevers.' ),
 				),
 			),
 			'voetnoot' => array( 'type' => 'text', 'label' => 'Kleine tekst onderaan', 'standaard' => 'Voorbeeld van een mogelijk verloop.' ),
@@ -633,7 +633,7 @@ flipwork_blok(
 				'groep'     => 'Kaart 1',
 				'velden'    => $flipwork_punt,
 				'standaard' => array(
-					array( 'titel' => 'Blokkeer je werkgever, dan ziet die je profiel niet', 'tekst' => 'Zet je huidige werkgever, of elk ander bedrijf, op je blokkeerlijst. Je profiel komt dan nooit in hun zoekresultaten.' ),
+					array( 'titel' => 'Blokkeer je huidige werkgever', 'tekst' => 'Zet je huidige werkgever, of elk ander bedrijf, op je blokkeerlijst. Ingelogd ziet dat bedrijf je profiel dan niet, en het kan je geen aanbod sturen.' ),
 					array( 'titel' => 'Altijd met salaris', 'tekst' => 'Een aanbod zonder salarisrange kan niet worden verstuurd.' ),
 					array( 'titel' => 'Laat zien wat je kunt', 'tekst' => 'Je werk en ervaring zeggen meer dan een motivatiebrief.' ),
 					array( 'titel' => 'Alleen actuele profielen', 'tekst' => 'Niet bevestigd? Dan verdwijnt je profiel vanzelf uit de zoekresultaten.' ),
@@ -685,7 +685,7 @@ flipwork_blok(
 		'velden'       => array(
 			'foto'          => array( 'type' => 'image', 'label' => 'Foto', 'standaard' => flipwork_img( 'overleg.jpg', 'Collega\'s overleggen aan een tafel met laptops en notitieboeken' ) ),
 			'kop'           => array( 'type' => 'text', 'label' => 'Kop', 'standaard' => 'Je naam blijft van jou tot je ja zegt' ),
-			'tekst'         => array( 'type' => 'textarea', 'label' => 'Tekst', 'standaard' => 'Zet je huidige werkgever op je blokkeerlijst. Dan ziet dat bedrijf je profiel nooit. We vragen niet naar leeftijd, geslacht, afkomst of gezondheid. Bedrijven kunnen daar ook niet op filteren.' ),
+			'tekst'         => array( 'type' => 'textarea', 'label' => 'Tekst', 'standaard' => 'Zet je huidige werkgever op je blokkeerlijst. Dan ziet dat bedrijf je profiel niet als het is ingelogd en kan het je geen aanbod sturen. We vragen niet naar leeftijd, geslacht, afkomst of gezondheid. Bedrijven kunnen daar ook niet op filteren.' ),
 			'knop1'         => array( 'type' => 'text', 'label' => 'Knop 1', 'standaard' => 'Werkgever', 'groep' => 'Wisselknop' ),
 			'knop2'         => array( 'type' => 'text', 'label' => 'Knop 2', 'standaard' => 'Werknemer', 'groep' => 'Wisselknop' ),
 			'uitleg1'       => array( 'type' => 'text', 'label' => 'Uitleg bij knop 1', 'standaard' => 'Zo ziet een bedrijf het profiel. De balken blijven dicht tot de werknemer ja zegt.', 'groep' => 'Wisselknop' ),
@@ -804,8 +804,8 @@ flipwork_blok(
 				),
 				'standaard' => array(
 					array( 'vraag' => 'Wanneer opent Flipwork?', 'antwoord' => 'We starten met een testfase voor alle vakgebieden. Een datum hebben we nog niet. Als je een account maakt, krijg je één e-mail zodra het zover is.' ),
-					array( 'vraag' => 'Kan mijn huidige werkgever mijn profiel zien?', 'antwoord' => 'Niet als je het bedrijf op je blokkeerlijst zet. Dan komt je profiel nooit in hun zoekresultaten.' ),
-					array( 'vraag' => 'Wanneer ziet een bedrijf mijn naam?', 'antwoord' => 'Pas als jij een aanbod van dat bedrijf accepteert. Andere bedrijven blijven alleen je anonieme profiel zien.' ),
+					array( 'vraag' => 'Kan mijn huidige werkgever mijn profiel zien?', 'antwoord' => 'Niet als je het bedrijf op je blokkeerlijst zet. Dan ziet het je profiel niet als het is ingelogd en kan het je geen aanbod sturen. Zet je je profiel zelf openbaar, dan kan iedereen het zonder account zien, ook je werkgever, maar nooit met je naam.' ),
+					array( 'vraag' => 'Wanneer ziet een bedrijf mijn naam?', 'antwoord' => 'Pas als jij een aanbod van dat bedrijf accepteert. Je voornaam is verplicht bij het aanmelden, maar die zien bedrijven pas na jouw ja. Andere bedrijven blijven alleen je anonieme profiel zien.' ),
 					array( 'vraag' => 'Wat kost het voor mij als werkzoekende?', 'antwoord' => 'Niets. Profiel, cv, projecten en aanbiedingen zijn gratis.' ),
 					array( 'vraag' => 'Wat als een kandidaat nee zegt?', 'antwoord' => 'Dan krijgt het bedrijf een nette afwijzing en blijft de kandidaat anoniem. Met Per contact betaal je dan niets.' ),
 					array( 'vraag' => 'Waarom kan ik niet filteren op leeftijd of geslacht?', 'antwoord' => 'We vragen er niet naar. Je kiest op ervaring, vaardigheden en vakmanschap.' ),
