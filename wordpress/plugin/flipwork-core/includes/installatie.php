@@ -316,6 +316,12 @@ function flipwork_tekst_vervangingen_4120() {
 		'Geen swipen en geen matches. Een serieus platform voor mensen die hun vak serieus nemen.' => 'Geen swipen en geen likes. Een bedrijf stuurt een echt aanbod, met functie en salaris.',
 		'Betaal pas *bij resultaat.*'                              => '10% bij aanname, *of €195 per kandidaat die ja zegt*',
 		'Anders dan een *vacaturesite.*'                           => 'Zonder salaris kan een bedrijf *geen aanbod sturen*',
+		// Eén slogan: Bedrijven vinden jou (zoals in het logo en de sitetitel). "Laat je vinden" blijft de oproep.
+		"Bedrijven\nkomen [foto1] naar\njou. [foto2]"              => "Bedrijven\nvinden [foto1]\njou [foto2]",
+		"Bedrijven\nkomen [foto1] naar\njou [foto2]"               => "Bedrijven\nvinden [foto1]\njou [foto2]",
+		'Bedrijven komen *naar jou.*'                              => 'Bedrijven *vinden jou*',
+		'Laat je vinden door bedrijven die bij je passen.'         => 'Laat je vinden',
+		'Bedrijven kiezen zelf hun nieuwe collega.'                => 'Bedrijven vinden jou',
 	);
 }
 

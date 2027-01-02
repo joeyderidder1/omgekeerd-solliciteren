@@ -52,7 +52,7 @@ flipwork_blok(
 		'script'       => 'flipwork-home',
 		'velden'       => array(
 			'label'             => array( 'type' => 'text', 'label' => 'Label boven de kop (leeg = geen)', 'groep' => 'Kop', 'standaard' => 'Omgekeerd solliciteren, voor elk vak' ),
-			'kop'               => array( 'type' => 'textarea', 'label' => 'Grote kop', 'groep' => 'Kop', 'standaard' => "Bedrijven\nkomen [foto1] naar\njou [foto2]", 'help' => 'Elke regel is een regel in beeld. Zet [foto1] of [foto2] tussen de woorden voor een foto.' ),
+			'kop'               => array( 'type' => 'textarea', 'label' => 'Grote kop', 'groep' => 'Kop', 'standaard' => "Bedrijven\nvinden [foto1]\njou [foto2]", 'help' => 'Elke regel is een regel in beeld. Zet [foto1] of [foto2] tussen de woorden voor een foto.' ),
 			'foto1'             => array( 'type' => 'image', 'label' => 'Foto 1', 'groep' => 'Kop', 'standaard' => flipwork_img( 'telefoon-laptop.jpg' ) ),
 			'foto2'             => array( 'type' => 'image', 'label' => 'Foto 2', 'groep' => 'Kop', 'standaard' => flipwork_img( 'werken-laptop.jpg' ) ),
 			'lead'              => array( 'type' => 'textarea', 'label' => 'Tekst onder de kop', 'groep' => 'Kop', 'standaard' => 'Hovenier, accountant of webdesigner: maak een anoniem profiel met je ervaring en wat je kunt. Bedrijven sturen je een aanbod met salaris. Pas als jij ja zegt, zien ze wie je bent.' ),

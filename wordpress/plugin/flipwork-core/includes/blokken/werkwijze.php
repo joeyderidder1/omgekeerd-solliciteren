@@ -90,7 +90,7 @@ flipwork_blok(
 		'anker'        => 'werkzoekenden',
 		'velden'       => array(
 			'label'     => array( 'type' => 'text', 'label' => 'Label boven de kop', 'standaard' => 'Voor werkzoekenden' ),
-			'kop'       => array( 'type' => 'text', 'label' => 'Kop', 'standaard' => 'Bedrijven komen *naar jou*', 'help' => 'Woorden tussen *sterretjes* worden grijs.' ),
+			'kop'       => array( 'type' => 'text', 'label' => 'Kop', 'standaard' => 'Bedrijven *vinden jou*', 'help' => 'Woorden tussen *sterretjes* worden grijs.' ),
 			'lead'      => array( 'type' => 'textarea', 'label' => 'Inleiding', 'standaard' => 'Je maakt één keer een profiel. Daarna doen bedrijven de eerste stap, en jij houdt de regie over wie je naam ziet.' ),
 			'stappen'   => array(
 				'type'      => 'lijst',

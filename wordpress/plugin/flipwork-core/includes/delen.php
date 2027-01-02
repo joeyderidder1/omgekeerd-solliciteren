@@ -42,7 +42,7 @@ function flipwork_og_standaard() {
 		'url'    => FLIPWORK_URL . 'assets/img/deel-flipwork.png',
 		'width'  => 1200,
 		'height' => 630,
-		'alt'    => 'Flipwork: bedrijven komen naar jou',
+		'alt'    => 'Flipwork: bedrijven vinden jou',
 	);
 }
 

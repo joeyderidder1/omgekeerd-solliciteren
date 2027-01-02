@@ -336,6 +336,7 @@ Bij de update past de plugin één keer de teksten op je pagina's aan (de oude v
 - Over ons zegt niet meer "geen matches", want ingelogd zie je een matchpercentage. Nu: "Geen swipen en geen likes. Een bedrijf stuurt een echt aanbod, met functie en salaris."
 - Nieuwe koppen die iets beweren: "10% bij aanname, of €195 per kandidaat die ja zegt" (prijzen) en "Zonder salaris kan een bedrijf geen aanbod sturen" (verschil). Het fotoblok "Het aanbod komt naar jou toe" heet nu "Geen brieven, geen vacaturelijsten", omdat de hero dat verhaal al vertelt. Pas je je prijzen aan, pas dan ook de kop van het prijzenblok aan.
 - Koppen eindigen niet meer met een punt, ook koppen die al op je pagina's staan ("Zo werkt het, stap voor stap" in plaats van "... stap voor stap."). Een punt midden in een kop blijft staan. De vormgeving van de koppen verandert niet.
+- Eén slogan: **Bedrijven vinden jou**, zoals in het logo en de sitetitel. De grote kop op de homepage wordt "Bedrijven vinden jou", net als de kop op Zo werkt het en de tekst onder het logo in de footer. De oproep in de footer heet nu kort "Laat je vinden", net als het slot van de homepage.
 - De werkplek "Op kantoor" heet nu "Op locatie", zodat het ook klopt bij een hovenier of elektricien.
 - De optellende cijfers beginnen niet meer even onder nul.
 - Op een pagina met het blok *Homepage: slot met grote kop* staat onderaan geen tweede oproep meer ("Laat je vinden door bedrijven die bij je passen").
