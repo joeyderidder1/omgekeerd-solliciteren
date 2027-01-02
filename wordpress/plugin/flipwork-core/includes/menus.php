@@ -39,7 +39,7 @@ function flipwork_standaard_menus() {
 					array( 'Vragen', 'pagina:vragen' ),
 				),
 			),
-			array( 'Prijzen', 'pagina:prijzen' ),
+			array( 'Voor bedrijven', 'pagina:bedrijven' ),
 			array(
 				'Over ons',
 				'pagina:over-ons',
@@ -520,4 +520,106 @@ function flipwork_menus_44_terugzetten() {
 	// Met het oude menu ook geen grens, anders gaan de links alsnog onder "Meer".
 	update_option( 'flipwork_menu_max', 0 );
 	return true;
+}
+
+/**
+ * Update 4.13: "Voor bedrijven" in het bezoekersmenu, op de plek van Prijzen (de prijzen staan nu op die pagina).
+ * Eén keer per site. Staat er al een link "Voor werkgevers" of "Voor bedrijven", dan gaat die naar de nieuwe
+ * pagina en verdwijnt de losse link Prijzen. Staat er geen van beide, dan komt Voor bedrijven vóór Inloggen,
+ * maar alleen als er dan niet meer dan zes links naast elkaar staan.
+ */
+function flipwork_installeer_menus_413() {
+	if ( get_option( 'flipwork_menus_413' ) ) {
+		return;
+	}
+	$pid = flipwork_page_id( 'bedrijven' );
+	if ( ! $pid || 'publish' !== get_post_status( $pid ) ) {
+		return;
+	}
+	update_option( 'flipwork_menus_413', 1, false );
+	$locaties = get_nav_menu_locations();
+	if ( empty( $locaties['flipwork-bezoeker'] ) ) {
+		return;
+	}
+	$menu    = (int) $locaties['flipwork-bezoeker'];
+	$items   = (array) wp_get_nav_menu_items( $menu );
+	$prijzen = flipwork_page_id( 'prijzen' );
+	$p_url   = $prijzen ? untrailingslashit( (string) get_permalink( $prijzen ) ) : '';
+	$home    = untrailingslashit( home_url( '/' ) );
+	$b_url   = untrailingslashit( (string) get_permalink( $pid ) );
+	$top     = array();
+	$bedrijf = null;
+	$prijs   = null;
+	foreach ( $items as $mi ) {
+		$url = untrailingslashit( (string) $mi->url );
+		if ( ! (int) $mi->menu_item_parent ) {
+			$top[] = $mi;
+		}
+		if ( ( 'post_type' === $mi->type && (int) $mi->object_id === $pid ) || $url === $b_url || in_array( sanitize_title( $mi->title ), array( 'voor-bedrijven', 'voor-werkgevers' ), true ) ) {
+			$bedrijf = $bedrijf ? $bedrijf : $mi;
+		} elseif ( ( $prijzen && 'post_type' === $mi->type && (int) $mi->object_id === $prijzen ) || ( $p_url && $url === $p_url ) || in_array( $url, array( '#prijzen', $home . '/#prijzen' ), true ) ) {
+			$prijs = $prijs ? $prijs : $mi;
+		}
+	}
+	$naar_bedrijven = function ( $mi, $titel ) use ( $menu, $pid ) {
+		wp_update_nav_menu_item(
+			$menu,
+			(int) $mi->ID,
+			array(
+				'menu-item-title'     => $titel,
+				'menu-item-status'    => 'publish',
+				'menu-item-type'      => 'post_type',
+				'menu-item-object'    => 'page',
+				'menu-item-object-id' => $pid,
+				'menu-item-position'  => (int) $mi->menu_order,
+				'menu-item-parent-id' => (int) $mi->menu_item_parent,
+				'menu-item-classes'   => implode( ' ', array_filter( (array) $mi->classes ) ),
+				'menu-item-target'    => $mi->target,
+			)
+		);
+	};
+	if ( $bedrijf ) {
+		$naar_bedrijven( $bedrijf, $bedrijf->title );
+		if ( $prijs ) {
+			wp_delete_post( (int) $prijs->ID, true );
+		}
+		return;
+	}
+	if ( $prijs ) {
+		$naar_bedrijven( $prijs, 'Voor bedrijven' );
+		return;
+	}
+	$max = flipwork_menu_max();
+	if ( $max && count( $top ) >= $max ) {
+		return;
+	}
+	$nieuw = wp_update_nav_menu_item(
+		$menu,
+		0,
+		array(
+			'menu-item-title'     => 'Voor bedrijven',
+			'menu-item-status'    => 'publish',
+			'menu-item-type'      => 'post_type',
+			'menu-item-object'    => 'page',
+			'menu-item-object-id' => $pid,
+		)
+	);
+	if ( ! is_int( $nieuw ) ) {
+		return;
+	}
+	// Volgorde: vóór Inloggen, of achteraan.
+	$volgorde = array();
+	foreach ( $top as $mi ) {
+		if ( (int) $mi->object_id === flipwork_page_id( 'inloggen' ) || 'inloggen' === sanitize_title( $mi->title ) ) {
+			$volgorde[] = $nieuw;
+		}
+		$volgorde[] = (int) $mi->ID;
+	}
+	if ( ! in_array( $nieuw, $volgorde, true ) ) {
+		$volgorde[] = $nieuw;
+	}
+	$n = 0;
+	foreach ( $volgorde as $mid ) {
+		wp_update_post( array( 'ID' => $mid, 'menu_order' => ++$n ) );
+	}
 }

@@ -28,6 +28,8 @@ function flipwork_pagina_lijst() {
 		'privacy-uitleg' => array( 'Privacy', 'jouw-privacy', 'inhoud' ),
 		'prijzen'        => array( 'Prijzen', 'prijzen', 'inhoud' ),
 		'vragen'         => array( 'Veelgestelde vragen', 'vragen', 'inhoud' ),
+		// Sinds 4.13: alles voor werkgevers op één pagina, met de prijzen. Vervangt Prijzen in het menu.
+		'bedrijven'      => array( 'Voor bedrijven', 'voor-bedrijven', 'inhoud' ),
 	);
 }
 
@@ -85,8 +87,14 @@ function flipwork_link( $value ) {
 	}
 	if ( 0 === strpos( $value, 'pagina:' ) ) {
 		$parts = explode( '#', substr( $value, 7 ), 2 );
-		$key   = $parts[0];
+		// "pagina:registreren?rol=werkgever": de vraag achter het vraagteken gaat mee.
+		$vraag = explode( '?', $parts[0], 2 );
+		$key   = $vraag[0];
 		$url   = 'home' === $key ? home_url( '/' ) : flipwork_page_url( $key );
+		if ( isset( $vraag[1] ) ) {
+			parse_str( $vraag[1], $args );
+			$url = add_query_arg( array_map( 'rawurlencode', array_filter( $args, 'is_string' ) ), $url );
+		}
 		return isset( $parts[1] ) ? strtok( $url, '#' ) . '#' . $parts[1] : $url;
 	}
 	if ( 0 === strpos( $value, '#' ) ) {

@@ -46,7 +46,8 @@ function flipwork_create_pages() {
 function flipwork_home_inhoud() {
 	// Alle blokken, compact opgemaakt (4.2). Uitgelichte profielen staat op de plek van Voorbeeldprofielen.
 	// Quotes staat er sinds 4.12 niet meer standaard in: tijdens de testfase zijn er nog geen echte ervaringen.
-	$blokken = array( 'welkom', 'hero', 'grote-foto', 'band', 'kandidaten-boog', 'uitgelicht', 'foto:kandidaat', 'zo-werkt-het', 'tijdlijn', 'snel-zoeken', 'foto:werkgever', 'cijfers', 'verschil', 'privacy', 'prijzen', 'vragen', 'slot' );
+	// De prijzen staan sinds 4.13 op de pagina Voor bedrijven; de homepage is voor werkzoekenden.
+	$blokken = array( 'welkom', 'hero', 'grote-foto', 'band', 'kandidaten-boog', 'uitgelicht', 'foto:kandidaat', 'zo-werkt-het', 'tijdlijn', 'snel-zoeken', 'foto:werkgever', 'cijfers', 'verschil', 'privacy', 'vragen', 'slot' );
 	$fotos   = flipwork_home_fotoblokken();
 	$out     = array();
 	foreach ( $blokken as $b ) {
@@ -77,8 +78,8 @@ function flipwork_home_fotoblokken() {
 			'label'       => 'Voor werkgevers',
 			'kop'         => 'Kies zelf je *nieuwe collega*',
 			'tekst'       => "Zoek op ervaring, vaardigheden en regio en stuur een aanbod naar wie past. Zegt de kandidaat ja, dan zien jullie elkaar en plan je het eerste gesprek.\n\nGeen stapels brieven en geen bureau ertussen. Je betaalt per contact, of pas als je iemand aanneemt.",
-			'knop'        => 'Bekijk kandidaten',
-			'knop_link'   => 'pagina:zoeken',
+			'knop'        => 'Alles voor bedrijven',
+			'knop_link'   => 'pagina:bedrijven',
 		),
 	);
 }
@@ -392,3 +393,81 @@ function flipwork_installeer_tekst_4120() {
 		}
 	}
 }
+
+/**
+ * 4.13.0: de prijzen gaan van de homepage naar de pagina Voor bedrijven. Eén keer per site, alleen als die pagina
+ * online staat. Op de homepage:
+ * - de blokken Homepage: prijzen en Homepage: prijzen als liniaal gaan eraf;
+ * - links naar #prijzen gaan naar de prijzen op Voor bedrijven;
+ * - de knop van het fotoblok Voor werkgevers ("Bekijk kandidaten") wordt "Alles voor bedrijven", als die nog de standaardtekst heeft.
+ * De oude versie blijft als revisie bewaard.
+ */
+function flipwork_installeer_bedrijven_413() {
+	if ( get_option( 'flipwork_bedrijven_413' ) ) {
+		return;
+	}
+	$pid = flipwork_page_id( 'bedrijven' );
+	if ( ! $pid || 'publish' !== get_post_status( $pid ) ) {
+		return;
+	}
+	update_option( 'flipwork_bedrijven_413', 1, false );
+	$front = 'page' === get_option( 'show_on_front' ) ? (int) get_option( 'page_on_front' ) : 0;
+	if ( ! $front || ! get_post_status( $front ) || $front === $pid ) {
+		return;
+	}
+	$inhoud = (string) get_post_field( 'post_content', $front );
+	if ( false === strpos( $inhoud, '<!-- wp:flipwork/' ) ) {
+		return;
+	}
+	$oud   = parse_blocks( $inhoud );
+	$nieuw = array();
+	foreach ( $oud as $blok ) {
+		if ( in_array( $blok['blockName'], array( 'flipwork/prijzen', 'flipwork/prijzen-liniaal' ), true ) ) {
+			continue;
+		}
+		$nieuw[] = flipwork_blok_bedrijven_413( $blok );
+	}
+	// Alleen opslaan als er echt iets veranderde; anders geen lege revisie.
+	if ( $nieuw !== $oud ) {
+		wp_update_post( array( 'ID' => $front, 'post_content' => wp_slash( serialize_blocks( $nieuw ) ) ) );
+	}
+}
+
+function flipwork_blok_bedrijven_413( $blok ) {
+	if ( ! empty( $blok['blockName'] ) && 0 === strpos( $blok['blockName'], 'flipwork/' ) && ! empty( $blok['attrs'] ) ) {
+		array_walk_recursive(
+			$blok['attrs'],
+			function ( &$w ) {
+				if ( is_string( $w ) && in_array( trim( $w ), array( '#prijzen', 'pagina:home#prijzen', 'pagina:prijzen' ), true ) ) {
+					$w = 'pagina:bedrijven#prijzen';
+				}
+			}
+		);
+		$a = $blok['attrs'];
+		if ( 'flipwork/tekst-beeld' === $blok['blockName'] && isset( $a['knop'], $a['knop_link'] ) && 'Bekijk kandidaten' === $a['knop'] && 'pagina:zoeken' === $a['knop_link'] && isset( $a['label'] ) && 'Voor werkgevers' === $a['label'] ) {
+			$blok['attrs']['knop']      = 'Alles voor bedrijven';
+			$blok['attrs']['knop_link'] = 'pagina:bedrijven';
+		}
+	}
+	if ( ! empty( $blok['innerBlocks'] ) ) {
+		$blok['innerBlocks'] = array_map( 'flipwork_blok_bedrijven_413', $blok['innerBlocks'] );
+	}
+	return $blok;
+}
+
+/**
+ * De oude pagina Prijzen stuurt door naar de prijzen op Voor bedrijven, zodat oude links blijven werken.
+ * Zet je de pagina Voor bedrijven offline, dan toont Prijzen weer zichzelf.
+ */
+add_action(
+	'template_redirect',
+	function () {
+		$prijzen = flipwork_page_id( 'prijzen' );
+		$pid     = flipwork_page_id( 'bedrijven' );
+		if ( ! $prijzen || ! $pid || $prijzen === $pid || ! is_page( $prijzen ) || 'publish' !== get_post_status( $pid ) ) {
+			return;
+		}
+		wp_safe_redirect( strtok( (string) get_permalink( $pid ), '#' ) . '#prijzen', 301 );
+		exit;
+	}
+);

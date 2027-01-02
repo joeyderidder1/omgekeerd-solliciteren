@@ -342,3 +342,14 @@ Bij de update past de plugin één keer de teksten op je pagina's aan (de oude v
 - Op een pagina met het blok *Homepage: slot met grote kop* staat onderaan geen tweede oproep meer ("Laat je vinden door bedrijven die bij je passen").
 - De testfase-melding noemt het echte aantal profielen dat online staat. Het blok *Snel kandidaten zoeken* toont voortaan standaard echte aantallen in plaats van voorbeeldaantallen.
 - Een nieuwe homepage krijgt geen blok met ervaringen (quotes) meer, omdat er tijdens de test nog geen echte ervaringen zijn.
+
+### Pagina Voor bedrijven (4.13.0)
+
+Er is een nieuwe pagina **Voor bedrijven** (`/voor-bedrijven/`): alles wat een werkgever moet weten op één pagina, gemaakt van de bestaande blokken. Elke tekst pas je aan in de editor.
+
+- Op de pagina: hoe het werkt voor werkgevers (van aanmelden met KvK-nummer tot aannemen), wat je wel en niet ziet van een kandidaat, de vaste regels (zonder salaris geen aanbod, geen filter op leeftijd of geslacht, alleen gecontroleerde bedrijven, de blokkeerlijst), de prijzen, veelgestelde vragen van werkgevers en een slot met de knoppen *Maak een werkgeversaccount* en *Bekijk kandidaten*.
+- De knop *Maak een werkgeversaccount* opent het aanmeldformulier met "Werkgever" al gekozen. In een linkveld kan dat ook zelf: `pagina:registreren?rol=werkgever`.
+- In het bezoekersmenu wordt de link **Prijzen** de link **Voor bedrijven**, op dezelfde plek. Het menu blijft vijf links naast elkaar. Had je al een link "Voor werkgevers" of "Voor bedrijven", dan gaat die naar de nieuwe pagina en verdwijnt de losse link Prijzen. In de footer staat *Voor bedrijven* op de plek van *Prijzen*.
+- Van de homepage gaat het prijzenblok af (ook de versie als liniaal). De homepage is voor werkzoekenden; de verwijzingen naar werkgevers blijven: de link *Bekijk de prijzen* in de hero (bij "Ik zoek personeel") gaat naar de prijzen op Voor bedrijven, en de knop van het fotoblok *Voor werkgevers* heet *Alles voor bedrijven*, als je die knop niet zelf had aangepast.
+- De oude pagina Prijzen (`/prijzen/`) stuurt door naar de prijzen op Voor bedrijven, zodat oude links blijven werken. Zet je Voor bedrijven offline, dan toont Prijzen weer zichzelf.
+- Dit gebeurt één keer, bij de update. De oude homepage blijft als revisie bewaard.
