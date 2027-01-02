@@ -316,3 +316,9 @@ Alles is getest in een lokale WordPress 6.6 met alle rollen: account maken, prof
 - Staat bij de bezoeker "beweging beperken" aan, dan draait er niets.
 - Kies je in het blok *Kop met menu* een logo als afbeelding, dan staat die afbeelding er (zonder animatie). Vul je bij *Logo als tekst* iets anders in dan Flipwork, dan staat die tekst naast de kaart.
 - De voet houdt het tekstlogo.
+
+### Logo dat omdraait, ook met een eigen logo-afbeelding (4.11.1)
+
+- Staat er in het blok *Kop met menu* een logo als afbeelding, dan draait nu ook daarvan de kaart om als je scrolt. Alleen het linkerdeel van de afbeelding draait, de naam en de tagline staan stil.
+- Nieuw in het blok, onder *Logo*: **Kaart in het logo draait om als je scrolt** (standaard aan) en **Breedte van de kaart in de logo-afbeelding** (standaard 31 procent, dat past bij het Flipwork-logo met tagline). Draait er een stukje tekst mee, maak het getal dan kleiner.
+- Bij "minder beweging" staat het logo stil.

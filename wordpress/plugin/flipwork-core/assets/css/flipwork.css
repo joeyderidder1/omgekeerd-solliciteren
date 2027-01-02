@@ -294,6 +294,17 @@ main.flipwork-main .entry-content > .hero.alignfull:first-child, main.flipwork-m
 .ruimte-onder-xl { margin-bottom: clamp(80px, 10vw, 140px) !important; }
 .logo-img { display: block; max-height: 40px; width: auto; }
 .site-footer .logo-img { max-height: 32px; }
+/* Eigen logo-afbeelding in de kop: alleen het linkerdeel (de kaart, --logo-kaart breed) draait om. */
+.logo--beeld-draait .logo-beeld { position: relative; display: block; perspective: 420px; perspective-origin: calc(var(--logo-kaart, 31%) / 2) 50%; }
+.logo--beeld-draait .logo-beeld__rest { clip-path: inset(0 0 0 var(--logo-kaart, 31%)); }
+.logo--beeld-draait .logo-beeld__draai { position: absolute; inset: 0; transform-style: preserve-3d; transform-origin: calc(var(--logo-kaart, 31%) / 2) 50%; transition: transform .85s cubic-bezier(.45, .05, .2, 1); }
+.logo--beeld-draait .logo-beeld__vlak { position: absolute; inset: 0; width: 100%; height: 100%; max-height: none; clip-path: inset(0 calc(100% - var(--logo-kaart, 31%)) 0 0); transform-origin: calc(var(--logo-kaart, 31%) / 2) 50%; -webkit-backface-visibility: hidden; backface-visibility: hidden; }
+.logo--beeld-draait .logo-beeld__vlak--achter { transform: rotateY(180deg); }
+.site-header.is-omgedraaid .logo--beeld-draait .logo-beeld__draai { transform: rotateY(180deg); }
+@media (prefers-reduced-motion: reduce) {
+  .logo--beeld-draait .logo-beeld__draai { transition: none; }
+  .site-header.is-omgedraaid .logo--beeld-draait .logo-beeld__draai { transform: none; }
+}
 
 /* Keuzechips met een echt vinkje erin (werkt ook zonder JavaScript) */
 label.chip { position: relative; cursor: pointer; user-select: none; }
