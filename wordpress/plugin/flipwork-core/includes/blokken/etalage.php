@@ -19,7 +19,7 @@ flipwork_blok(
 		'achtergrond'  => 'standaard',
 		'velden'       => array(
 			'label'   => array( 'type' => 'text', 'label' => 'Label boven de kop', 'standaard' => 'Ontdek wie er klaarstaat' ),
-			'kop'     => array( 'type' => 'text', 'label' => 'Kop', 'standaard' => 'Talent dat op jouw *aanbod wacht.*', 'help' => 'Woorden tussen *sterretjes* worden grijs.' ),
+			'kop'     => array( 'type' => 'text', 'label' => 'Kop', 'standaard' => 'Talent dat op jouw *aanbod wacht*', 'help' => 'Woorden tussen *sterretjes* worden grijs.' ),
 			'lead'    => array( 'type' => 'textarea', 'label' => 'Tekst', 'standaard' => 'Zo ziet een profiel eruit: ervaring, vaardigheden en een salarisindicatie. De naam blijft verborgen tot de kandidaat ja zegt.' ),
 			'knop'    => array( 'type' => 'text', 'label' => 'Knop', 'standaard' => 'Bekijk alle profielen' ),
 			'knop_link' => array( 'type' => 'link', 'label' => 'Link van de knop', 'standaard' => 'pagina:zoeken' ),
@@ -123,7 +123,7 @@ flipwork_blok(
 		'achtergrond'  => 'geel',
 		'velden'       => array(
 			'label'  => array( 'type' => 'text', 'label' => 'Label boven de kop', 'standaard' => 'Ervaringen' ),
-			'kop'    => array( 'type' => 'text', 'label' => 'Kop', 'standaard' => 'Zo voelt het *als zij jou vinden.*', 'help' => 'Woorden tussen *sterretjes* worden zachter.' ),
+			'kop'    => array( 'type' => 'text', 'label' => 'Kop', 'standaard' => 'Zo voelt het *als zij jou vinden*', 'help' => 'Woorden tussen *sterretjes* worden zachter.' ),
 			'quotes' => array(
 				'type'      => 'lijst',
 				'label'     => 'Quotes',

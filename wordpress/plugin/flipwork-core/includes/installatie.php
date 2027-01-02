@@ -75,7 +75,7 @@ function flipwork_home_fotoblokken() {
 			'foto_rechts' => true,
 			'achtergrond' => 'zacht',
 			'label'       => 'Voor werkgevers',
-			'kop'         => 'Kies zelf je *nieuwe collega.*',
+			'kop'         => 'Kies zelf je *nieuwe collega*',
 			'tekst'       => "Zoek op ervaring, vaardigheden en regio en stuur een aanbod naar wie past. Zegt de kandidaat ja, dan zien jullie elkaar en plan je het eerste gesprek.\n\nGeen stapels brieven en geen bureau ertussen. Je betaalt per contact, of pas als je iemand aanneemt.",
 			'knop'        => 'Bekijk kandidaten',
 			'knop_link'   => 'pagina:zoeken',
@@ -326,14 +326,24 @@ function flipwork_tekst_herstel_4120( $tekst ) {
 	return strtr( $tekst, flipwork_tekst_vervangingen_4120() );
 }
 
+/**
+ * Een kop eindigt niet meer met een punt (testfeedback: 12 van de 13 koppen eindigden zo).
+ * "Zo werkt het, *stap voor stap.*" wordt "Zo werkt het, *stap voor stap*"; een foto achteraan blijft staan.
+ * Een punt midden in de kop blijft staan, net als ... en ?!
+ */
+function flipwork_kop_zonder_punt( $kop ) {
+	return preg_replace( '/(?<!\.)\.(\*?)(\s*\[foto\d?\])?\s*$/u', '$1$2', $kop );
+}
+
 /** Loopt door alle instellingen van een blok (ook lijsten) en herstelt elke tekst. */
-function flipwork_blok_attrs_herstel_4120( $waarde ) {
+function flipwork_blok_attrs_herstel_4120( $waarde, $sleutel = '' ) {
 	if ( is_string( $waarde ) ) {
-		return flipwork_tekst_herstel_4120( $waarde );
+		$waarde = flipwork_tekst_herstel_4120( $waarde );
+		return in_array( $sleutel, array( 'kop', 'cta_kop' ), true ) ? flipwork_kop_zonder_punt( $waarde ) : $waarde;
 	}
 	if ( is_array( $waarde ) ) {
 		foreach ( $waarde as $k => $v ) {
-			$waarde[ $k ] = flipwork_blok_attrs_herstel_4120( $v );
+			$waarde[ $k ] = flipwork_blok_attrs_herstel_4120( $v, (string) $k );
 		}
 	}
 	return $waarde;

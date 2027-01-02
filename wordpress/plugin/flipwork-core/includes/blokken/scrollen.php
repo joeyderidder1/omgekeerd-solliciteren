@@ -22,7 +22,7 @@ flipwork_blok(
 		'anker'        => 'zo-werkt-het',
 		'uitleg'       => 'In de editor zie je de eindstand. Op de site speelt de bezoeker het af door te scrollen. Bij minder beweging staat alles stil en zijn alle stappen te lezen.',
 		'velden'       => array(
-			'kop'        => array( 'type' => 'text', 'label' => 'Kop', 'standaard' => 'Zo draait *het om.*', 'help' => 'Zet *sterretjes* om woorden voor de zachte kleur.' ),
+			'kop'        => array( 'type' => 'text', 'label' => 'Kop', 'standaard' => 'Zo draait *het om*', 'help' => 'Zet *sterretjes* om woorden voor de zachte kleur.' ),
 			'stappen'    => array(
 				'type'      => 'lijst',
 				'label'     => 'Stappen (de eerste vier horen bij de vier momenten)',
@@ -193,7 +193,7 @@ flipwork_blok(
 		'stijl'        => 'flipwork-home',
 		'script'       => 'flipwork-home',
 		'velden'       => array(
-			'kop'   => array( 'type' => 'text', 'label' => 'Kop', 'standaard' => 'Voor elk vak. *Niet alleen kantoor.*' ),
+			'kop'   => array( 'type' => 'text', 'label' => 'Kop', 'standaard' => 'Voor elk vak. *Niet alleen kantoor*' ),
 			'lead'  => array( 'type' => 'textarea', 'label' => 'Tekst', 'standaard' => 'Van de keuken tot de klas. Wat je kunt, zie je terug in je profiel, en daar zoeken bedrijven op.' ),
 			'rij1'  => array( 'type' => 'textarea', 'label' => 'Bovenste rij (één per regel)', 'groep' => 'Rijen', 'standaard' => "Hovenier\n[foto1]\n*Webdesigner*\nAccountant\n€vanaf €4.600\n*Elektricien*\n[foto2]\nKok" ),
 			'rij2'  => array( 'type' => 'textarea', 'label' => 'Onderste rij (één per regel)', 'groep' => 'Rijen', 'standaard' => "*Verpleegkundige*\n[foto3]\nChauffeur\n*Leerkracht*\n€vanaf €3.400\nMarketeer\n[foto4]\n*Monteur*" ),
@@ -259,7 +259,7 @@ flipwork_blok(
 		'achtergrond'  => 'donker',
 		'anker'        => 'privacy',
 		'velden'       => array(
-			'kop'     => array( 'type' => 'text', 'label' => 'Kop', 'standaard' => 'Je naam blijft van jou *tot je ja zegt.*' ),
+			'kop'     => array( 'type' => 'text', 'label' => 'Kop', 'standaard' => 'Je naam blijft van jou *tot je ja zegt*' ),
 			'tekst'   => array( 'type' => 'textarea', 'label' => 'Tekst', 'standaard' => 'Zet je huidige werkgever op je **blokkeerlijst**. Dan komt dat bedrijf je profiel nooit tegen, ook niet in de zoekresultaten.', 'help' => 'Zet **dubbele sterretjes** om woorden voor vet.' ),
 			'boven'   => array( 'type' => 'text', 'label' => 'Tekst boven de regels', 'standaard' => 'Dit vragen we nooit:' ),
 			'regels'  => array( 'type' => 'textarea', 'label' => 'Regels die worden doorgestreept (één per regel)', 'standaard' => "Je leeftijd\nJe geslacht\nJe afkomst\nJe gezondheid" ),

@@ -772,7 +772,7 @@ function flipwork_pagina_inhoud( $key ) {
 		case 'contact':
 			return $b( 'flipwork/paginakop', array( 'kop' => 'Neem contact op', 'lead' => 'Een vraag over je profiel, een aanbod of je account? Stuur een bericht of kijk eerst bij de veelgestelde vragen.' ) ) . "\n\n" . $b( 'flipwork/contact' );
 		case 'over-ons':
-			return $b( 'flipwork/paginakop', array( 'kop' => 'We draaien het solliciteren om.', 'lead' => 'Flipwork is gebouwd voor vakmensen die liever gevonden worden dan zelf zoeken. Jij houdt de regie, bedrijven doen de eerste stap.' ) ) . "\n\n" . $b( 'flipwork/tekst-beeld' ) . "\n\n" . $b( 'flipwork/punten', array( 'achtergrond' => 'zacht' ) );
+			return $b( 'flipwork/paginakop', array( 'kop' => 'We draaien het solliciteren om', 'lead' => 'Flipwork is gebouwd voor vakmensen die liever gevonden worden dan zelf zoeken. Jij houdt de regie, bedrijven doen de eerste stap.' ) ) . "\n\n" . $b( 'flipwork/tekst-beeld' ) . "\n\n" . $b( 'flipwork/punten', array( 'achtergrond' => 'zacht' ) );
 		case 'privacy-uitleg':
 			return $b( 'flipwork/paginakop', array( 'kop' => 'Privacy', 'lead' => 'Hoe Flipwork je naam, je gegevens en je huidige baan beschermt. De volledige regels staan in de privacyverklaring.' ) ) . "\n\n" . $b( 'flipwork/privacy', array( 'anker' => '' ) );
 		case 'prijzen':
@@ -793,7 +793,7 @@ function flipwork_pagina_inhoud( $key ) {
 					$b( 'flipwork/werkwijze-route', array(
 						'anker'     => 'werkgevers',
 						'label'     => 'Voor werkgevers',
-						'kop'       => 'Kies zelf je *nieuwe collega.*',
+						'kop'       => 'Kies zelf je *nieuwe collega*',
 						'lead'      => 'Geen vacature die gevonden moet worden en geen stapel brieven. Je zoekt zelf, stuurt een aanbod naar wie past en betaalt pas bij resultaat.',
 						'stappen'   => flipwork_werkwijze_stappen( 'w' ),
 						'knop'      => 'Zoek kandidaten',
@@ -822,7 +822,7 @@ function flipwork_pagina_inhoud( $key ) {
 						'foto'        => flipwork_img( 'kandidaat-telefoon-stad.webp', 'Een vrouw leest \'s avonds in een winkelstraat een bericht op haar telefoon' ),
 						'foto_rechts' => true,
 						'label'       => 'Onderweg',
-						'kop'         => 'Een aanbod lezen, *waar je ook bent.*',
+						'kop'         => 'Een aanbod lezen, *waar je ook bent*',
 						'tekst'       => "Je krijgt een bericht zodra een bedrijf je een aanbod stuurt. Functie, salaris en een persoonlijke toelichting staan er meteen bij.\n\nReageren doe je op je telefoon, in een paar tikken. Zonder brief en zonder cv uploaden.",
 						'knop'        => 'Maak je profiel',
 						'knop_link'   => 'pagina:registreren',

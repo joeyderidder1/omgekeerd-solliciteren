@@ -52,7 +52,7 @@ flipwork_blok(
 		'script'       => 'flipwork-home',
 		'velden'       => array(
 			'label'             => array( 'type' => 'text', 'label' => 'Label boven de kop (leeg = geen)', 'groep' => 'Kop', 'standaard' => 'Omgekeerd solliciteren, voor elk vak' ),
-			'kop'               => array( 'type' => 'textarea', 'label' => 'Grote kop', 'groep' => 'Kop', 'standaard' => "Bedrijven\nkomen [foto1] naar\njou. [foto2]", 'help' => 'Elke regel is een regel in beeld. Zet [foto1] of [foto2] tussen de woorden voor een foto.' ),
+			'kop'               => array( 'type' => 'textarea', 'label' => 'Grote kop', 'groep' => 'Kop', 'standaard' => "Bedrijven\nkomen [foto1] naar\njou [foto2]", 'help' => 'Elke regel is een regel in beeld. Zet [foto1] of [foto2] tussen de woorden voor een foto.' ),
 			'foto1'             => array( 'type' => 'image', 'label' => 'Foto 1', 'groep' => 'Kop', 'standaard' => flipwork_img( 'telefoon-laptop.jpg' ) ),
 			'foto2'             => array( 'type' => 'image', 'label' => 'Foto 2', 'groep' => 'Kop', 'standaard' => flipwork_img( 'werken-laptop.jpg' ) ),
 			'lead'              => array( 'type' => 'textarea', 'label' => 'Tekst onder de kop', 'groep' => 'Kop', 'standaard' => 'Hovenier, accountant of webdesigner: maak een anoniem profiel met je ervaring en wat je kunt. Bedrijven sturen je een aanbod met salaris. Pas als jij ja zegt, zien ze wie je bent.' ),
@@ -241,7 +241,7 @@ flipwork_blok(
 		'stijl'        => 'flipwork-home',
 		'achtergrond'  => 'zacht',
 		'velden'       => array(
-			'kop'    => array( 'type' => 'text', 'label' => 'Kop', 'standaard' => 'Dit zien bedrijven *van jou.*', 'help' => 'Woorden tussen *sterretjes* worden grijs.' ),
+			'kop'    => array( 'type' => 'text', 'label' => 'Kop', 'standaard' => 'Dit zien bedrijven *van jou*', 'help' => 'Woorden tussen *sterretjes* worden grijs.' ),
 			'lead'   => array( 'type' => 'textarea', 'label' => 'Tekst', 'standaard' => 'Ervaring, vaardigheden en wat je hebt gedaan. De zwarte balken blijven dicht tot jij ja zegt.' ),
 			'kaarten' => array(
 				'type'      => 'lijst',
@@ -339,7 +339,7 @@ flipwork_blok(
 		'script'       => 'flipwork-home',
 		'anker'        => 'zo-werkt-het',
 		'velden'       => array(
-			'kop'          => array( 'type' => 'text', 'label' => 'Kop', 'standaard' => 'Zo werkt het, *stap voor stap.*' ),
+			'kop'          => array( 'type' => 'text', 'label' => 'Kop', 'standaard' => 'Zo werkt het, *stap voor stap*' ),
 			'label_k'      => array( 'type' => 'text', 'label' => 'Knop 1', 'standaard' => 'Ik zoek werk' ),
 			'label_w'      => array( 'type' => 'text', 'label' => 'Knop 2', 'standaard' => 'Ik zoek personeel' ),
 			'stappen_k'    => array( 'type' => 'lijst', 'label' => 'Stappen voor kandidaten', 'velden' => $flipwork_stap_velden, 'standaard' => flipwork_standaard_stappen( 'k' ), 'groep' => 'Stappen voor kandidaten' ),
@@ -414,7 +414,7 @@ flipwork_blok(
 		'script'       => 'flipwork-home',
 		'achtergrond'  => 'standaard',
 		'velden'       => array(
-			'kop'      => array( 'type' => 'text', 'label' => 'Kop', 'standaard' => 'Van profiel *tot kennismaking.*' ),
+			'kop'      => array( 'type' => 'text', 'label' => 'Kop', 'standaard' => 'Van profiel *tot kennismaking*' ),
 			'lead'     => array( 'type' => 'textarea', 'label' => 'Tekst', 'standaard' => 'Zo kan een eerste week eruitzien. Jij bepaalt het tempo.' ),
 			'items'    => array(
 				'type'      => 'lijst',
@@ -465,7 +465,7 @@ flipwork_blok(
 		'script'       => 'flipwork-home',
 		'achtergrond'  => 'accent',
 		'velden'       => array(
-			'kop'       => array( 'type' => 'text', 'label' => 'Kop', 'standaard' => 'Snel kandidaten *zoeken.*' ),
+			'kop'       => array( 'type' => 'text', 'label' => 'Kop', 'standaard' => 'Snel kandidaten *zoeken*' ),
 			'lead'      => array( 'type' => 'textarea', 'label' => 'Tekst', 'standaard' => 'Voor werkgevers. Kies een vakgebied, ervaring en regio en zie meteen hoeveel anonieme profielen passen.' ),
 			'aantallen' => array(
 				'type'      => 'keuze',
@@ -684,7 +684,7 @@ flipwork_blok(
 		'anker'        => 'privacy',
 		'velden'       => array(
 			'foto'          => array( 'type' => 'image', 'label' => 'Foto', 'standaard' => flipwork_img( 'overleg.jpg', 'Collega\'s overleggen aan een tafel met laptops en notitieboeken' ) ),
-			'kop'           => array( 'type' => 'text', 'label' => 'Kop', 'standaard' => 'Je naam blijft van jou tot je ja zegt.' ),
+			'kop'           => array( 'type' => 'text', 'label' => 'Kop', 'standaard' => 'Je naam blijft van jou tot je ja zegt' ),
 			'tekst'         => array( 'type' => 'textarea', 'label' => 'Tekst', 'standaard' => 'Zet je huidige werkgever op je blokkeerlijst. Dan ziet dat bedrijf je profiel nooit. We vragen niet naar leeftijd, geslacht, afkomst of gezondheid. Bedrijven kunnen daar ook niet op filteren.' ),
 			'knop1'         => array( 'type' => 'text', 'label' => 'Knop 1', 'standaard' => 'Werkgever', 'groep' => 'Wisselknop' ),
 			'knop2'         => array( 'type' => 'text', 'label' => 'Knop 2', 'standaard' => 'Werknemer', 'groep' => 'Wisselknop' ),
@@ -794,7 +794,7 @@ flipwork_blok(
 		'achtergrond'  => 'zacht',
 		'anker'        => 'vragen',
 		'velden'       => array(
-			'kop'   => array( 'type' => 'text', 'label' => 'Kop', 'standaard' => 'Veelgestelde *vragen.*' ),
+			'kop'   => array( 'type' => 'text', 'label' => 'Kop', 'standaard' => 'Veelgestelde *vragen*' ),
 			'items' => array(
 				'type'      => 'lijst',
 				'label'     => 'Vragen',
@@ -850,7 +850,7 @@ flipwork_blok(
 		'stijl'        => 'flipwork-home',
 		'script'       => 'flipwork-home',
 		'velden'       => array(
-			'kop'          => array( 'type' => 'textarea', 'label' => 'Grote kop', 'standaard' => "Laat [foto] je\nvinden.", 'help' => 'Elke regel is een regel in beeld. [foto] zet de foto tussen de woorden.' ),
+			'kop'          => array( 'type' => 'textarea', 'label' => 'Grote kop', 'standaard' => "Laat [foto] je\nvinden", 'help' => 'Elke regel is een regel in beeld. [foto] zet de foto tussen de woorden.' ),
 			'foto'         => array( 'type' => 'image', 'label' => 'Foto', 'standaard' => flipwork_img( 'werken-laptop.jpg' ) ),
 			'lead'         => array( 'type' => 'text', 'label' => 'Tekst', 'standaard' => 'Gratis voor werkzoekenden. Bedrijven betalen pas bij resultaat: per contact of per aanname.' ),
 			'knop1'        => array( 'type' => 'text', 'label' => 'Knop 1 (bezoeker)', 'standaard' => 'Account maken', 'groep' => 'Knoppen' ),
