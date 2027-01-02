@@ -646,7 +646,7 @@ flipwork_blok(
 				'groep'     => 'Kaart 2',
 				'velden'    => $flipwork_punt,
 				'standaard' => array(
-					array( 'titel' => 'Kies zelf je nieuwe collega', 'tekst' => 'Betaal per contact, of alleen als je iemand aanneemt.' ),
+					array( 'titel' => 'Kies zelf je nieuwe collega', 'tekst' => 'Een klein bedrag per ja, de rest pas als je iemand aanneemt.' ),
 					array( 'titel' => 'Zoek op wat telt', 'tekst' => 'Je kiest op ervaring, vaardigheden en vakmanschap. Niet op leeftijd of geslacht.' ),
 					array( 'titel' => 'Bereik mensen met een baan', 'tekst' => 'Ook vakmensen die niet actief solliciteren staan open voor een goed aanbod.' ),
 				),
@@ -736,18 +736,53 @@ flipwork_blok(
 
 /* ---------- Prijzen ---------- */
 
+/**
+ * Vult de prijzen uit Instellingen > Flipwork > Kosten in een tekst in (4.15):
+ * {ja} = het bedrag per ja (€49,95), {pct} = het percentage bij aanname (7,5%), {contact} = het bedrag per ja zonder € (49,95).
+ */
+function flipwork_prijs_tokens( $tekst ) {
+	return strtr(
+		(string) $tekst,
+		array(
+			'{ja}'      => flipwork_bedrag( flipwork_tarief_contact() ),
+			'{pct}'     => flipwork_procent( flipwork_tarief_aanname() ),
+			'{contact}' => flipwork_bedrag_getal( flipwork_tarief_contact() ),
+		)
+	);
+}
+
+/** De calculator bij de prijzen: bruto maandsalaris invullen, kosten bij de ja en de aanname zien. Rekent in home.js. */
+function flipwork_prijs_calculator_html() {
+	$id    = flipwork_uid( 'calc' );
+	$ja    = flipwork_tarief_contact();
+	$pct   = flipwork_tarief_aanname();
+	$maand = 4000;
+	$h  = '<div class="calc reveal" data-calc data-ja="' . esc_attr( $ja ) . '" data-pct="' . esc_attr( $pct ) . '">';
+	$h .= '<div class="calc-in"><h3 class="calc-kop">Reken het uit</h3>';
+	$h .= '<div class="field"><label for="' . $id . '">Bruto maandsalaris</label><div class="euro"><input id="' . $id . '" inputmode="numeric" autocomplete="off" value="' . esc_attr( flipwork_number( $maand ) ) . '" data-calc-maand aria-describedby="' . $id . '-tip"></div>';
+	$h .= '<span class="hint" id="' . $id . '-tip">Het jaarsalaris is twaalf keer het maandsalaris, zonder vakantiegeld en bonussen.</span></div></div>';
+	$h .= '<dl class="calc-uit" aria-live="polite">';
+	$h .= '<div><dt>Bij de ja</dt><dd data-calc-ja>' . esc_html( flipwork_bedrag( $ja ) ) . '</dd></div>';
+	$h .= '<div><dt>Bij de aanname <span class="fine" data-calc-uitleg>' . esc_html( flipwork_procent( $pct ) . ' van ' . flipwork_euro( 12 * $maand ) . ', min ' . flipwork_bedrag( $ja ) ) . '</span></dt><dd data-calc-aanname>' . esc_html( flipwork_bedrag( flipwork_kosten_aanname( $maand ) ) ) . '</dd></div>';
+	$h .= '<div class="calc-totaal"><dt>Totaal voor een aanname</dt><dd data-calc-totaal>' . esc_html( flipwork_bedrag( max( $ja, 12 * $maand * $pct / 100 ) ) ) . '</dd></div>';
+	$h .= '<div class="calc-ref"><dt>Recruitmentbureau <span class="fine">20–25%, ter vergelijking</span></dt><dd data-calc-bureau>' . esc_html( flipwork_euro( 12 * $maand * 0.2 ) . '–' . flipwork_number( 12 * $maand * 0.25 ) ) . '</dd></div>';
+	$h .= '</dl><p class="fine calc-noot">Bedragen exclusief btw. Zegt een kandidaat nee, dan betaal je niets.</p></div>';
+	return $h;
+}
+
 flipwork_blok(
 	'prijzen',
 	array(
 		'titel'        => 'Homepage: prijzen',
-		'beschrijving' => 'Prijzen als grote rijen, met een rij ter vergelijking.',
+		'beschrijving' => 'Prijzen als grote rijen, met een rij ter vergelijking en een calculator. {ja} en {pct} worden de bedragen uit Instellingen > Flipwork > Kosten.',
 		'icoon'        => 'money-alt',
 		'stijl'        => 'flipwork-home',
+		'script'       => 'flipwork-home',
 		'achtergrond'  => 'donker',
 		'anker'        => 'prijzen',
 		'velden'       => array(
-			'kop'   => array( 'type' => 'text', 'label' => 'Kop', 'standaard' => '10% bij aanname, *of €195 per kandidaat die ja zegt*' ),
-			'lead'  => array( 'type' => 'textarea', 'label' => 'Tekst', 'standaard' => 'Zoeken en aanbiedingen sturen kost niets. Voor een aanbod betaal je per aanname of per contact, nooit allebei. Welk tarief geldt, staat in het aanbodformulier voordat je verstuurt. Bedragen zijn exclusief btw. Voor werkzoekenden is Flipwork altijd gratis.' ),
+			'kop'   => array( 'type' => 'text', 'label' => 'Kop', 'standaard' => '{ja} per ja, *{pct} bij aanname*', 'help' => '{ja} = bedrag per ja, {pct} = percentage bij aanname, uit Instellingen > Flipwork > Kosten.' ),
+			'lead'  => array( 'type' => 'textarea', 'label' => 'Tekst', 'standaard' => 'Zoeken en aanbiedingen sturen kost niets. Zegt een kandidaat ja, dan betaal je {ja}. Neem je die kandidaat aan, dan betaal je {pct} van het jaarsalaris en halen we de {ja} daarvan af. Bedragen exclusief btw. Voor werkzoekenden is Flipwork altijd gratis.' ),
 			'items' => array(
 				'type'      => 'lijst',
 				'label'     => 'Prijzen',
@@ -759,25 +794,30 @@ flipwork_blok(
 					'ref'    => array( 'type' => 'toggle', 'label' => 'Ter vergelijking (grijs, open cijfer)' ),
 				),
 				'standaard' => array(
-					array( 'naam' => 'Per aanname', 'sub' => 'Je neemt iemand aan', 'bedrag' => '10%', 'tekst' => 'van het bruto jaarsalaris, pas als je de kandidaat aanneemt. Neem je niemand aan, dan betaal je niets.', 'ref' => false ),
-					array( 'naam' => 'Per contact', 'sub' => 'De kandidaat zegt ja', 'bedrag' => '€195', 'tekst' => 'per kandidaat die ja zegt, ook als je daarna niemand aanneemt. Neem je de kandidaat aan, dan komt er niets bij.', 'ref' => false ),
+					array( 'naam' => 'Bij een ja', 'sub' => 'De kandidaat zegt ja', 'bedrag' => '{ja}', 'tekst' => 'per kandidaat die ja zegt, ook als je daarna niemand aanneemt. Je krijgt naam, contactgegevens en cv. Bij nee betaal je niets.', 'ref' => false ),
+					array( 'naam' => 'Bij aanname', 'sub' => 'Je neemt iemand aan', 'bedrag' => '{pct}', 'tekst' => 'van het bruto jaarsalaris, min de {ja} die je voor de ja al betaalde. Voor een aanname betaal je nooit meer dan {pct}.', 'ref' => false ),
 					array( 'naam' => 'Bureau', 'sub' => 'Ter vergelijking', 'bedrag' => '20–25%', 'tekst' => 'van het jaarsalaris, betaling meestal bij start, weinig inzicht in de kandidaat.', 'ref' => true ),
 				),
 			),
+			'calculator' => array( 'type' => 'toggle', 'label' => 'Calculator tonen', 'standaard' => true, 'help' => 'Werkgevers vullen een bruto maandsalaris in en zien wat een ja en een aanname kosten.' ),
 		),
 		'render'       => function ( $a ) {
 			$id = flipwork_uid( 'h-prijs' );
 			$h  = '<section class="sec' . flipwork_achtergrond_klasse( $a ) . '"' . flipwork_anker_attr( $a ) . ' aria-labelledby="' . $id . '"><div class="wrap">';
-			$h .= flipwork_sec_head( $id, $a['kop'], $a['lead'] );
+			$h .= flipwork_sec_head( $id, flipwork_prijs_tokens( $a['kop'] ), flipwork_prijs_tokens( $a['lead'] ) );
 			if ( flipwork_testfase() && 'gratis' === flipwork_tarief() ) {
 				$h .= '<p class="prices-test">Tijdens de testfase betaal je niets. Deze prijzen gelden daarna.</p>';
 			}
 			$h .= '<ul class="prices reveal">';
 			foreach ( $a['items'] as $p ) {
-				$p  = wp_parse_args( $p, array( 'naam' => '', 'sub' => '', 'bedrag' => '', 'tekst' => '', 'ref' => false ) );
+				$p  = array_map( 'flipwork_prijs_tokens', wp_parse_args( $p, array( 'naam' => '', 'sub' => '', 'bedrag' => '', 'tekst' => '', 'ref' => '' ) ) );
 				$h .= '<li' . ( $p['ref'] ? ' class="ref"' : '' ) . '><div><div class="name">' . esc_html( $p['naam'] ) . '</div><span class="fine">' . esc_html( $p['sub'] ) . '</span></div><div class="amt">' . esc_html( $p['bedrag'] ) . '</div><div>' . esc_html( $p['tekst'] ) . '</div></li>';
 			}
-			return $h . '</ul></div></section>';
+			$h .= '</ul>';
+			if ( ! isset( $a['calculator'] ) || $a['calculator'] ) {
+				$h .= flipwork_prijs_calculator_html();
+			}
+			return $h . '</div></section>';
 		},
 	)
 );
@@ -852,7 +892,7 @@ flipwork_blok(
 		'velden'       => array(
 			'kop'          => array( 'type' => 'textarea', 'label' => 'Grote kop', 'standaard' => "Laat [foto] je\nvinden", 'help' => 'Elke regel is een regel in beeld. [foto] zet de foto tussen de woorden.' ),
 			'foto'         => array( 'type' => 'image', 'label' => 'Foto', 'standaard' => flipwork_img( 'werken-laptop.jpg' ) ),
-			'lead'         => array( 'type' => 'text', 'label' => 'Tekst', 'standaard' => 'Gratis voor werkzoekenden. Bedrijven betalen pas bij resultaat: per contact of per aanname.' ),
+			'lead'         => array( 'type' => 'text', 'label' => 'Tekst', 'standaard' => 'Gratis voor werkzoekenden. Bedrijven betalen pas bij resultaat: een klein bedrag per ja, de rest bij een aanname.' ),
 			'knop1'        => array( 'type' => 'text', 'label' => 'Knop 1 (bezoeker)', 'standaard' => 'Account maken', 'groep' => 'Knoppen' ),
 			'knop1_link'   => array( 'type' => 'link', 'label' => 'Link knop 1', 'standaard' => 'pagina:registreren', 'groep' => 'Knoppen' ),
 			'knop2'        => array( 'type' => 'text', 'label' => 'Knop 2 (bezoeker)', 'standaard' => 'Inloggen', 'groep' => 'Knoppen' ),

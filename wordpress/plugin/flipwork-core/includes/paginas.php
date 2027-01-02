@@ -839,26 +839,27 @@ function flipwork_pagina_inhoud( $key ) {
 }
 
 /**
- * De vragen over kosten op Voor bedrijven (4.15): wanneer je betaalt, een rekenvoorbeeld en wat er niet kan.
+ * De vragen over kosten op Voor bedrijven (4.15): wanneer je betaalt, een rekenvoorbeeld en hoe de aftrek werkt.
  * Met de bedragen uit Instellingen > Flipwork > Kosten op het moment dat de pagina wordt gemaakt.
  */
 function flipwork_bedrijven_vragen_kosten() {
-	$euro = flipwork_euro( flipwork_tarief_contact() );
-	$pct  = flipwork_procent( flipwork_tarief_aanname() );
-	$f    = flipwork_tarief_aanname() / 100;
-	$drie = flipwork_euro( 3 * flipwork_tarief_contact() );
+	$ja    = flipwork_tarief_contact();
+	$euro  = flipwork_bedrag( $ja );
+	$pct   = flipwork_procent( flipwork_tarief_aanname() );
+	$maand = 4000;
+	$bruto = 12 * $maand * flipwork_tarief_aanname() / 100;
 	return array(
 		array(
 			'vraag'    => 'Wanneer betaal ik?',
-			'antwoord' => "**Per contact:** zodra de kandidaat ja zegt, krijg je een factuur van $euro. Dat bedrag blijft staan, ook als de aanname maanden later komt of niet doorgaat. Neem je de kandidaat aan, dan komt er niets bij.\n\n**Per aanname:** je krijgt pas een factuur als je de kandidaat aanneemt, ook als dat maanden na het ja is. Je betaalt $pct van het bruto jaarsalaris. Neem je niemand aan, dan betaal je niets.\n\nJe betaalt nooit allebei. Welk tarief geldt, staat in het aanbodformulier voordat je verstuurt. Je betaalt binnen 14 dagen na de factuurdatum en alle bedragen zijn exclusief btw. Tijdens de testfase betaal je niets.",
+			'antwoord' => "**Als de kandidaat ja zegt:** je krijgt een factuur van $euro. Dat bedrag betaal je ook als je de kandidaat daarna niet aanneemt.\n\n**Als je de kandidaat aanneemt:** je krijgt een factuur van $pct van het bruto jaarsalaris. De $euro die je voor de ja al betaalde, halen we daarvan af. Zo betaal je voor een aanname nooit meer dan $pct.\n\nZegt de kandidaat nee, dan betaal je niets. Je betaalt binnen 14 dagen na de factuurdatum en alle bedragen zijn exclusief btw. Tijdens de testfase betaal je niets.",
 		),
 		array(
 			'vraag'    => 'Wat kost het in de praktijk?',
-			'antwoord' => 'Stel: je biedt ' . flipwork_euro( 4000 ) . ' bruto per maand. Het jaarsalaris is dan ' . flipwork_euro( 48000 ) . ", twaalf keer het maandsalaris, zonder vakantiegeld en bonussen.\n\n**Per aanname:** neem je de kandidaat aan, dan betaal je " . flipwork_euro( round( 48000 * $f ) ) . ". Zegt die nee, of neem je niemand aan, dan betaal je niets.\n\n**Per contact:** zeggen drie kandidaten ja en neem je er één aan, dan betaal je 3 × $euro = $drie. Neem je niemand aan, dan betaal je ook $drie.",
+			'antwoord' => 'Stel: je neemt iemand aan voor ' . flipwork_euro( $maand ) . ' bruto per maand. Het jaarsalaris is dan ' . flipwork_euro( 12 * $maand ) . ", twaalf keer het maandsalaris, zonder vakantiegeld en bonussen.\n\n**Bij de ja** betaal je $euro.\n\n**Bij de aanname** betaal je $pct van " . flipwork_euro( 12 * $maand ) . ' = ' . flipwork_bedrag( $bruto ) . ", min de $euro van de ja. Dat is nog " . flipwork_bedrag( flipwork_kosten_aanname( $maand ) ) . ".\n\n**In totaal** betaal je " . flipwork_bedrag( $bruto ) . ". Een recruitmentbureau rekent meestal 20 tot 25%, dus " . flipwork_euro( 12 * $maand * 0.2 ) . ' tot ' . flipwork_euro( 12 * $maand * 0.25 ) . '. Reken het uit voor je eigen salaris met de calculator bij de prijzen.',
 		),
 		array(
-			'vraag'    => 'Kan ik na een ja nog van tarief wisselen?',
-			'antwoord' => "Nee. Het tarief dat in het aanbodformulier stond toen je verstuurde, blijft gelden voor dat aanbod. Een betaald contact krijg je niet terug en we verrekenen het niet met een aanname.\n\nBij Per aanname telt een aanname binnen twaalf maanden na het ja als aanname via Flipwork, ook als je die niet meldt. Meld je een aanname, dan zie je eerst de kosten en bevestig je met een vinkje.",
+			'vraag'    => 'Wat als meer kandidaten ja zeggen?',
+			'antwoord' => "Dan betaal je $euro per ja. Neem je er één aan, dan gaat alleen de $euro van die kandidaat van de $pct af. Voor de anderen die ja zeiden, blijft het bij $euro per persoon.\n\nNeem je binnen twaalf maanden na een ja de kandidaat aan, dan telt dat als aanname via Flipwork, ook als je die niet meldt. Meld je een aanname, dan zie je eerst de kosten en bevestig je met een vinkje.",
 		),
 	);
 }
@@ -936,7 +937,7 @@ function flipwork_bedrijven_inhoud() {
 			) ),
 			$b( 'flipwork/slot', array(
 				'kop'        => "Kies [foto] zelf\nje collega",
-				'lead'       => 'Zoeken en een aanbod sturen is gratis. Je betaalt pas bij resultaat: per contact of per aanname.',
+				'lead'       => 'Zoeken en een aanbod sturen is gratis. Je betaalt pas bij resultaat: een klein bedrag als iemand ja zegt, en de rest bij een aanname.',
 				'knop1'      => 'Maak een werkgeversaccount',
 				'knop1_link' => $aanmelden,
 				'knop2'      => 'Bekijk kandidaten',

@@ -331,7 +331,7 @@ flipwork_blok(
 			'kop_account'  => array( 'type' => 'text', 'label' => 'Kop account maken', 'standaard' => 'Account maken' ),
 			'hint_k'       => array( 'type' => 'text', 'label' => 'Uitleg bij kandidaat', 'standaard' => 'Verplicht. Bedrijven zien je naam pas als jij ja zegt op hun aanbod.' ),
 			'hint_w'       => array( 'type' => 'text', 'label' => 'Uitleg bij werkgever', 'standaard' => 'Gebruik je zakelijke e-mailadres. We controleren elk bedrijf.' ),
-			'onder'        => array( 'type' => 'text', 'label' => 'Tekst onder het formulier', 'standaard' => 'Gratis voor werkzoekenden. Bedrijven betalen pas bij resultaat: per contact of per aanname.' ),
+			'onder'        => array( 'type' => 'text', 'label' => 'Tekst onder het formulier', 'standaard' => 'Gratis voor werkzoekenden. Bedrijven betalen pas bij resultaat: een klein bedrag per ja, de rest bij een aanname.' ),
 			'label_k'      => array( 'type' => 'text', 'label' => 'Naam rol 1', 'standaard' => 'Werkzoekende' ),
 			'label_w'      => array( 'type' => 'text', 'label' => 'Naam rol 2', 'standaard' => 'Werkgever' ),
 		),

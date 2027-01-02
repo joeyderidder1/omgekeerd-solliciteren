@@ -8,7 +8,9 @@
  * - De pagina's Privacyverklaring, Bedrijfsgegevens en Algemene voorwaarden maakt de plugin één keer aan.
  *   Sinds 4.14 met volledige teksten. Laat ze nakijken door een jurist.
  * - Testfase: een melding bovenaan de homepage en bij het aanmelden.
- * - Kosten: welk tarief nu geldt. Dat staat in het aanbodformulier en bij "Kandidaat aangenomen melden".
+ * - Kosten: gratis (testfase) of betaald. Betaald is één model voor iedereen (4.15): een vast bedrag per ja en
+ *   een percentage van het jaarsalaris bij een aanname, min het bedrag dat voor die ja al betaald is. Dat staat
+ *   in het aanbodformulier en bij "Kandidaat aangenomen melden".
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -63,18 +65,28 @@ function flipwork_testfase() {
 	return (bool) get_option( 'flipwork_testfase', 1 );
 }
 
-/** Welk tarief geldt nu voor werkgevers: gratis, contact of aanname. */
+/**
+ * Welk tarief geldt nu voor werkgevers: gratis (testfase) of betaald.
+ * Tot 4.15 waren er twee losse tarieven (contact en aanname); die tellen nu als betaald.
+ */
 function flipwork_tarief() {
 	$t = (string) get_option( 'flipwork_tarief', 'gratis' );
-	return in_array( $t, array( 'gratis', 'contact', 'aanname' ), true ) ? $t : 'gratis';
+	return in_array( $t, array( 'betaald', 'contact', 'aanname' ), true ) ? 'betaald' : 'gratis';
 }
 
+/** Het bedrag per ja (de kandidaat zegt ja op een aanbod), exclusief btw. */
 function flipwork_tarief_contact() {
-	return (int) get_option( 'flipwork_tarief_contact', 195 );
+	return round( max( 0, (float) get_option( 'flipwork_tarief_contact', 49.95 ) ), 2 );
 }
 
+/** Het percentage van het bruto jaarsalaris bij een aanname. Het bedrag per ja gaat daar af. */
 function flipwork_tarief_aanname() {
-	return (float) get_option( 'flipwork_tarief_aanname', 10 );
+	return (float) get_option( 'flipwork_tarief_aanname', 7.5 );
+}
+
+/** Wat een aanname in totaal nog kost bij een bruto maandsalaris: het percentage van 12 × het maandsalaris, min het bedrag per ja. */
+function flipwork_kosten_aanname( $maandsalaris ) {
+	return max( 0, round( 12 * (float) $maandsalaris * flipwork_tarief_aanname() / 100 - flipwork_tarief_contact(), 2 ) );
 }
 
 /** "10%" of "7,5%" */
@@ -93,7 +105,7 @@ function flipwork_tarief_betaling() {
  */
 function flipwork_kosten_tekst( $moment = 'aanbod' ) {
 	$tarief  = flipwork_tarief();
-	$euro    = flipwork_euro( flipwork_tarief_contact() );
+	$euro    = flipwork_bedrag( flipwork_tarief_contact() );
 	$pct     = flipwork_procent( flipwork_tarief_aanname() );
 	$betalen = flipwork_tarief_betaling();
 	$teksten = array(
@@ -102,15 +114,10 @@ function flipwork_kosten_tekst( $moment = 'aanbod' ) {
 			'aanname' => 'Tijdens de testfase kost een aanname niets.',
 			'gemeld'  => 'Gemeld. Tijdens de testfase betaal je hier niets voor.',
 		),
-		'contact' => array(
-			'aanbod'  => 'Per contact: je betaalt ' . $euro . ' als de kandidaat ja zegt, ook als je daarna niemand aanneemt. Neem je de kandidaat aan, dan komt er niets bij. Zegt de kandidaat nee of reageert die niet, dan betaal je niets. Dit tarief blijft gelden voor dit aanbod. Bedragen exclusief btw. ' . $betalen,
-			'aanname' => 'Je betaalde voor dit contact al ' . $euro . ' na de ja. Voor de aanname komt er niets bij.',
-			'gemeld'  => 'Gemeld. Voor de aanname komt er niets bij.',
-		),
-		'aanname' => array(
-			'aanbod'  => 'Per aanname: je betaalt ' . $pct . ' van het bruto jaarsalaris als je de kandidaat aanneemt, ook als dat maanden na het ja is. Zegt de kandidaat nee, of neem je niemand aan, dan betaal je niets. Dit tarief blijft gelden voor dit aanbod. Bedragen exclusief btw. ' . $betalen,
-			'aanname' => 'Voor deze aanname betaal je ' . $pct . ' van het bruto jaarsalaris (twaalf keer het bruto maandsalaris), exclusief btw. ' . $betalen,
-			'gemeld'  => 'Gemeld. ' . $betalen,
+		'betaald' => array(
+			'aanbod'  => 'Zegt de kandidaat ja, dan betaal je ' . $euro . ', ook als je daarna niemand aanneemt. Neem je de kandidaat aan, dan betaal je ' . $pct . ' van het bruto jaarsalaris, min de ' . $euro . ' die je al betaalde. Zegt de kandidaat nee of reageert die niet, dan betaal je niets. Bedragen exclusief btw. ' . $betalen,
+			'aanname' => 'Je betaalt ' . $pct . ' van het bruto jaarsalaris (twaalf keer het bruto maandsalaris), min de ' . $euro . ' die je na de ja al betaalde. Bedragen exclusief btw. ' . $betalen,
+			'gemeld'  => 'Gemeld. Je betaalt ' . $pct . ' van het bruto jaarsalaris, min de ' . $euro . ' die je al betaalde. ' . $betalen,
 		),
 	);
 	return trim( $teksten[ $tarief ][ $moment ] );
@@ -137,9 +144,9 @@ add_action(
 		);
 		register_setting( 'flipwork', 'flipwork_testfase', array( 'type' => 'integer', 'default' => 1, 'sanitize_callback' => function ( $v ) { return $v ? 1 : 0; } ) );
 		register_setting( 'flipwork', 'flipwork_testfase_tekst', array( 'type' => 'string', 'default' => '', 'sanitize_callback' => 'sanitize_text_field' ) );
-		register_setting( 'flipwork', 'flipwork_tarief', array( 'type' => 'string', 'default' => 'gratis', 'sanitize_callback' => function ( $v ) { return in_array( $v, array( 'gratis', 'contact', 'aanname' ), true ) ? $v : 'gratis'; } ) );
-		register_setting( 'flipwork', 'flipwork_tarief_contact', array( 'type' => 'integer', 'default' => 195, 'sanitize_callback' => 'absint' ) );
-		register_setting( 'flipwork', 'flipwork_tarief_aanname', array( 'type' => 'number', 'default' => 10, 'sanitize_callback' => function ( $v ) { return max( 0, min( 100, (float) str_replace( ',', '.', (string) $v ) ) ); } ) );
+		register_setting( 'flipwork', 'flipwork_tarief', array( 'type' => 'string', 'default' => 'gratis', 'sanitize_callback' => function ( $v ) { return 'betaald' === $v ? 'betaald' : 'gratis'; } ) );
+		register_setting( 'flipwork', 'flipwork_tarief_contact', array( 'type' => 'number', 'default' => 49.95, 'sanitize_callback' => function ( $v ) { return max( 0, round( (float) str_replace( ',', '.', (string) $v ), 2 ) ); } ) );
+		register_setting( 'flipwork', 'flipwork_tarief_aanname', array( 'type' => 'number', 'default' => 7.5, 'sanitize_callback' => function ( $v ) { return max( 0, min( 100, (float) str_replace( ',', '.', (string) $v ) ) ); } ) );
 		register_setting( 'flipwork', 'flipwork_tarief_betaling', array( 'type' => 'string', 'default' => 'Je ontvangt de factuur per e-mail.', 'sanitize_callback' => 'sanitize_text_field' ) );
 	}
 );
@@ -193,7 +200,7 @@ function flipwork_settings_juridisch() {
 	</table>
 
 	<h2 id="kosten">Kosten voor werkgevers</h2>
-	<p>Dit staat in het aanbodformulier en bij <em>Kandidaat aangenomen melden</em>. Houd de bedragen gelijk aan het blok <em>Prijzen</em> op de homepage.</p>
+	<p>Eén model voor alle werkgevers: een vast bedrag als een kandidaat ja zegt, en bij een aanname een percentage van het jaarsalaris, min het bedrag dat voor die ja al betaald is. Dit staat in het aanbodformulier, bij <em>Kandidaat aangenomen melden</em>, in de calculator bij de prijzen, in de vragen op <em>Voor bedrijven</em> en in de algemene voorwaarden. Pas je de bedragen aan, kijk dan ook de teksten in het blok <em>Prijzen</em> na.</p>
 	<table class="form-table" role="presentation">
 		<tr>
 			<th scope="row">Tarief dat nu geldt</th>
@@ -201,8 +208,7 @@ function flipwork_settings_juridisch() {
 				<?php
 				foreach ( array(
 					'gratis'  => 'Gratis (testfase)',
-					'contact' => 'Per contact: een vast bedrag als de kandidaat ja zegt',
-					'aanname' => 'Per aanname: een percentage van het jaarsalaris als je iemand aanneemt',
+					'betaald' => 'Betaald: een bedrag per ja en een percentage bij aanname, min het bedrag per ja',
 				) as $v => $l ) :
 					?>
 					<label style="display:block;margin-bottom:4px"><input type="radio" name="flipwork_tarief" value="<?php echo esc_attr( $v ); ?>" <?php checked( flipwork_tarief(), $v ); ?>> <?php echo esc_html( $l ); ?></label>
@@ -210,12 +216,12 @@ function flipwork_settings_juridisch() {
 			</fieldset></td>
 		</tr>
 		<tr>
-			<th scope="row"><label for="flipwork-tarief-contact">Bedrag per contact</label></th>
-			<td>€ <input id="flipwork-tarief-contact" type="number" min="0" step="1" name="flipwork_tarief_contact" value="<?php echo (int) flipwork_tarief_contact(); ?>" class="small-text"></td>
+			<th scope="row"><label for="flipwork-tarief-contact">Bedrag per ja</label></th>
+			<td>€ <input id="flipwork-tarief-contact" type="text" inputmode="decimal" name="flipwork_tarief_contact" value="<?php echo esc_attr( flipwork_bedrag_getal( flipwork_tarief_contact() ) ); ?>" class="small-text"> exclusief btw</td>
 		</tr>
 		<tr>
-			<th scope="row"><label for="flipwork-tarief-aanname">Percentage per aanname</label></th>
-			<td><input id="flipwork-tarief-aanname" type="text" inputmode="decimal" name="flipwork_tarief_aanname" value="<?php echo esc_attr( str_replace( '.', ',', (string) flipwork_tarief_aanname() ) ); ?>" class="small-text"> % van het jaarsalaris</td>
+			<th scope="row"><label for="flipwork-tarief-aanname">Percentage bij aanname</label></th>
+			<td><input id="flipwork-tarief-aanname" type="text" inputmode="decimal" name="flipwork_tarief_aanname" value="<?php echo esc_attr( str_replace( '.', ',', (string) flipwork_tarief_aanname() ) ); ?>" class="small-text"> % van het bruto jaarsalaris, min het bedrag per ja</td>
 		</tr>
 		<tr>
 			<th scope="row"><label for="flipwork-tarief-betaling">Hoe er betaald wordt</label></th>
@@ -514,7 +520,7 @@ function flipwork_voorwaarden_inhoud() {
 	$g       = flipwork_bedrijfsgegevens();
 	$wie     = $g['naam'] ? esc_html( $g['naam'] ) : 'de onderneming hieronder';
 	$kvk     = $g['kvk'] ? ', ingeschreven bij de KVK onder nummer ' . esc_html( $g['kvk'] ) : '';
-	$euro    = esc_html( flipwork_euro( flipwork_tarief_contact() ) );
+	$euro    = esc_html( flipwork_bedrag( flipwork_tarief_contact() ) );
 	$pct     = esc_html( flipwork_procent( flipwork_tarief_aanname() ) );
 	$privacy = flipwork_privacy_url();
 	$contact = '<a href="' . esc_url( flipwork_page_url( 'contact' ) ) . '">contactformulier</a>';
@@ -568,18 +574,19 @@ function flipwork_voorwaarden_inhoud() {
 				)
 			),
 			flipwork_h( '7. Kosten voor werkgevers' ),
-			flipwork_p( 'Voor werkgevers zijn een account, zoeken, profielen bekijken en een aanbod sturen gratis. Je betaalt alleen bij resultaat, volgens het tarief dat in het aanbodformulier staat op het moment dat je het aanbod verstuurt. Er zijn twee tarieven:' ),
+			flipwork_p( 'Voor werkgevers zijn een account, zoeken, profielen bekijken en een aanbod sturen gratis. Je betaalt alleen bij resultaat, volgens de tarieven die in het aanbodformulier staan op het moment dat je het aanbod verstuurt:' ),
 			flipwork_ul(
 				array(
-					'<strong>Per contact</strong>: ' . $euro . ' per kandidaat die ja zegt op je aanbod. Zegt de kandidaat nee of reageert die niet, dan betaal je niets. Neem je de kandidaat daarna aan, dan komt er niets bij.',
-					'<strong>Per aanname</strong>: ' . $pct . ' van het bruto jaarsalaris van de kandidaat die je aanneemt. Neem je niemand aan, dan betaal je niets. Het jaarsalaris is twaalf keer het bruto maandsalaris uit de overeenkomst die je met de kandidaat sluit, zonder vakantiegeld, bonussen en vergoedingen.',
+					'<strong>Bij een ja</strong>: ' . $euro . ' per kandidaat die ja zegt op je aanbod, ook als je die kandidaat daarna niet aanneemt. Zegt de kandidaat nee of reageert die niet, dan betaal je niets.',
+					'<strong>Bij een aanname</strong>: ' . $pct . ' van het bruto jaarsalaris van de kandidaat die je aanneemt, min de ' . $euro . ' die je voor de ja van die kandidaat al betaalde. Het jaarsalaris is twaalf keer het bruto maandsalaris uit de overeenkomst die je met de kandidaat sluit, zonder vakantiegeld, bonussen en vergoedingen.',
 				)
 			),
 			flipwork_ul(
 				array(
 					'Alle bedragen zijn exclusief btw.',
 					'Neem je binnen twaalf maanden na een ja de kandidaat aan, dan geldt dat als aanname via Flipwork, ook als je de aanname niet meldt of als de overeenkomst via een ander bedrijf loopt.',
-					'Je ontvangt de factuur per e-mail. Je betaalt binnen 14 dagen na de factuurdatum.',
+					'Na elke ja ontvang je een factuur voor het bedrag per ja. Na een aanname ontvang je een factuur voor het percentage van het jaarsalaris, met het bedrag voor die ja ervan af. Is dat percentage lager dan het bedrag per ja, dan betaal je bij de aanname niets meer en krijg je niets terug.',
+					'Je ontvangt de facturen per e-mail. Je betaalt binnen 14 dagen na de factuurdatum.',
 					'Veranderen we de tarieven, dan laten we je dat minstens 30 dagen vooraf weten. Nieuwe tarieven gelden alleen voor aanbiedingen die je daarna verstuurt.',
 					'Zolang Flipwork in de testfase is, betaal je niets: niet voor aanbiedingen, niet voor een ja en niet voor een aanname. Dat geldt ook later voor aanbiedingen die je tijdens de testfase verstuurde. Voordat we kosten gaan rekenen, krijg je een e-mail.',
 				)
