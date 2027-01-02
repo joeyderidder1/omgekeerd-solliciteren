@@ -299,3 +299,11 @@ Alles is getest in een lokale WordPress 6.6 met alle rollen: account maken, prof
 - Elke kaart die binnenvliegt heeft nu bovenaan een blauw label **Aanbod van werkgever** met een envelopje, en daaronder *van Groenwerk Utrecht*. Zo zie je meteen dat het aanbiedingen van bedrijven zijn.
 - Onderaan het profiel telt een balk mee terwijl de kaarten binnenkomen: *1 aanbod van een werkgever*, *2 aanbiedingen van werkgevers*, *3 aanbiedingen van werkgevers*. Op mobiel staat alleen het label (er is geen ruimte voor de teller).
 - De teksten pas je aan in het blok, bij *Moment 3 en 4: de aanbiedingen*. Maak het label leeg om het weg te halen. Blokken die al op je site staan, krijgen het label en de teller vanzelf na de update.
+
+### Logo dat omdraait bij scrollen (4.11)
+
+- In de kop staat nu het logo uit de huisstijl: de profielkaart met het woordmerk Flipwork.
+- Bovenaan de pagina staat het logo stil. Scrol je een stukje naar beneden (40 pixels), dan draait de kaart om. De achterkant is precies gelijk aan de voorkant, dus het logo ziet er daarna hetzelfde uit. Scrol je weer helemaal naar boven, dan draait hij terug.
+- Staat bij de bezoeker "beweging beperken" aan, dan draait er niets.
+- Kies je in het blok *Kop met menu* een logo als afbeelding, dan staat die afbeelding er (zonder animatie). Vul je bij *Logo als tekst* iets anders in dan Flipwork, dan staat die tekst naast de kaart.
+- De voet houdt het tekstlogo.
