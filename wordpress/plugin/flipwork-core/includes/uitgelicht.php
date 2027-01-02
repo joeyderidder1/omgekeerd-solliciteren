@@ -85,7 +85,7 @@ flipwork_blok(
 		'achtergrond'  => 'zacht',
 		'uitleg'       => 'Zet bij Instellingen > Flipwork "Profielen openen" aan. Daarna verschijnen kandidaten die een openbaar profiel toestaan hier vanzelf, elke dag in een andere volgorde.',
 		'velden'       => array(
-			'kop'        => array( 'type' => 'text', 'label' => 'Kop', 'standaard' => 'Uitgelichte *profielen.*', 'help' => 'Woorden tussen *sterretjes* worden grijs.' ),
+			'kop'        => array( 'type' => 'text', 'label' => 'Kop', 'standaard' => 'Uitgelichte *profielen*', 'help' => 'Woorden tussen *sterretjes* worden grijs.' ),
 			'lead'       => array( 'type' => 'textarea', 'label' => 'Tekst', 'standaard' => 'Vakmensen die openstaan voor een aanbod. Zonder naam: die zie je pas als de kandidaat ja zegt.' ),
 			'aantal'     => array( 'type' => 'number', 'label' => 'Aantal profielen', 'standaard' => 3 ),
 			'codes'      => array( 'type' => 'text', 'label' => 'Altijd tonen (profielcodes, optioneel)', 'standaard' => '', 'help' => 'Bijvoorbeeld K-1040, K-1052. Alleen kandidaten met een openbaar profiel. De rest vult zich vanzelf aan.' ),

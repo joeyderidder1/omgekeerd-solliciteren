@@ -257,7 +257,7 @@ function flipwork_term_ids( $post_id, $taxonomy ) {
 function flipwork_choices( $list ) {
 	$choices = array(
 		'werkvorm'        => array(
-			'op_locatie' => 'Op kantoor',
+			'op_locatie' => 'Op locatie',
 			'hybride'    => 'Hybride',
 			'remote'     => 'Remote',
 		),

@@ -344,7 +344,7 @@ flipwork_blok(
 			),
 			'label'        => array( 'type' => 'text', 'label' => 'Label boven de kop (optioneel)', 'standaard' => '' ),
 			'kop'          => array( 'type' => 'text', 'label' => 'Kop', 'standaard' => 'Waarom Flipwork bestaat', 'help' => 'Woorden tussen *sterretjes* worden grijs.' ),
-			'tekst'        => array( 'type' => 'textarea', 'label' => 'Tekst', 'standaard' => "Op een vacaturesite solliciteer je en hoop je op antwoord. Via een bureau weet je zelden wat er over je wordt gezegd. Bij Flipwork maak je een anoniem profiel en reageren bedrijven op jou, met functie en salaris.\n\nPas als jij ja zegt, delen we je naam, cv en contactgegevens. Zo blijft je huidige werkgever buiten beeld en blijft het gesprek professioneel.", 'help' => 'Een lege regel begint een nieuwe alinea.' ),
+			'tekst'        => array( 'type' => 'textarea', 'label' => 'Tekst', 'standaard' => "Op een vacaturesite solliciteer je en hoop je op antwoord. Via een bureau weet je zelden wat er over je wordt gezegd. Bij Flipwork maak je een anoniem profiel en reageren bedrijven op jou, met functie en salaris.\n\nPas als jij ja zegt, delen we je naam, cv en contactgegevens. Blokkeer je huidige werkgever, dan ziet die je profiel niet.", 'help' => 'Een lege regel begint een nieuwe alinea.' ),
 			'knop'         => array( 'type' => 'text', 'label' => 'Knop (optioneel)', 'standaard' => '', 'help' => 'Leeg laten voor geen knop.' ),
 			'knop_link'    => array( 'type' => 'link', 'label' => 'Link van de knop', 'standaard' => 'pagina:registreren' ),
 		),
@@ -398,7 +398,7 @@ flipwork_blok(
 				'standaard' => array(
 					array( 'titel' => 'Anoniem tot jouw ja', 'tekst' => 'Bedrijven zien wat je kunt. Je naam, werkgevers en projectnamen blijven verborgen tot jij ja zegt.' ),
 					array( 'titel' => 'Salaris altijd vooraf', 'tekst' => 'Een aanbod zonder salaris kan niet worden verstuurd. Geen onderhandeling in het donker.' ),
-					array( 'titel' => 'Professioneel, niet vrijblijvend', 'tekst' => 'Geen swipen en geen matches. Een serieus platform voor mensen die hun vak serieus nemen.' ),
+					array( 'titel' => 'Professioneel, niet vrijblijvend', 'tekst' => 'Geen swipen en geen likes. Een bedrijf stuurt een echt aanbod, met functie en salaris.' ),
 				),
 			),
 		),
@@ -772,7 +772,7 @@ function flipwork_pagina_inhoud( $key ) {
 		case 'contact':
 			return $b( 'flipwork/paginakop', array( 'kop' => 'Neem contact op', 'lead' => 'Een vraag over je profiel, een aanbod of je account? Stuur een bericht of kijk eerst bij de veelgestelde vragen.' ) ) . "\n\n" . $b( 'flipwork/contact' );
 		case 'over-ons':
-			return $b( 'flipwork/paginakop', array( 'kop' => 'We draaien het solliciteren om.', 'lead' => 'Flipwork is gebouwd voor vakmensen die liever gevonden worden dan zelf zoeken. Jij houdt de regie, bedrijven doen de eerste stap.' ) ) . "\n\n" . $b( 'flipwork/tekst-beeld' ) . "\n\n" . $b( 'flipwork/punten', array( 'achtergrond' => 'zacht' ) );
+			return $b( 'flipwork/paginakop', array( 'kop' => 'We draaien het solliciteren om', 'lead' => 'Flipwork is gebouwd voor vakmensen die liever gevonden worden dan zelf zoeken. Jij houdt de regie, bedrijven doen de eerste stap.' ) ) . "\n\n" . $b( 'flipwork/tekst-beeld' ) . "\n\n" . $b( 'flipwork/punten', array( 'achtergrond' => 'zacht' ) );
 		case 'privacy-uitleg':
 			return $b( 'flipwork/paginakop', array( 'kop' => 'Privacy', 'lead' => 'Hoe Flipwork je naam, je gegevens en je huidige baan beschermt. De volledige regels staan in de privacyverklaring.' ) ) . "\n\n" . $b( 'flipwork/privacy', array( 'anker' => '' ) );
 		case 'prijzen':
@@ -793,7 +793,7 @@ function flipwork_pagina_inhoud( $key ) {
 					$b( 'flipwork/werkwijze-route', array(
 						'anker'     => 'werkgevers',
 						'label'     => 'Voor werkgevers',
-						'kop'       => 'Kies zelf je *nieuwe collega.*',
+						'kop'       => 'Kies zelf je *nieuwe collega*',
 						'lead'      => 'Geen vacature die gevonden moet worden en geen stapel brieven. Je zoekt zelf, stuurt een aanbod naar wie past en betaalt pas bij resultaat.',
 						'stappen'   => flipwork_werkwijze_stappen( 'w' ),
 						'knop'      => 'Zoek kandidaten',
@@ -822,7 +822,7 @@ function flipwork_pagina_inhoud( $key ) {
 						'foto'        => flipwork_img( 'kandidaat-telefoon-stad.webp', 'Een vrouw leest \'s avonds in een winkelstraat een bericht op haar telefoon' ),
 						'foto_rechts' => true,
 						'label'       => 'Onderweg',
-						'kop'         => 'Een aanbod lezen, *waar je ook bent.*',
+						'kop'         => 'Een aanbod lezen, *waar je ook bent*',
 						'tekst'       => "Je krijgt een bericht zodra een bedrijf je een aanbod stuurt. Functie, salaris en een persoonlijke toelichting staan er meteen bij.\n\nReageren doe je op je telefoon, in een paar tikken. Zonder brief en zonder cv uploaden.",
 						'knop'        => 'Maak je profiel',
 						'knop_link'   => 'pagina:registreren',

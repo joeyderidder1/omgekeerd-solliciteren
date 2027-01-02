@@ -160,7 +160,7 @@ flipwork_blok(
 				'standaard' => 'bezoeker',
 				'groep'     => 'Oproep',
 			),
-			'cta_kop'    => array( 'type' => 'text', 'label' => 'Kop', 'standaard' => 'Laat je vinden door bedrijven die bij je passen.', 'groep' => 'Oproep' ),
+			'cta_kop'    => array( 'type' => 'text', 'label' => 'Kop', 'standaard' => 'Laat je vinden', 'groep' => 'Oproep' ),
 			'cta_tekst'  => array( 'type' => 'text', 'label' => 'Tekst', 'standaard' => 'Gratis voor werkzoekenden. Bedrijven zoeken gratis en betalen pas bij resultaat: per contact of per aanname.', 'groep' => 'Oproep' ),
 			'cta_knop'   => array( 'type' => 'text', 'label' => 'Knop', 'standaard' => 'Maak gratis je profiel', 'groep' => 'Oproep' ),
 			'cta_link'   => array( 'type' => 'link', 'label' => 'Link van de knop', 'standaard' => 'pagina:registreren', 'groep' => 'Oproep' ),
@@ -168,7 +168,7 @@ flipwork_blok(
 			'cta2_link'  => array( 'type' => 'link', 'label' => 'Waar de tweede link heen gaat', 'standaard' => 'pagina:zoeken', 'groep' => 'Oproep' ),
 			'logo_tekst' => array( 'type' => 'text', 'label' => 'Logo als tekst', 'standaard' => '', 'help' => 'Leeg laten = de naam van de site.', 'groep' => 'Logo en tekst' ),
 			'logo'       => array( 'type' => 'image', 'label' => 'Logo als afbeelding (optioneel)', 'standaard' => array(), 'groep' => 'Logo en tekst' ),
-			'slogan'     => array( 'type' => 'text', 'label' => 'Korte tekst onder het logo', 'standaard' => 'Bedrijven kiezen zelf hun nieuwe collega.', 'groep' => 'Logo en tekst' ),
+			'slogan'     => array( 'type' => 'text', 'label' => 'Korte tekst onder het logo', 'standaard' => 'Bedrijven vinden jou', 'groep' => 'Logo en tekst' ),
 			'tekst'      => array( 'type' => 'text', 'label' => 'Onderste regel', 'standaard' => '© {jaar} Flipwork.', 'help' => '{jaar} wordt het huidige jaar.', 'groep' => 'Logo en tekst' ),
 		),
 		'render'       => 'flipwork_render_voet',
@@ -219,6 +219,10 @@ function flipwork_render_voet( $a ) {
 	$h = '<footer class="site-footer site-footer--v2"><div class="wrap footer-stapel">';
 
 	$cta = 'iedereen' === $a['cta_wie'] || ( 'bezoeker' === $a['cta_wie'] && 'bezoeker' === flipwork_rol() );
+	// Staat er al een slotblok met een grote oproep op de pagina (zoals op de homepage), dan geen tweede oproep eronder.
+	if ( $cta && is_singular() && has_block( 'flipwork/slot', get_queried_object_id() ) ) {
+		$cta = false;
+	}
 	if ( $cta && '' !== trim( (string) $a['cta_kop'] ) ) {
 		$h .= '<div class="footer-cta"><span class="footer-gloed" aria-hidden="true"></span><div class="footer-cta-tekst"><p class="footer-cta-kop">' . esc_html( $a['cta_kop'] ) . '</p>';
 		if ( $a['cta_tekst'] ) {

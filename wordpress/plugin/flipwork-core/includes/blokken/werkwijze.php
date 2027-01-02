@@ -16,7 +16,7 @@ flipwork_blok(
 		'icoon'        => 'randomize',
 		'stijl'        => 'flipwork-paginas',
 		'velden'       => array(
-			'kop'      => array( 'type' => 'text', 'label' => 'Titel', 'standaard' => 'Zo werkt *Flipwork.*', 'help' => 'Woorden tussen *sterretjes* worden grijs.' ),
+			'kop'      => array( 'type' => 'text', 'label' => 'Titel', 'standaard' => 'Zo werkt *Flipwork*', 'help' => 'Woorden tussen *sterretjes* worden grijs.' ),
 			'lead'     => array( 'type' => 'textarea', 'label' => 'Inleiding', 'standaard' => 'Bij Flipwork solliciteer je niet. Werkzoekenden maken een anoniem profiel en bedrijven sturen een aanbod met salaris. Pas als de kandidaat ja zegt, zien ze elkaar. Kies hieronder je route.' ),
 			'k_titel'  => array( 'type' => 'text', 'label' => 'Titel', 'groep' => 'Kaart 1: werkzoekenden', 'standaard' => 'Ik zoek werk' ),
 			'k_tekst'  => array( 'type' => 'text', 'label' => 'Tekst', 'groep' => 'Kaart 1: werkzoekenden', 'standaard' => 'Anoniem profiel, aanbiedingen met salaris, jij beslist.' ),
@@ -90,7 +90,7 @@ flipwork_blok(
 		'anker'        => 'werkzoekenden',
 		'velden'       => array(
 			'label'     => array( 'type' => 'text', 'label' => 'Label boven de kop', 'standaard' => 'Voor werkzoekenden' ),
-			'kop'       => array( 'type' => 'text', 'label' => 'Kop', 'standaard' => 'Bedrijven komen *naar jou.*', 'help' => 'Woorden tussen *sterretjes* worden grijs.' ),
+			'kop'       => array( 'type' => 'text', 'label' => 'Kop', 'standaard' => 'Bedrijven *vinden jou*', 'help' => 'Woorden tussen *sterretjes* worden grijs.' ),
 			'lead'      => array( 'type' => 'textarea', 'label' => 'Inleiding', 'standaard' => 'Je maakt één keer een profiel. Daarna doen bedrijven de eerste stap, en jij houdt de regie over wie je naam ziet.' ),
 			'stappen'   => array(
 				'type'      => 'lijst',
