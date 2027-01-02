@@ -27,7 +27,20 @@ function flipwork_merk_logo( $tekst ) {
 
 function flipwork_site_logo( $a, $class = 'logo', $kaart = false ) {
 	$tekst = '' !== trim( (string) $a['logo_tekst'] ) ? $a['logo_tekst'] : flipwork_site_naam();
-	if ( ! empty( $a['logo']['url'] ) ) {
+	if ( ! empty( $a['logo']['url'] ) && $kaart && ( ! isset( $a['logo_draait'] ) || $a['logo_draait'] ) ) {
+		// Eigen logo-afbeelding in de kop: het linkerdeel (de kaart) draait om bij scrollen, de rest staat stil.
+		// De kaart staat er twee keer in (voor- en achterkant gelijk), elk als dezelfde afbeelding, bijgesneden.
+		$breed  = isset( $a['logo_kaart_breedte'] ) && '' !== (string) $a['logo_kaart_breedte'] ? (float) $a['logo_kaart_breedte'] : 31;
+		$breed  = max( 5, min( 95, $breed ) );
+		$class .= ' logo--beeld-draait';
+		$vlak   = array( 'class' => 'logo-img logo-beeld__vlak', 'alt' => '', 'loading' => 'eager', 'decoding' => 'async' );
+		$inner  = '<span class="logo-beeld" style="--logo-kaart:' . esc_attr( $breed ) . '%">';
+		$inner .= flipwork_beeld( $a['logo'], array( 'class' => 'logo-img logo-beeld__rest', 'alt' => $tekst ) );
+		$inner .= '<span class="logo-beeld__draai" aria-hidden="true">';
+		$inner .= flipwork_beeld( $a['logo'], $vlak );
+		$inner .= flipwork_beeld( $a['logo'], array_merge( $vlak, array( 'class' => 'logo-img logo-beeld__vlak logo-beeld__vlak--achter' ) ) );
+		$inner .= '</span></span>';
+	} elseif ( ! empty( $a['logo']['url'] ) ) {
 		$inner = flipwork_beeld( $a['logo'], array( 'class' => 'logo-img', 'alt' => $tekst ) );
 	} elseif ( $kaart ) {
 		// Alleen in de kop: daar staat het logo altijd in beeld, dus daar draait de kaart om.
@@ -50,6 +63,8 @@ flipwork_blok(
 		'velden'       => array(
 			'logo_tekst'   => array( 'type' => 'text', 'label' => 'Logo als tekst', 'standaard' => '', 'help' => 'Leeg laten = de naam van de site (Instellingen > Algemeen).', 'groep' => 'Logo' ),
 			'logo'         => array( 'type' => 'image', 'label' => 'Logo als afbeelding (optioneel)', 'standaard' => array(), 'help' => 'Kies je een afbeelding, dan staat die er in plaats van de tekst.', 'groep' => 'Logo' ),
+			'logo_draait'  => array( 'type' => 'toggle', 'label' => 'Kaart in het logo draait om als je scrolt', 'standaard' => true, 'help' => 'Bovenaan staat het logo stil, een stukje naar beneden draait de kaart om. Bij "minder beweging" in de instellingen van de bezoeker staat hij altijd stil.', 'groep' => 'Logo' ),
+			'logo_kaart_breedte' => array( 'type' => 'number', 'label' => 'Breedte van de kaart in de logo-afbeelding (procent)', 'standaard' => 31, 'help' => 'Alleen bij een logo als afbeelding: welk deel van links de kaart is die omdraait. 31 past bij het Flipwork-logo met tagline. Draait er een stukje tekst mee, maak het getal kleiner.', 'groep' => 'Logo' ),
 			'knop_tekst'   => array( 'type' => 'text', 'label' => 'Knop voor bezoekers', 'standaard' => 'Account maken', 'groep' => 'Knoppen' ),
 			'knop_link'    => array( 'type' => 'link', 'label' => 'Link van de knop', 'standaard' => 'pagina:registreren', 'groep' => 'Knoppen' ),
 			'uitlog_tekst' => array( 'type' => 'text', 'label' => 'Tekst voor uitloggen', 'standaard' => 'Uitloggen', 'groep' => 'Knoppen' ),
