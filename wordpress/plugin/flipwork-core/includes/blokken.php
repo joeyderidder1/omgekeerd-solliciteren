@@ -290,9 +290,10 @@ function flipwork_link_opties() {
 	foreach ( flipwork_pagina_lijst() as $key => $p ) {
 		$opties[] = array( 'label' => 'Pagina: ' . $p[0], 'value' => 'pagina:' . $key );
 	}
-	foreach ( array( 'zo-werkt-het' => 'Zo werkt het', 'privacy' => 'Privacy', 'prijzen' => 'Prijzen', 'vragen' => 'Vragen' ) as $anker => $label ) {
+	foreach ( array( 'zo-werkt-het' => 'Zo werkt het', 'privacy' => 'Privacy', 'vragen' => 'Vragen' ) as $anker => $label ) {
 		$opties[] = array( 'label' => 'Sectie op de homepage: ' . $label, 'value' => '#' . $anker );
 	}
+	$opties[] = array( 'label' => 'Voor bedrijven: de prijzen', 'value' => 'pagina:bedrijven#prijzen' );
 	return $opties;
 }
 

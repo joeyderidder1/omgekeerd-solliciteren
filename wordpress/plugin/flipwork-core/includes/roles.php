@@ -41,6 +41,8 @@ add_action(
 		flipwork_installeer_menus_44();
 		flipwork_installeer_tekst_4102();
 		flipwork_installeer_tekst_4120();
+		flipwork_installeer_menus_413();
+		flipwork_installeer_bedrijven_413();
 		update_option( 'flipwork_db_version', FLIPWORK_VERSION );
 		flush_rewrite_rules( false );
 	},

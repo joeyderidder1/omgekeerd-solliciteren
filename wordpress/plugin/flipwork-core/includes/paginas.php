@@ -777,6 +777,8 @@ function flipwork_pagina_inhoud( $key ) {
 			return $b( 'flipwork/paginakop', array( 'kop' => 'Privacy', 'lead' => 'Hoe Flipwork je naam, je gegevens en je huidige baan beschermt. De volledige regels staan in de privacyverklaring.' ) ) . "\n\n" . $b( 'flipwork/privacy', array( 'anker' => '' ) );
 		case 'prijzen':
 			return $b( 'flipwork/paginakop', array( 'kop' => 'Prijzen', 'lead' => 'Gratis voor werkzoekenden. Bedrijven zoeken gratis en betalen pas bij resultaat.' ) ) . "\n\n" . $b( 'flipwork/prijzen', array( 'anker' => '' ) ) . "\n\n" . $b( 'flipwork/vragen', array( 'anker' => '' ) );
+		case 'bedrijven':
+			return flipwork_bedrijven_inhoud();
 		case 'vragen':
 			return $b( 'flipwork/paginakop', array( 'kop' => 'Veelgestelde vragen', 'lead' => 'Staat je vraag er niet bij? Stuur ons een bericht via de contactpagina.' ) ) . "\n\n" . $b( 'flipwork/vragen', array( 'anker' => '', 'schema' => true ) );
 		case 'blog':
@@ -834,6 +836,85 @@ function flipwork_pagina_inhoud( $key ) {
 			);
 	}
 	return '';
+}
+
+/**
+ * De pagina Voor bedrijven (4.13): alles wat een werkgever moet weten op één pagina, met de prijzen.
+ * Gemaakt van bestaande blokken, zodat je elke tekst in de editor aanpast.
+ */
+function flipwork_bedrijven_inhoud() {
+	$b       = 'flipwork_blok_inhoud';
+	$stappen = flipwork_werkwijze_stappen( 'w' );
+	// Bij de eerste stap hoort hier ook het KvK-nummer.
+	$stappen[0] = array(
+		'titel' => 'Je meldt je aan met je KvK-nummer',
+		'tekst' => "Je maakt een werkgeversaccount met je bedrijfsnaam, je e-mailadres en het KvK-nummer van je bedrijf. Flipwork kijkt het nummer na in het KvK-register.\n\nIs je account goedgekeurd, dan krijg je een e-mail en kun je zoeken, profielen bekijken en een aanbod sturen.",
+		'tip'   => 'Zo weten kandidaten dat er achter elk aanbod een echt bedrijf zit.',
+	);
+	$aanmelden = 'pagina:registreren?rol=werkgever';
+	return implode(
+		"\n\n",
+		array(
+			$b( 'flipwork/paginakop', array(
+				'kop'  => 'Kies zelf je *nieuwe collega*',
+				'lead' => 'Geen vacature die gevonden moet worden en geen stapel brieven. Je zoekt in anonieme profielen, stuurt een aanbod met salaris naar wie past en betaalt pas bij resultaat.',
+			) ),
+			$b( 'flipwork/werkwijze-route', array(
+				'anker'     => 'zo-werkt-het',
+				'label'     => 'Zo werkt het',
+				'kop'       => 'Van zoeken tot *eerste gesprek*',
+				'lead'      => 'Jij doet de eerste stap. De kandidaat beslist of jullie kennismaken.',
+				'stappen'   => $stappen,
+				'knop'      => 'Maak een werkgeversaccount',
+				'knop_link' => $aanmelden,
+			) ),
+			$b( 'flipwork/punten', array(
+				'anker'       => 'wat-je-ziet',
+				'achtergrond' => 'zacht',
+				'kop'         => 'Wat je ziet, *en wat niet*',
+				'lead'        => 'Je kiest op wat iemand kan. Wie het is, hoor je pas als de kandidaat ja zegt.',
+				'stijl'       => 'kaarten',
+				'items'       => array(
+					array( 'titel' => 'Wat iemand kan', 'tekst' => 'Vak, ervaring, vaardigheden, projecten en resultaten, regio en beschikbaarheid. Het gewenste salaris staat er als bandbreedte bij, en een matchpercentage laat zien hoe goed het profiel past.' ),
+					array( 'titel' => 'Niet wie het is', 'tekst' => 'Naam, foto, huidige werkgever, klanten en contactgegevens blijven verborgen. E-mailadressen en telefoonnummers in teksten halen we automatisch weg.' ),
+					array( 'titel' => 'Na een ja: alles', 'tekst' => 'Zegt de kandidaat ja op je aanbod, dan zie je naam, cv en contactgegevens. Jij neemt contact op en plant het eerste gesprek.' ),
+				),
+			) ),
+			$b( 'flipwork/punten', array(
+				'anker' => 'waarborgen',
+				'kop'   => 'Zonder salaris *geen aanbod*',
+				'lead'  => 'Een paar vaste regels, zodat kandidaten serieus reageren en jij geen tijd verliest.',
+				'stijl' => 'genummerd',
+				'items' => array(
+					array( 'titel' => 'Salaris staat altijd in het aanbod', 'tekst' => 'Een aanbod zonder salaris kan niet worden verstuurd. De kandidaat weet meteen waar die aan toe is, dus geen afhakers in de laatste ronde.' ),
+					array( 'titel' => 'Kiezen op vakmanschap', 'tekst' => 'Filteren op leeftijd, geslacht of afkomst kan niet. We vragen er niet eens naar.' ),
+					array( 'titel' => 'Alleen gecontroleerde bedrijven', 'tekst' => 'Elk werkgeversaccount heeft een KvK-nummer dat we nakijken voordat je kunt zoeken.' ),
+					array( 'titel' => 'De kandidaat houdt de regie', 'tekst' => 'Kandidaten kunnen bedrijven blokkeren, zoals hun huidige werkgever. Een geblokkeerd bedrijf ziet hun profiel niet.' ),
+				),
+			) ),
+			$b( 'flipwork/prijzen' ),
+			$b( 'flipwork/vragen', array(
+				'kop'   => 'Vragen van *werkgevers*',
+				'items' => array(
+					array( 'vraag' => 'Wat kost zoeken?', 'antwoord' => 'Niets. Een account, zoeken, profielen bekijken en een aanbod sturen zijn gratis. Je betaalt pas bij resultaat.' ),
+					array( 'vraag' => 'Wanneer betaal ik?', 'antwoord' => "Bij Per contact betaal je €195 zodra een kandidaat ja zegt op je aanbod. Bij Per aanname betaal je 10% van het jaarsalaris als je de kandidaat aanneemt.\n\nWelk tarief geldt, staat in het aanbodformulier voordat je verstuurt. Meld je een aanname, dan zie je eerst de kosten en bevestig je met een vinkje." ),
+					array( 'vraag' => 'Wat als een kandidaat nee zegt?', 'antwoord' => 'Dan krijg je een nette afwijzing, blijft de kandidaat anoniem en betaal je niets.' ),
+					array( 'vraag' => 'Kan een kandidaat onderhandelen?', 'antwoord' => 'Ja. Met "Ja, maar" noemt de kandidaat een voorwaarde, zoals meer salaris of een dag thuiswerken. Jij past het aanbod aan of laat het zo.' ),
+					array( 'vraag' => 'Waarom moet ik een KvK-nummer invullen?', 'antwoord' => 'Zo weten kandidaten dat er achter elk aanbod een echt bedrijf zit. We kijken het nummer na voordat je kunt zoeken.' ),
+					array( 'vraag' => 'Waarom kan ik niet filteren op leeftijd of geslacht?', 'antwoord' => 'We vragen er niet naar. Je kiest op ervaring, vaardigheden en vakmanschap.' ),
+					array( 'vraag' => 'Waarom vind ik een medewerker van ons niet?', 'antwoord' => 'Kandidaten kunnen bedrijven blokkeren, meestal hun huidige werkgever. Een geblokkeerd bedrijf ziet hun profiel niet in de zoekresultaten.' ),
+				),
+			) ),
+			$b( 'flipwork/slot', array(
+				'kop'        => "Kies [foto] zelf\nje collega",
+				'lead'       => 'Zoeken en een aanbod sturen is gratis. Je betaalt pas bij resultaat: per contact of per aanname.',
+				'knop1'      => 'Maak een werkgeversaccount',
+				'knop1_link' => $aanmelden,
+				'knop2'      => 'Bekijk kandidaten',
+				'knop2_link' => 'pagina:zoeken',
+			) ),
+		)
+	);
 }
 
 /** Categorie Nieuws, nieuwe pagina's in het bezoekersmenu. Eén keer per site (optie flipwork_paginas_31). */

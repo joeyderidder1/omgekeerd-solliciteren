@@ -66,7 +66,7 @@ flipwork_blok(
 			'pers_cta'          => array( 'type' => 'text', 'label' => 'Knop (ik zoek personeel)', 'groep' => 'Knoppen: ik zoek personeel', 'standaard' => 'Zoek kandidaten' ),
 			'pers_cta_link'     => array( 'type' => 'link', 'label' => 'Link van de knop', 'groep' => 'Knoppen: ik zoek personeel', 'standaard' => 'pagina:zoeken' ),
 			'pers_link2'        => array( 'type' => 'text', 'label' => 'Tweede link', 'groep' => 'Knoppen: ik zoek personeel', 'standaard' => 'Bekijk de prijzen' ),
-			'pers_link2_url'    => array( 'type' => 'link', 'label' => 'Waar gaat de tweede link heen?', 'groep' => 'Knoppen: ik zoek personeel', 'standaard' => '#prijzen' ),
+			'pers_link2_url'    => array( 'type' => 'link', 'label' => 'Waar gaat de tweede link heen?', 'groep' => 'Knoppen: ik zoek personeel', 'standaard' => 'pagina:bedrijven#prijzen' ),
 			'pers_notitie'      => array( 'type' => 'text', 'label' => 'Kleine tekst eronder', 'groep' => 'Knoppen: ik zoek personeel', 'standaard' => 'Zoeken is gratis · je betaalt pas bij resultaat' ),
 			'k_cta'             => array( 'type' => 'text', 'label' => 'Knop voor een ingelogde kandidaat', 'groep' => 'Ingelogd', 'standaard' => 'Bekijk je aanbiedingen' ),
 			'k_notitie'         => array( 'type' => 'text', 'label' => 'Tekst eronder', 'groep' => 'Ingelogd', 'standaard' => 'Je hebt {aantal} nieuwe aanbiedingen', 'help' => '{aantal} wordt het echte aantal.' ),
