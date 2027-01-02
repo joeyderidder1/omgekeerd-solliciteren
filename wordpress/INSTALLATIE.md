@@ -300,7 +300,7 @@ Alles is getest in een lokale WordPress 6.6 met alle rollen: account maken, prof
 - Onderaan het profiel telt een balk mee terwijl de kaarten binnenkomen: *1 aanbod van een werkgever*, *2 aanbiedingen van werkgevers*, *3 aanbiedingen van werkgevers*. Op mobiel staat alleen het label (er is geen ruimte voor de teller).
 - De teksten pas je aan in het blok, bij *Moment 3 en 4: de aanbiedingen*. Maak het label leeg om het weg te halen. Blokken die al op je site staan, krijgen het label en de teller vanzelf na de update.
 
-### Zoeken op functie: alleen echt gelijke beroepen (4.10.1)
+### Zoeken op functie: alleen echt gelijke beroepen (4.10.2)
 
 - Zoekt een werkgever op een functie, dan vindt hij ook andere namen voor **hetzelfde** vak: *hovenier* vindt *tuinman*, *leraar* vindt *docent*, *boekhouder* vindt *financieel administrateur*. Naburige vakken tellen niet meer mee.
 - Webdesigner, webdeveloper en websitespecialist (WordPress, WooCommerce, beheer en controles) zijn nu drie aparte groepen. Ook accountant en boekhouder, verpleegkundige en verzorgende, kok en keukenmedewerker, vrachtwagenchauffeur en bezorger, recruiter en HR-adviseur, klantenservice en servicedesk zijn uit elkaar gehaald.

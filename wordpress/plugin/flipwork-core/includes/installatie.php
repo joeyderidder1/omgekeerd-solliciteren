@@ -270,14 +270,14 @@ function flipwork_installeer_werkwijze_42() {
 }
 
 /**
- * 4.10.1: de oude voorbeeldzin over verwante functies ("zoek je een webdesigner, dan vind je ook een websitespecialist")
+ * 4.10.2: de oude voorbeeldzin over verwante functies ("zoek je een webdesigner, dan vind je ook een websitespecialist")
  * klopte niet meer. Pagina's waarop die zin nog letterlijk staat, krijgen de nieuwe zin. Eén keer; een eigen tekst blijft staan.
  */
-function flipwork_installeer_tekst_4101() {
-	if ( get_option( 'flipwork_tekst_4101' ) ) {
+function flipwork_installeer_tekst_4102() {
+	if ( get_option( 'flipwork_tekst_4102' ) ) {
 		return;
 	}
-	update_option( 'flipwork_tekst_4101', 1, false );
+	update_option( 'flipwork_tekst_4102', 1, false );
 	$oud   = 'Verwante functies tellen mee: zoek je een webdesigner, dan vind je ook een websitespecialist.';
 	$nieuw = 'Andere namen voor hetzelfde vak tellen mee: zoek je een hovenier, dan vind je ook een tuinman.';
 	$ids   = get_posts(
